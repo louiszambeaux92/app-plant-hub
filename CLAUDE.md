@@ -12,7 +12,7 @@ Application mobile (Expo, Android d'abord, iOS ensuite) pour les collectionneurs
 - Processus : une phase ou une itération à la fois, documents légers validés avant de continuer.
 - Une branche par sujet, relue et fusionnée par Louis via une PR.
 - Poste Windows (PowerShell), Node 24, test sur son téléphone Android avec Expo Go.
-- Toute nouvelle idée va au backlog, pas dans le MVP.
+- Toute nouvelle idée va au backlog (`docs/backlog.md`), pas dans le MVP.
 - Éviter les dépendances à compiler sur le poste (pas de Visual Studio) : préférer les binaires précompilés.
 
 ## À lire
