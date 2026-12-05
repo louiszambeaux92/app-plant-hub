@@ -12,7 +12,18 @@ module.exports = defineConfig([
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: ['react', 'react-native', 'expo*', '@/db/*', '@/features/*', '@/ui/*'] },
+        {
+          patterns: [
+            'react',
+            'react-native',
+            'expo*',
+            'drizzle-orm*',
+            '@/db/*',
+            '../db/*',
+            '@/features/*',
+            '@/ui/*',
+          ],
+        },
       ],
     },
   },
