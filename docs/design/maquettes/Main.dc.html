@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tableau de bord</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
+<style>body{margin:0}a{color:#1E7A50;text-decoration:none}a:hover{color:#145C3B}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; color: #17382A; font-family: Nunito, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="margin: 16px 16px 0; padding: 16px 18px; border-radius: 26px; background: #DDF6E6; display: flex; align-items: center; gap: 12px">
+    <div style="flex: 1">
+      <h1 style="margin: 0; font-size: 25px; font-weight: 900">Coucou, les plantes !</h1>
+      <div style="font-size: 15px; font-weight: 700; margin-top: 4px">5 d'entre elles vous attendent</div>
+    </div>
+    <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 34C16 34 12 22 13 14c12 0 19 6 19 20z" fill="#4CBB84"/><path d="M32 34c0-17 8-25 20-25 0 14-7 25-20 25z" fill="#2E9E6B"/><path d="M17 36h30l-4 22H21z" fill="#F59E6C"/><circle cx="27" cy="45" r="2.2" fill="#17382A"/><circle cx="37" cy="45" r="2.2" fill="#17382A"/><path d="M28 50q4 4 8 0" fill="none" stroke="#17382A" stroke-width="2" stroke-linecap="round"/></svg>
+  </div>
+
+  <div style="padding: 12px 16px; display: flex; gap: 8px">
+    <button aria-label="Filtrer : arrosage, 3 plantes" style="flex: 1; min-height: 44px; border: 0; border-radius: 22px; background: #DCEEFF; color: #14568F; font-family: inherit; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14568F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/></svg>Arrosage 3</button>
+    <button aria-label="Filtrer : engrais, 2 plantes" style="flex: 1; min-height: 44px; border: 0; border-radius: 22px; background: #FFEFC2; color: #7A4B00; font-family: inherit; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7A4B00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5l-5 9a3 3 0 0 0 2.6 4h8.8a3 3 0 0 0 2.6-4l-5-9V3M7.5 15h9"/></svg>Engrais 2</button>
+    <button aria-label="Filtrer : traitement, 1 plante" style="flex: 1; min-height: 44px; border: 0; border-radius: 22px; background: #FFE1DC; color: #A3312A; font-family: inherit; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A3312A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="14" rx="5" ry="6"/><path d="M9 8a3 3 0 0 1 6 0M12 9v11M3 10l4 2M21 10l-4 2M3 19l4-2M21 19l-4-2"/></svg>Soin 1</button>
+  </div>
+
+  <div style="flex: 1; min-height: 0; overflow: auto; padding: 0 16px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-content: start">
+    <a href="Verification.dc.html" style="border: 3px solid #3B8EDB; border-radius: 24px; overflow: hidden; color: #17382A; display: block">
+      <div style="position: relative"><svg width="100%" height="130" viewBox="0 0 160 130" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Photo de Monstera (illustration provisoire)"><rect width="160" height="130" fill="#E4F7EC"/><path d="M80 98C45 96 30 70 38 45c28 2 44 20 42 53z" fill="#2E9E6B"/><path d="M80 98c-4-45 18-74 48-72 6 36-12 68-48 72z" fill="#4CBB84"/><path d="M95 62l22-8M92 76l24 2M64 70l-20-8" stroke="#E4F7EC" stroke-width="5" stroke-linecap="round"/><path d="M60 96h40l-6 30H66z" fill="#F59E6C"/></svg><div style="position: absolute; top: 8px; right: 8px; display: flex; gap: 4px"><span role="img" aria-label="Arroser" style="width: 40px; height: 40px; border-radius: 20px; box-sizing: border-box; border: 3px solid #FFFFFF; background: #DCEEFF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#14568F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/></svg></span><span role="img" aria-label="Engrais à donner" style="width: 40px; height: 40px; border-radius: 20px; box-sizing: border-box; border: 3px solid #FFFFFF; background: #FFEFC2; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A4B00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5l-5 9a3 3 0 0 0 2.6 4h8.8a3 3 0 0 0 2.6-4l-5-9V3M7.5 15h9"/></svg></span></div></div>
+      <div style="padding: 8px 10px 10px"><div style="font-size: 16px; font-weight: 900">Monstera</div><div style="font-size: 12px; font-weight: 700; color: #4F6358; margin-top: 2px">3 j de retard</div></div>
+    </a>
+    <a href="Verification.dc.html" style="border: 3px solid #E5695C; border-radius: 24px; overflow: hidden; color: #17382A; display: block">
+      <div style="position: relative"><svg width="100%" height="130" viewBox="0 0 160 130" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Photo de Calathea (illustration provisoire)"><rect width="160" height="130" fill="#FFF0EA"/><ellipse cx="56" cy="62" rx="18" ry="38" transform="rotate(-30 56 62)" fill="#2E9E6B"/><ellipse cx="104" cy="62" rx="18" ry="38" transform="rotate(30 104 62)" fill="#2E9E6B"/><ellipse cx="80" cy="52" rx="19" ry="42" fill="#4CBB84"/><path d="M80 18v70" stroke="#DDF6E6" stroke-width="3"/><path d="M60 96h40l-6 30H66z" fill="#7C9CE0"/></svg><div style="position: absolute; top: 8px; right: 8px; display: flex; gap: 4px"><span role="img" aria-label="Traitement à contrôler" style="width: 40px; height: 40px; border-radius: 20px; box-sizing: border-box; border: 3px solid #FFFFFF; background: #FFE1DC; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A3312A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="14" rx="5" ry="6"/><path d="M9 8a3 3 0 0 1 6 0M12 9v11M3 10l4 2M21 10l-4 2M3 19l4-2M21 19l-4-2"/></svg></span></div></div>
+      <div style="padding: 8px 10px 10px"><div style="font-size: 16px; font-weight: 900">Calathea</div><div style="font-size: 12px; font-weight: 700; color: #4F6358; margin-top: 2px">Aujourd'hui</div></div>
+    </a>
+    <a href="Verification.dc.html" style="border: 3px solid #3B8EDB; border-radius: 24px; overflow: hidden; color: #17382A; display: block">
+      <div style="position: relative"><svg width="100%" height="130" viewBox="0 0 160 130" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Photo de Pothos (illustration provisoire)"><rect width="160" height="130" fill="#EAF4FF"/><path d="M80 90C60 40 40 50 38 112M80 90c25-55 45-30 42 22" fill="none" stroke="#2E9E6B" stroke-width="4"/><g fill="#4CBB84"><circle cx="40" cy="106" r="11"/><circle cx="45" cy="72" r="14"/><circle cx="68" cy="56" r="16"/><circle cx="96" cy="52" r="17"/><circle cx="118" cy="74" r="13"/><circle cx="122" cy="106" r="10"/></g><path d="M60 88h40l-6 38H66z" fill="#F5C453"/></svg><div style="position: absolute; top: 8px; right: 8px; display: flex; gap: 4px"><span role="img" aria-label="Arroser" style="width: 40px; height: 40px; border-radius: 20px; box-sizing: border-box; border: 3px solid #FFFFFF; background: #DCEEFF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#14568F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/></svg></span></div></div>
+      <div style="padding: 8px 10px 10px"><div style="font-size: 16px; font-weight: 900">Pothos</div><div style="font-size: 12px; font-weight: 700; color: #4F6358; margin-top: 2px">Aujourd'hui</div></div>
+    </a>
+    <a href="Verification.dc.html" style="border: 3px solid #3B8EDB; border-radius: 24px; overflow: hidden; color: #17382A; display: block">
+      <div style="position: relative"><svg width="100%" height="130" viewBox="0 0 160 130" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Photo de Hoya (illustration provisoire)"><rect width="160" height="130" fill="#F1ECFF"/><g fill="#2E9E6B"><ellipse cx="55" cy="70" rx="22" ry="13" transform="rotate(25 55 70)"/><ellipse cx="106" cy="68" rx="22" ry="13" transform="rotate(-25 106 68)"/><ellipse cx="80" cy="50" rx="13" ry="22"/></g><g fill="#F28BB0"><circle cx="105" cy="42" r="7"/><circle cx="117" cy="46" r="7"/><circle cx="110" cy="53" r="7"/></g><path d="M58 88h44l-7 38H65z" fill="#9B86D9"/></svg><div style="position: absolute; top: 8px; right: 8px; display: flex; gap: 4px"><span role="img" aria-label="Arroser" style="width: 40px; height: 40px; border-radius: 20px; box-sizing: border-box; border: 3px solid #FFFFFF; background: #DCEEFF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#14568F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/></svg></span></div></div>
+      <div style="padding: 8px 10px 10px"><div style="font-size: 16px; font-weight: 900">Hoya</div><div style="font-size: 12px; font-weight: 700; color: #4F6358; margin-top: 2px">Aujourd'hui</div></div>
+    </a>
+    <a href="Verification.dc.html" style="border: 3px solid #E3A008; border-radius: 24px; overflow: hidden; color: #17382A; display: block">
+      <div style="position: relative"><svg width="100%" height="130" viewBox="0 0 160 130" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Photo d'Alocasia (illustration provisoire)"><rect width="160" height="130" fill="#FFF6DA"/><path d="M62 22c-32 12-30 48-4 62 20-14 24-44 4-62z" fill="#2E9E6B"/><path d="M106 30c30 14 24 48-6 58-18-16-18-44 6-58z" fill="#4CBB84"/><path d="M60 34l18 60M106 42L84 94" stroke="#2E9E6B" stroke-width="3" fill="none"/><path d="M60 92h40l-6 34H66z" fill="#F59E6C"/></svg><div style="position: absolute; top: 8px; right: 8px; display: flex; gap: 4px"><span role="img" aria-label="Engrais à donner" style="width: 40px; height: 40px; border-radius: 20px; box-sizing: border-box; border: 3px solid #FFFFFF; background: #FFEFC2; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A4B00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5l-5 9a3 3 0 0 0 2.6 4h8.8a3 3 0 0 0 2.6-4l-5-9V3M7.5 15h9"/></svg></span></div></div>
+      <div style="padding: 8px 10px 10px"><div style="font-size: 16px; font-weight: 900">Alocasia</div><div style="font-size: 12px; font-weight: 700; color: #4F6358; margin-top: 2px">Aujourd'hui</div></div>
+    </a>
+    <a href="Verification.dc.html" style="border: 3px solid #BFE8CF; border-radius: 24px; overflow: hidden; color: #17382A; display: block">
+      <div style="position: relative"><svg width="100%" height="130" viewBox="0 0 160 130" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Photo de Ficus (illustration provisoire)"><rect width="160" height="130" fill="#E4F7EC"/><path d="M80 100V38" stroke="#8A6045" stroke-width="5"/><g fill="#4CBB84"><circle cx="80" cy="36" r="22"/><circle cx="60" cy="58" r="18"/><circle cx="100" cy="56" r="19"/></g><path d="M60 96h40l-6 30H66z" fill="#7C9CE0"/></svg><div style="position: absolute; top: 8px; right: 8px; display: flex; gap: 4px"><span role="img" aria-label="Tout va bien" style="width: 40px; height: 40px; border-radius: 20px; box-sizing: border-box; border: 3px solid #FFFFFF; background: #DDF6E6; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#145C3B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span></div></div>
+      <div style="padding: 8px 10px 10px"><div style="font-size: 16px; font-weight: 900">Ficus</div><div style="font-size: 12px; font-weight: 700; color: #4F6358; margin-top: 2px">Dans 5 jours</div></div>
+    </a>
+  </div>
+
+  <nav aria-label="Navigation principale" style="border-top: 2px solid #BFE8CF; padding: 8px 12px 16px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; font-size: 12px; font-weight: 800">
+    <button aria-current="page" style="min-height: 52px; border: 0; border-radius: 26px; background: #1E7A50; color: #FFFFFF; font: inherit">Aujourd'hui</button>
+    <button style="min-height: 52px; border: 0; background: #FFFFFF; color: #1E7A50; font: inherit">Mes plantes</button>
+    <button style="min-height: 52px; border: 0; background: #FFFFFF; color: #1E7A50; font: inherit">Ajouter</button>
+    <button style="min-height: 52px; border: 0; background: #FFFFFF; color: #1E7A50; font: inherit">Réglages</button>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>
