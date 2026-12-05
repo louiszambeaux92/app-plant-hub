@@ -27,3 +27,9 @@
 
 - Une branche par sujet (`feat/…`, `fix/…`, `chore/…`), fusionnée par pull request.
 - Messages au format « Conventional Commits ».
+
+## Base de données
+
+- Après toute modification de `src/db/schema.ts` : `npm run db:generate`, puis versionner la migration.
+- Une migration déjà fusionnée ne se modifie plus.
+- Les accès à la base reçoivent `db` en paramètre, pour être testables.

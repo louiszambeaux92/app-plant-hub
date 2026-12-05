@@ -1,3 +1,4 @@
 package-lock.json
 .expo
 AGENTS.md
+src/db/migrations
