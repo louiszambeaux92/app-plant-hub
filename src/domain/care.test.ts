@@ -1,4 +1,10 @@
-import { nextDueAfter, spreadFirstDueDates, type Schedule } from './care';
+import {
+  dueAfterIntervalChange,
+  firstDue,
+  nextDueAfter,
+  spreadFirstDueDates,
+  type Schedule,
+} from './care';
 
 const watering: Schedule = { kind: 'watering', intervalDays: 14, nextDue: '2027-01-01' };
 
@@ -36,5 +42,34 @@ describe('spreadFirstDueDates', () => {
 
   it('accepte une liste vide', () => {
     expect(spreadFirstDueDates(0, 7, '2027-01-01')).toEqual([]);
+  });
+});
+
+describe('firstDue', () => {
+  it('attend un rythme complet si la plante vient d’être vue', () => {
+    expect(firstDue(14, 'seen', '2027-01-01')).toBe('2027-01-15');
+  });
+
+  it('planifie aujourd’hui si la plante est à voir', () => {
+    expect(firstDue(14, 'due', '2027-01-01')).toBe('2027-01-01');
+  });
+
+  it('ne planifie rien sans rythme et refuse un rythme invalide', () => {
+    expect(firstDue(null, 'due', '2027-01-01')).toBeNull();
+    expect(() => firstDue(0, 'seen', '2027-01-01')).toThrow(RangeError);
+  });
+});
+
+describe('dueAfterIntervalChange', () => {
+  it('repart de la dernière action', () => {
+    expect(dueAfterIntervalChange(7, '2027-01-03', '2027-01-05')).toBe('2027-01-10');
+  });
+
+  it('repart d’aujourd’hui sans action', () => {
+    expect(dueAfterIntervalChange(7, null, '2027-01-05')).toBe('2027-01-12');
+  });
+
+  it('efface l’échéance quand on supprime le rappel', () => {
+    expect(dueAfterIntervalChange(null, '2027-01-03', '2027-01-05')).toBeNull();
   });
 });

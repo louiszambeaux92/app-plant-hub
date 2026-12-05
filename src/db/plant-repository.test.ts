@@ -1,0 +1,157 @@
+/**
+ * @jest-environment node
+ */
+import { eq } from 'drizzle-orm';
+
+import { recordAction } from './care-repository';
+import {
+  changeWateringInterval,
+  createPlant,
+  deletePlant,
+  getPlant,
+  listPlants,
+  updatePlant,
+  type NewPlant,
+} from './plant-repository';
+import { createRoom } from './room-repository';
+import { events, tasks } from './schema';
+import { createTestDatabase } from './test-database';
+
+const today = '2027-01-01';
+const monstera: NewPlant = { name: 'Monstera', roomId: null, intervalDays: 14, firstCheck: 'seen' };
+
+function wateringTaskId(db: ReturnType<typeof createTestDatabase>['db'], plantId: string) {
+  const task = db.select().from(tasks).where(eq(tasks.plantId, plantId)).get();
+  if (!task) throw new Error('Tâche absente');
+  return task.id;
+}
+
+describe('createPlant', () => {
+  it('crée la plante et sa tâche d’arrosage', () => {
+    const { db, context } = createTestDatabase();
+    const id = createPlant(db, context, { ...monstera, name: ' Monstera ' }, today);
+    expect(getPlant(db, id)).toEqual({
+      id,
+      name: 'Monstera',
+      roomId: null,
+      intervalDays: 14,
+      nextDue: '2027-01-15',
+      lastCheckedOn: null,
+      lastWateredOn: null,
+    });
+  });
+
+  it('planifie aujourd’hui une plante à voir, rien sans rythme', () => {
+    const { db, context } = createTestDatabase();
+    const due = createPlant(db, context, { ...monstera, firstCheck: 'due' }, today);
+    const free = createPlant(db, context, { ...monstera, intervalDays: null }, today);
+    expect(getPlant(db, due)?.nextDue).toBe(today);
+    expect(getPlant(db, free)?.nextDue).toBeNull();
+  });
+
+  it('n’écrit rien si le nom est vide', () => {
+    const { db, context } = createTestDatabase();
+    expect(() => createPlant(db, context, { ...monstera, name: ' ' }, today)).toThrow();
+    expect(db.select().from(tasks).all()).toHaveLength(0);
+  });
+});
+
+it('modifie le nom et la pièce', () => {
+  const { db, context } = createTestDatabase();
+  const salon = createRoom(db, context, 'Salon');
+  const id = createPlant(db, context, monstera, today);
+  updatePlant(db, context, id, { name: 'Monstera du salon', roomId: salon });
+  expect(getPlant(db, id)).toMatchObject({ name: 'Monstera du salon', roomId: salon });
+  updatePlant(db, context, id, { roomId: null });
+  expect(getPlant(db, id)).toMatchObject({ name: 'Monstera du salon', roomId: null });
+});
+
+it('déduit les dates de dernière vérification et de dernier arrosage', () => {
+  const { db, context } = createTestDatabase();
+  const id = createPlant(db, context, monstera, today);
+  const taskId = wateringTaskId(db, id);
+  recordAction(db, context, taskId, { type: 'watered' }, '2027-01-02');
+  recordAction(db, context, taskId, { type: 'checked', delayDays: 3 }, '2027-01-10');
+  recordAction(db, context, taskId, { type: 'postponed', delayDays: 2 }, '2027-01-13');
+  expect(getPlant(db, id)).toMatchObject({
+    lastCheckedOn: '2027-01-10',
+    lastWateredOn: '2027-01-02',
+  });
+});
+
+describe('changeWateringInterval', () => {
+  it('repart de la dernière action', () => {
+    const { db, context } = createTestDatabase();
+    const id = createPlant(db, context, monstera, today);
+    recordAction(db, context, wateringTaskId(db, id), { type: 'watered' }, '2027-01-03');
+    changeWateringInterval(db, context, id, 7, '2027-01-05');
+    expect(getPlant(db, id)).toMatchObject({ intervalDays: 7, nextDue: '2027-01-10' });
+  });
+
+  it('repart d’aujourd’hui sans action, et efface l’échéance sans rappel', () => {
+    const { db, context } = createTestDatabase();
+    const id = createPlant(db, context, monstera, today);
+    changeWateringInterval(db, context, id, 7, '2027-01-05');
+    expect(getPlant(db, id)?.nextDue).toBe('2027-01-12');
+    changeWateringInterval(db, context, id, null, '2027-01-05');
+    expect(getPlant(db, id)).toMatchObject({ intervalDays: null, nextDue: null });
+  });
+
+  it('garde un report en cours si le rythme ne change pas', () => {
+    const { db, context } = createTestDatabase();
+    const id = createPlant(db, context, monstera, today);
+    recordAction(db, context, wateringTaskId(db, id), { type: 'checked', delayDays: 3 }, today);
+    changeWateringInterval(db, context, id, 14, today);
+    expect(getPlant(db, id)?.nextDue).toBe('2027-01-04');
+  });
+});
+
+it('supprime la plante avec son historique', () => {
+  const { db, context } = createTestDatabase();
+  const id = createPlant(db, context, monstera, today);
+  recordAction(db, context, wateringTaskId(db, id), { type: 'watered' }, today);
+  deletePlant(db, id);
+  expect(getPlant(db, id)).toBeUndefined();
+  expect(db.select().from(events).all()).toHaveLength(0);
+});
+
+describe('listPlants', () => {
+  function collection() {
+    const { db, context } = createTestDatabase();
+    const salon = createRoom(db, context, 'Salon');
+    const chambre = createRoom(db, context, 'Chambre');
+    const add = (name: string, roomId: string | null) =>
+      createPlant(db, context, { ...monstera, name, roomId }, today);
+    add('pothos', salon);
+    add('Épipremnum', salon);
+    add('Alocasia', chambre);
+    add('Calathea', null);
+    return { db, salon };
+  }
+  const names = (plants: { name: string }[]) => plants.map((plant) => plant.name);
+
+  it('liste toutes les plantes triées par nom', () => {
+    const { db } = collection();
+    expect(names(listPlants(db, { room: 'all', search: '' }))).toEqual([
+      'Alocasia',
+      'Calathea',
+      'Épipremnum',
+      'pothos',
+    ]);
+  });
+
+  it('filtre par pièce ou sans pièce', () => {
+    const { db, salon } = collection();
+    expect(names(listPlants(db, { room: { roomId: salon }, search: '' }))).toEqual([
+      'Épipremnum',
+      'pothos',
+    ]);
+    expect(names(listPlants(db, { room: 'none', search: '' }))).toEqual(['Calathea']);
+  });
+
+  it('cherche par nom en ignorant les accents', () => {
+    const { db, salon } = collection();
+    expect(names(listPlants(db, { room: 'all', search: 'epi' }))).toEqual(['Épipremnum']);
+    expect(names(listPlants(db, { room: { roomId: salon }, search: 'calat' }))).toEqual([]);
+  });
+});
