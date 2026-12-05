@@ -1,0 +1,43 @@
+@AGENTS.md
+
+# Canopals
+
+Application mobile (Expo, Android d'abord, iOS ensuite) pour les collectionneurs de plantes d'intérieur.
+« Canopals » est un nom provisoire : disponibilité et marque non vérifiées complètement.
+
+## Travailler avec Louis
+
+- Répondre en français, en le tutoyant.
+- Louis est développeur mais découvre React Native. Il travaille seul, 7 h par semaine au plus.
+- Processus : une phase ou une itération à la fois, documents légers validés avant de continuer.
+- Une branche par sujet, relue et fusionnée par Louis via une PR.
+- Poste Windows (PowerShell), Node 24, test sur son téléphone Android avec Expo Go.
+- Toute nouvelle idée va au backlog, pas dans le MVP.
+- Éviter les dépendances à compiler sur le poste (pas de Visual Studio) : préférer les binaires précompilés.
+
+## À lire
+
+- `docs/CONVENTIONS.md` : règles de code.
+- `docs/cadrage.md`, `docs/specifications.md`, `docs/architecture.md`.
+- `docs/design/README.md` : direction visuelle, maquettes, avatars.
+
+## Avancement
+
+- [x] 1. Socle
+- [x] 2. Règles d'échéance et base de données (validé sur téléphone)
+- [ ] **3. Pièces, ajout et liste des plantes** (prochaine)
+- [ ] 4. Tableau de bord et vérification
+- [ ] 5. Ajout en série
+- [ ] 6. Export, import et sauvegarde Android
+- [ ] 7. Notifications
+- [ ] 8. Engrais et nuisibles
+
+Mettre cette liste à jour à la fin de chaque itération.
+
+## Points ouverts
+
+- `npm audit` signale des vulnérabilités modérées à examiner. Ne pas lancer `npm audit fix --force`.
+- `better-sqlite3` reste en version 12 : la 13 tentait de se compiler sous Windows.
+- Icône et écran de démarrage encore ceux du modèle Expo ; icône à choisir, avatars à retravailler.
+- Catalogue d'espèces à constituer (`assets/catalog/`).
+- Budget mensuel non fixé.
