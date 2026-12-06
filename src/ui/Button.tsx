@@ -5,15 +5,23 @@ import { colors } from './theme';
 type Props = Omit<PressableProps, 'children' | 'style'> & {
   label: string;
   size?: 'large' | 'small';
+  /** primary : pastille pleine ; secondary : bordée ; danger : texte rouge, pour supprimer. */
+  variant?: 'primary' | 'secondary' | 'danger';
 };
 
-/** Bouton principal, en pastille pleine. */
-export function Button({ label, size = 'large', ...props }: Props) {
-  const small = size === 'small';
+export function Button({ label, size = 'large', variant = 'primary', ...props }: Props) {
   return (
     // Les props passent avant le style : Link (asChild) transmet un style vide qui l'écraserait.
-    <Pressable accessibilityRole="button" {...props} style={[styles.button, small && styles.small]}>
-      <Text style={[styles.label, small && styles.smallLabel]}>{label}</Text>
+    <Pressable
+      accessibilityRole="button"
+      {...props}
+      style={[styles.button, styles[variant], size === 'small' && styles.small]}
+    >
+      <Text
+        style={[styles.label, styles[`${variant}Label`], size === 'small' && styles.smallLabel]}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -22,11 +30,17 @@ const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
     borderRadius: 999,
+    borderWidth: 2,
     paddingHorizontal: 24,
-    paddingVertical: 14,
-    backgroundColor: colors.primary,
+    paddingVertical: 12,
   },
-  small: { paddingHorizontal: 16, paddingVertical: 8 },
-  label: { fontSize: 17, fontWeight: '800', color: colors.onPrimary },
+  primary: { backgroundColor: colors.primary, borderColor: colors.primary },
+  secondary: { borderColor: colors.border },
+  danger: { borderColor: 'transparent' },
+  small: { paddingHorizontal: 16, paddingVertical: 6 },
+  label: { fontSize: 17, fontWeight: '800' },
+  primaryLabel: { color: colors.onPrimary },
+  secondaryLabel: { color: colors.primary },
+  dangerLabel: { color: colors.error },
   smallLabel: { fontSize: 15 },
 });

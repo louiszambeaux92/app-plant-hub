@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Link } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { PlantSummary } from '@/db/plant-repository';
 import type { Day } from '@/domain/dates';
@@ -8,14 +9,16 @@ import { formatLast } from './format';
 
 export function PlantCard({ plant, today }: { plant: PlantSummary; today: Day }) {
   return (
-    <View style={styles.card}>
-      <View style={styles.photo} />
-      <Text style={styles.name} numberOfLines={1}>
-        {plant.name}
-      </Text>
-      <Text style={styles.detail}>{formatLast('checked', plant.lastCheckedOn, today)}</Text>
-      <Text style={styles.detail}>{formatLast('watered', plant.lastWateredOn, today)}</Text>
-    </View>
+    <Link href={{ pathname: '/plants/[id]', params: { id: plant.id } }} asChild>
+      <Pressable accessibilityRole="link" accessibilityLabel={plant.name} style={styles.card}>
+        <View style={styles.photo} />
+        <Text style={styles.name} numberOfLines={1}>
+          {plant.name}
+        </Text>
+        <Text style={styles.detail}>{formatLast('checked', plant.lastCheckedOn, today)}</Text>
+        <Text style={styles.detail}>{formatLast('watered', plant.lastWateredOn, today)}</Text>
+      </Pressable>
+    </Link>
   );
 }
 

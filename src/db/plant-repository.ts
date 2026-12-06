@@ -100,6 +100,20 @@ export function changeWateringInterval(
   });
 }
 
+/** Enregistre la fiche modifiée : nom, pièce et rythme, en une seule transaction. */
+export function editPlant(
+  db: Database,
+  context: Context,
+  id: string,
+  changes: Omit<NewPlant, 'firstCheck'>,
+  today: Day,
+): void {
+  db.transaction((tx) => {
+    updatePlant(tx, context, id, { name: changes.name, roomId: changes.roomId });
+    changeWateringInterval(tx, context, id, changes.intervalDays, today);
+  });
+}
+
 /** Supprime la plante, ses tâches et son historique. */
 export function deletePlant(db: Database, id: string): void {
   db.delete(plants).where(eq(plants.id, id)).run();

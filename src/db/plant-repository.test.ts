@@ -8,6 +8,7 @@ import {
   changeWateringInterval,
   createPlant,
   deletePlant,
+  editPlant,
   getPlant,
   listPlants,
   updatePlant,
@@ -103,6 +104,29 @@ describe('changeWateringInterval', () => {
     recordAction(db, context, wateringTaskId(db, id), { type: 'checked', delayDays: 3 }, today);
     changeWateringInterval(db, context, id, 14, today);
     expect(getPlant(db, id)?.nextDue).toBe('2027-01-04');
+  });
+});
+
+describe('editPlant', () => {
+  it('enregistre le nom, la pièce et le rythme', () => {
+    const { db, context } = createTestDatabase();
+    const salon = createRoom(db, context, 'Salon');
+    const id = createPlant(db, context, monstera, today);
+    editPlant(db, context, id, { name: 'Monstera', roomId: salon, intervalDays: 7 }, '2027-01-03');
+    expect(getPlant(db, id)).toMatchObject({
+      roomId: salon,
+      intervalDays: 7,
+      nextDue: '2027-01-10',
+    });
+  });
+
+  it('annule tout si le rythme est refusé', () => {
+    const { db, context } = createTestDatabase();
+    const id = createPlant(db, context, monstera, today);
+    expect(() =>
+      editPlant(db, context, id, { name: 'Autre nom', roomId: null, intervalDays: 0 }, today),
+    ).toThrow(RangeError);
+    expect(getPlant(db, id)).toMatchObject({ name: 'Monstera', intervalDays: 14 });
   });
 });
 

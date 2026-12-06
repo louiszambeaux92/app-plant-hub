@@ -21,6 +21,7 @@ export default function RootLayout() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="plants/new" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="plants/[id]/edit" options={{ presentation: 'modal' }} />
     </Stack>
   );
 }
