@@ -24,7 +24,7 @@ import { Screen } from '@/ui/Screen';
 import { TextField } from '@/ui/TextField';
 import { colors } from '@/ui/theme';
 
-export default function AddScreen() {
+export default function NewPlantScreen() {
   const allRooms = useDatabaseQuery(() => listRooms(db), [rooms]);
   const [values, setValues] = useState<PlantFormValues>(emptyPlantForm);
   const [errors, setErrors] = useState<PlantFormErrors>({});
@@ -34,6 +34,8 @@ export default function AddScreen() {
   // Une pièce supprimée entre-temps n'est plus proposée.
   const roomId = allRooms.some((room) => room.id === values.roomId) ? values.roomId : null;
 
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/plants'));
+
   const save = () => {
     const result = readPlantForm({ ...values, roomId });
     if (result.errors) {
@@ -41,13 +43,11 @@ export default function AddScreen() {
       return;
     }
     createPlant(db, context, result.plant, toDay(new Date()));
-    setValues(emptyPlantForm);
-    setErrors({});
-    router.navigate('/plants');
+    close();
   };
 
   return (
-    <Screen title="Ajouter une plante">
+    <Screen title="Ajouter une plante" back={{ label: 'Mes plantes', onPress: close }}>
       <ScrollView
         contentContainerStyle={styles.form}
         keyboardShouldPersistTaps="handled"

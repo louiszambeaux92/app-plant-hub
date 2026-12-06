@@ -8,7 +8,7 @@ Pouvoir créer ses pièces, ajouter des plantes une par une et les retrouver dan
 
 | #   | Fonction         | Détail                                                                                                                                          |
 | --- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Navigation       | Onglets Aujourd'hui (vide pour l'instant), Mes plantes, Ajouter, Réglages, comme sur la maquette `Liste`                                        |
+| 1   | Navigation       | Onglets Aujourd’hui (vide pour l’instant), Mes plantes, Réglages ; bouton « + Ajouter » sur Mes plantes                                         |
 | 2   | Pièces           | Créer, renommer, réordonner, supprimer, depuis Réglages. Les plantes d'une pièce supprimée deviennent « sans pièce »                            |
 | 3   | Ajout (US1, US3) | Nom obligatoire. Pièce facultative. Rythme de vérification : intervalle en jours ou « aucun rappel »                                            |
 | 4   | Liste (US2)      | Grille de cartes, recherche par nom, filtre par pièce (Toutes, chaque pièce, Sans pièce), dates de dernière vérification et de dernier arrosage |

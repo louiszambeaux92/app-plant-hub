@@ -2,13 +2,17 @@ import { Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
 
 import { colors } from './theme';
 
-type Props = Omit<PressableProps, 'children' | 'style'> & { label: string };
+type Props = Omit<PressableProps, 'children' | 'style'> & {
+  label: string;
+  size?: 'large' | 'small';
+};
 
 /** Bouton principal, en pastille pleine. */
-export function Button({ label, ...props }: Props) {
+export function Button({ label, size = 'large', ...props }: Props) {
+  const small = size === 'small';
   return (
-    <Pressable accessibilityRole="button" style={styles.button} {...props}>
-      <Text style={styles.label}>{label}</Text>
+    <Pressable accessibilityRole="button" style={[styles.button, small && styles.small]} {...props}>
+      <Text style={[styles.label, small && styles.smallLabel]}>{label}</Text>
     </Pressable>
   );
 }
@@ -21,5 +25,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     backgroundColor: colors.primary,
   },
+  small: { paddingHorizontal: 16, paddingVertical: 8 },
   label: { fontSize: 17, fontWeight: '800', color: colors.onPrimary },
+  smallLabel: { fontSize: 15 },
 });

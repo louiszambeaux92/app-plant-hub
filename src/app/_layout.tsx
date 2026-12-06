@@ -17,5 +17,10 @@ export default function RootLayout() {
   }
   if (!success) return null;
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="plants/new" options={{ presentation: 'modal' }} />
+    </Stack>
+  );
 }

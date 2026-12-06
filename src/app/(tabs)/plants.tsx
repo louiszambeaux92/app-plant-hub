@@ -39,7 +39,7 @@ export default function PlantsScreen() {
       <Screen title="Mes plantes">
         <View style={styles.empty}>
           <Text style={styles.emptyText}>Aucune plante pour l’instant.</Text>
-          <Link href="/add" asChild>
+          <Link href="/plants/new" asChild>
             <Button label="Ajouter une plante" />
           </Link>
         </View>
@@ -48,7 +48,14 @@ export default function PlantsScreen() {
   }
 
   return (
-    <Screen title="Mes plantes">
+    <Screen
+      title="Mes plantes"
+      action={
+        <Link href="/plants/new" asChild>
+          <Button label="+ Ajouter" size="small" />
+        </Link>
+      }
+    >
       <SearchField value={search} onChangeText={setSearch} placeholder="Rechercher une plante" />
       {allRooms.length > 0 && (
         <RoomFilterBar

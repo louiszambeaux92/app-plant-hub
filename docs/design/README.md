@@ -9,6 +9,11 @@ Police Nunito dans les maquettes.
 Tableau de bord : grille à 2 colonnes de photos, pastilles rondes par tâche
 (goutte = arrosage, fiole = engrais, insecte = traitement, coche = à jour). Icônes validées.
 
+## Écarts avec les maquettes
+
+- **Pas d'onglet « Ajouter ».** Trois onglets (Aujourd'hui, Mes plantes, Réglages) ; un bouton « + Ajouter » sur Mes plantes ouvre l'ajout par-dessus la liste. À l'itération 5, il proposera aussi l'ajout en série.
+- **Liste en 2 colonnes** au lieu de 3, pour afficher les dates de dernière vérification et de dernier arrosage.
+
 ## Contenu
 
 - `apercus/` : captures des écrans (police de remplacement, quelques textes peuvent être coupés).
