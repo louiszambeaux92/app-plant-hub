@@ -1,16 +1,22 @@
-import { StyleSheet, Text } from 'react-native';
+import { Link } from 'expo-router';
 
+import { db } from '@/db/client';
+import { listRooms } from '@/db/room-repository';
+import { rooms } from '@/db/schema';
+import { useDatabaseQuery } from '@/db/use-database-query';
+import { ListItem } from '@/ui/ListItem';
 import { Screen } from '@/ui/Screen';
-import { colors } from '@/ui/theme';
 
 export default function SettingsScreen() {
+  const allRooms = useDatabaseQuery(() => listRooms(db), [rooms]);
+  const summary =
+    allRooms.length === 0 ? 'Aucune pièce' : allRooms.map((room) => room.name).join(', ');
+
   return (
     <Screen title="Réglages">
-      <Text style={styles.text}>La gestion des pièces arrive bientôt.</Text>
+      <Link href="/rooms" asChild>
+        <ListItem title="Pièces" subtitle={summary} />
+      </Link>
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  text: { fontSize: 16, color: colors.muted },
-});

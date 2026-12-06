@@ -15,7 +15,12 @@ export function Button({ label, size = 'large', variant = 'primary', ...props }:
     <Pressable
       accessibilityRole="button"
       {...props}
-      style={[styles.button, styles[variant], size === 'small' && styles.small]}
+      style={[
+        styles.button,
+        styles[variant],
+        size === 'small' && styles.small,
+        props.disabled && styles.disabled,
+      ]}
     >
       <Text
         style={[styles.label, styles[`${variant}Label`], size === 'small' && styles.smallLabel]}
@@ -38,6 +43,7 @@ const styles = StyleSheet.create({
   secondary: { borderColor: colors.border },
   danger: { borderColor: 'transparent' },
   small: { paddingHorizontal: 16, paddingVertical: 6 },
+  disabled: { opacity: 0.4 },
   label: { fontSize: 17, fontWeight: '800' },
   primaryLabel: { color: colors.onPrimary },
   secondaryLabel: { color: colors.primary },

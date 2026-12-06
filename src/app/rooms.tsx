@@ -1,0 +1,113 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { context, db } from '@/db/client';
+import {
+  countPlantsInRoom,
+  createRoom,
+  deleteRoom,
+  listRooms,
+  renameRoom,
+  reorderRooms,
+} from '@/db/room-repository';
+import { plants, rooms } from '@/db/schema';
+import { useDatabaseQuery } from '@/db/use-database-query';
+import { RoomRow } from '@/features/rooms/RoomRow';
+import { move, remainingSuggestions } from '@/features/rooms/rooms';
+import { Button } from '@/ui/Button';
+import { Chip } from '@/ui/Chip';
+import { Field } from '@/ui/Field';
+import { Screen } from '@/ui/Screen';
+import { TextField } from '@/ui/TextField';
+import { colors } from '@/ui/theme';
+
+export default function RoomsScreen() {
+  const allRooms = useDatabaseQuery(() => listRooms(db), [rooms]);
+  // Relu quand les plantes changent, pour annoncer combien seront déplacées.
+  const counts = useDatabaseQuery(
+    () => new Map(listRooms(db).map((room) => [room.id, countPlantsInRoom(db, room.id)])),
+    [rooms, plants],
+  );
+  const [editing, setEditing] = useState<{ id: string; mode: 'rename' | 'delete' } | null>(null);
+  const [newName, setNewName] = useState('');
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/settings'));
+
+  const add = (name: string) => {
+    if (name.trim() === '') return;
+    createRoom(db, context, name);
+    setNewName('');
+  };
+  const suggestions = remainingSuggestions(allRooms.map((room) => room.name));
+
+  return (
+    <Screen title="Pièces" back={{ label: 'Réglages', onPress: close }}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        {allRooms.length === 0 && (
+          <Text style={styles.hint}>Où vivent vos plantes ? Ajoutez vos pièces.</Text>
+        )}
+        {allRooms.map((room, index) => (
+          <RoomRow
+            key={room.id}
+            room={room}
+            otherRooms={allRooms.filter((other) => other.id !== room.id)}
+            plantCount={counts.get(room.id) ?? 0}
+            mode={editing?.id === room.id ? editing.mode : 'view'}
+            isFirst={index === 0}
+            isLast={index === allRooms.length - 1}
+            onModeChange={(mode) => setEditing(mode === 'view' ? null : { id: room.id, mode })}
+            onMove={(delta) =>
+              reorderRooms(
+                db,
+                context,
+                move(allRooms, index, delta).map((r) => r.id),
+              )
+            }
+            onRename={(name) => {
+              renameRoom(db, context, room.id, name);
+              setEditing(null);
+            }}
+            onDelete={(moveTo) => {
+              deleteRoom(db, context, room.id, moveTo);
+              setEditing(null);
+            }}
+          />
+        ))}
+        <Field label="Nouvelle pièce">
+          <View style={styles.addRow}>
+            <View style={styles.addField}>
+              <TextField
+                value={newName}
+                onChangeText={setNewName}
+                placeholder="Véranda"
+                accessibilityLabel="Nom de la nouvelle pièce"
+                returnKeyType="done"
+                onSubmitEditing={() => add(newName)}
+              />
+            </View>
+            <Button label="Ajouter" size="small" onPress={() => add(newName)} />
+          </View>
+          {suggestions.length > 0 && (
+            <View style={styles.chips}>
+              {suggestions.map((name) => (
+                <Chip key={name} label={`+ ${name}`} selected={false} onPress={() => add(name)} />
+              ))}
+            </View>
+          )}
+        </Field>
+      </ScrollView>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { gap: 12, paddingBottom: 32 },
+  hint: { fontSize: 16, color: colors.muted },
+  addRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  addField: { flex: 1 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+});
