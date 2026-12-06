@@ -11,7 +11,8 @@ type Props = Omit<PressableProps, 'children' | 'style'> & {
 export function Button({ label, size = 'large', ...props }: Props) {
   const small = size === 'small';
   return (
-    <Pressable accessibilityRole="button" style={[styles.button, small && styles.small]} {...props}>
+    // Les props passent avant le style : Link (asChild) transmet un style vide qui l'écraserait.
+    <Pressable accessibilityRole="button" {...props} style={[styles.button, small && styles.small]}>
       <Text style={[styles.label, small && styles.smallLabel]}>{label}</Text>
     </Pressable>
   );
