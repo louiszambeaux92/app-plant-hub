@@ -1,0 +1,164 @@
+import { and, eq, isNull, sql, type SQL } from 'drizzle-orm';
+
+import { dueAfterIntervalChange, firstDue, type FirstCheck } from '../domain/care';
+import type { Day } from '../domain/dates';
+import { compareNames, matchesSearch, requireName } from '../domain/text';
+import { events, plants, tasks } from './schema';
+import type { Context, Database } from './types';
+
+export interface NewPlant {
+  name: string;
+  roomId: string | null;
+  /** Rythme de vérification en jours ; null : aucun rappel. */
+  intervalDays: number | null;
+  firstCheck: FirstCheck;
+}
+
+export interface PlantSummary {
+  id: string;
+  name: string;
+  roomId: string | null;
+  intervalDays: number | null;
+  nextDue: Day | null;
+  lastCheckedOn: Day | null;
+  lastWateredOn: Day | null;
+}
+
+/** Toutes, sans pièce, ou une pièce donnée. */
+export type RoomFilter = 'all' | 'none' | { roomId: string };
+
+export interface PlantFilter {
+  room: RoomFilter;
+  search: string;
+}
+
+/** Crée la plante et sa tâche d'arrosage, et renvoie l'identifiant de la plante. */
+export function createPlant(db: Database, context: Context, plant: NewPlant, today: Day): string {
+  const name = requireName(plant.name);
+  const nextDue = firstDue(plant.intervalDays, plant.firstCheck, today);
+  const updatedAt = context.now().toISOString();
+  const id = context.newId();
+  db.transaction((tx) => {
+    tx.insert(plants).values({ id, name, roomId: plant.roomId, updatedAt }).run();
+    tx.insert(tasks)
+      .values({
+        id: context.newId(),
+        plantId: id,
+        kind: 'watering',
+        intervalDays: plant.intervalDays,
+        nextDue,
+        updatedAt,
+      })
+      .run();
+  });
+  return id;
+}
+
+export function updatePlant(
+  db: Database,
+  context: Context,
+  id: string,
+  changes: { name?: string; roomId?: string | null },
+): void {
+  db.update(plants)
+    .set({
+      ...(changes.name !== undefined && { name: requireName(changes.name) }),
+      ...(changes.roomId !== undefined && { roomId: changes.roomId }),
+      updatedAt: context.now().toISOString(),
+    })
+    .where(eq(plants.id, id))
+    .run();
+}
+
+/** Change le rythme de vérification ; l'échéance repart de la dernière action. */
+export function changeWateringInterval(
+  db: Database,
+  context: Context,
+  plantId: string,
+  intervalDays: number | null,
+  today: Day,
+): void {
+  db.transaction((tx) => {
+    const task = tx
+      .select()
+      .from(tasks)
+      .where(and(eq(tasks.plantId, plantId), eq(tasks.kind, 'watering')))
+      .get();
+    if (!task) throw new Error(`Tâche d'arrosage introuvable : ${plantId}`);
+    if (task.intervalDays === intervalDays) return;
+
+    const last = tx
+      .select({ day: sql<Day | null>`max(${events.day})` })
+      .from(events)
+      .where(eq(events.taskId, task.id))
+      .get();
+    const nextDue = dueAfterIntervalChange(intervalDays, last?.day ?? null, today);
+    tx.update(tasks)
+      .set({ intervalDays, nextDue, updatedAt: context.now().toISOString() })
+      .where(eq(tasks.id, task.id))
+      .run();
+  });
+}
+
+/** Enregistre la fiche modifiée : nom, pièce et rythme, en une seule transaction. */
+export function editPlant(
+  db: Database,
+  context: Context,
+  id: string,
+  changes: Omit<NewPlant, 'firstCheck'>,
+  today: Day,
+): void {
+  db.transaction((tx) => {
+    updatePlant(tx, context, id, { name: changes.name, roomId: changes.roomId });
+    changeWateringInterval(tx, context, id, changes.intervalDays, today);
+  });
+}
+
+/** Supprime la plante, ses tâches et son historique. */
+export function deletePlant(db: Database, id: string): void {
+  db.delete(plants).where(eq(plants.id, id)).run();
+}
+
+const lastEventDay = (types: string) =>
+  sql<Day | null>`(select max(${events.day}) from ${events}
+    where ${events.taskId} = ${tasks.id} and ${events.type} in ${sql.raw(types)})`;
+
+/** Requête des plantes avec leur rythme et leurs dernières dates, à exécuter ou à observer. */
+export function selectPlantSummaries(db: Database, condition?: SQL) {
+  return db
+    .select({
+      id: plants.id,
+      name: plants.name,
+      roomId: plants.roomId,
+      intervalDays: tasks.intervalDays,
+      nextDue: tasks.nextDue,
+      lastCheckedOn: lastEventDay("('watered', 'checked')"),
+      lastWateredOn: lastEventDay("('watered')"),
+    })
+    .from(plants)
+    .leftJoin(tasks, and(eq(tasks.plantId, plants.id), eq(tasks.kind, 'watering')))
+    .where(and(isNull(plants.archivedAt), condition));
+}
+
+/** Filtre par pièce et par nom, puis trie par nom. */
+export function filterPlants(rows: PlantSummary[], filter: PlantFilter): PlantSummary[] {
+  const { room, search } = filter;
+  return rows
+    .filter((plant) =>
+      room === 'all'
+        ? true
+        : room === 'none'
+          ? plant.roomId === null
+          : plant.roomId === room.roomId,
+    )
+    .filter((plant) => matchesSearch(plant.name, search))
+    .sort((a, b) => compareNames(a.name, b.name));
+}
+
+export function listPlants(db: Database, filter: PlantFilter): PlantSummary[] {
+  return filterPlants(selectPlantSummaries(db).all(), filter);
+}
+
+export function getPlant(db: Database, id: string): PlantSummary | undefined {
+  return selectPlantSummaries(db, eq(plants.id, id)).get();
+}

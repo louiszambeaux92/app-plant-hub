@@ -1,0 +1,26 @@
+import { router } from 'expo-router';
+
+import { context, db } from '@/db/client';
+import { createPlant } from '@/db/plant-repository';
+import { toDay } from '@/domain/dates';
+import { emptyPlantForm } from '@/features/plants/plant-form';
+import { PlantForm } from '@/features/plants/PlantForm';
+import { Screen } from '@/ui/Screen';
+
+export default function NewPlantScreen() {
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/plants'));
+
+  return (
+    <Screen title="Ajouter une plante" back={{ label: 'Mes plantes', onPress: close }}>
+      <PlantForm
+        initialValues={emptyPlantForm}
+        submitLabel="Ajouter"
+        askFirstCheck
+        onSubmit={(plant) => {
+          createPlant(db, context, plant, toDay(new Date()));
+          close();
+        }}
+      />
+    </Screen>
+  );
+}
