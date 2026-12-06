@@ -1,12 +1,16 @@
 ---
 name: revue
 description: Relit le code d'une branche ou d'une PR de Canopals selon les règles du projet, React Native, Expo SDK 58 et la sécurité mobile (OWASP MASVS). À utiliser avant d'ouvrir ou de fusionner une PR, ou quand Louis demande une revue.
+# Contexte neuf et modèle différent : l'agent « relecteur » (.claude/agents/relecteur.md) fixe le modèle.
+context: fork
+agent: relecteur
+background: false
 ---
 
 # Revue de code Canopals
 
 Relire les changements, sans les modifier, et rendre un rapport en français qui tutoie Louis.
-Ne corriger le code que si Louis le demande après le rapport.
+Ne corriger le code que si Louis le demande après le rapport : la correction se fait dans la session principale, pas dans la revue.
 
 ## 1. Préparer
 
