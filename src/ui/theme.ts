@@ -6,4 +6,5 @@ export const colors = {
   primary: '#1E7A50',
   border: '#4CBB84',
   soft: '#DDF6E6',
+  error: '#B3261E',
 } as const;
