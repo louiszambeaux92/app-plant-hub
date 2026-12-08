@@ -9,6 +9,12 @@ export function remainingSuggestions(existingNames: string[]): string[] {
   return suggestedRooms.filter((name) => !existing.has(normalize(name)));
 }
 
+/** Vrai si une pièce porte déjà ce nom, accents et majuscules ignorés. */
+export function isRoomNameTaken(name: string, existingNames: string[]): boolean {
+  const wanted = normalize(name);
+  return existingNames.some((existing) => normalize(existing) === wanted);
+}
+
 /** Déplace un élément d'un cran vers le haut (-1) ou le bas (+1). */
 export function move<T>(items: T[], index: number, delta: -1 | 1): T[] {
   const target = index + delta;

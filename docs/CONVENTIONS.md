@@ -33,3 +33,19 @@
 - Après toute modification de `src/db/schema.ts` : `npm run db:generate`, puis versionner la migration.
 - Une migration déjà fusionnée ne se modifie plus.
 - Les accès à la base reçoivent `db` en paramètre, pour être testables.
+
+## Pièges connus
+
+Expo SDK 58, Expo Router et Drizzle. Chaque piège est aussi signalé en commentaire dans le code concerné.
+
+- **Onglets** : ils viennent de `expo-router/js-tabs`, qui accepte une barre personnalisée (`tabBar`, voir `src/ui/TabBar.tsx`). Le type `BottomTabBarProps` s’importe du même module.
+- **Relire la base** : utiliser `useDatabaseQuery` (`src/db/use-database-query.ts`), pas `useLiveQuery` de Drizzle, qui n’observe que la table principale de la requête.
+  - Lister toutes les tables lues, jointures et sous-requêtes comprises (une fiche de plante lit `plants`, `tasks` et `events`). Une table oubliée, et l’écran ne se met pas à jour.
+  - Passer en troisième argument les paramètres de la lecture (`[id]`), sinon le hook garde l’ancien résultat quand ils changent.
+  - La relecture est différée : juste après une écriture, l’écran montre encore l’ancien état. Pour un contrôle avant d’écrire (doublon, existence), relire la base, pas le résultat du hook.
+- **`Link asChild`** : `Link` transmet `style: undefined` à son enfant. Dans un composant pressable, étaler les props avant `style`, sinon le style est écrasé (test dans `src/ui/Button.test.tsx`).
+- **Routes typées** (`typedRoutes` dans `app.json`) : les types sont générés dans `.expo/types/router.d.ts`, non versionné, au lancement de `npx expo start`. Après l’ajout d’un écran, relancer le serveur pour que `npm run typecheck` accepte la nouvelle route.
+- **Transactions imbriquées** : les fonctions de dépôt reçoivent `db` ou une transaction `tx`. Appelée avec `tx`, leur propre `transaction` devient un point de sauvegarde : tout est annulé ensemble si une erreur remonte (exemple : `editPlant`).
+- **Jour courant** : dans un écran, utiliser `useToday` (`src/ui/use-today.ts`), pas `toDay(new Date())` au rendu, qui reste sur la veille si l’application reste ouverte après minuit. Au moment d’enregistrer une action, `toDay(new Date())` convient.
+- **Double appui** : une navigation animée laisse le temps d’un second appui. Un formulaire qui écrit en base ignore les envois après le premier (`PlantForm`), et se déverrouille si l’enregistrement échoue.
+- **Tests d’écran** : tout fichier de `src/app` devient une route. Les tests d’un écran vont donc dans `src/features/` (exemple : `RoomsScreen.test.tsx`), avec `expo-router` simulé.

@@ -14,7 +14,7 @@ import {
 import { plants, rooms } from '@/db/schema';
 import { useDatabaseQuery } from '@/db/use-database-query';
 import { RoomRow } from '@/features/rooms/RoomRow';
-import { move, remainingSuggestions } from '@/features/rooms/rooms';
+import { isRoomNameTaken, move, remainingSuggestions } from '@/features/rooms/rooms';
 import { Button } from '@/ui/Button';
 import { Chip } from '@/ui/Chip';
 import { Field } from '@/ui/Field';
@@ -31,12 +31,31 @@ export default function RoomsScreen() {
   );
   const [editing, setEditing] = useState<{ id: string; mode: 'rename' | 'delete' } | null>(null);
   const [newName, setNewName] = useState('');
+  const [addError, setAddError] = useState<string>();
   const close = () => (router.canGoBack() ? router.back() : router.replace('/settings'));
+
+  // Relu dans la base, pas dans allRooms : deux appuis rapides précèdent le rafraîchissement.
+  // La pièce renommée est exclue, pour accepter un simple changement de casse.
+  const duplicateError = (name: string, exceptId?: string) => {
+    const others = listRooms(db).filter((room) => room.id !== exceptId);
+    return isRoomNameTaken(
+      name,
+      others.map((room) => room.name),
+    )
+      ? `La pièce « ${name.trim()} » existe déjà.`
+      : undefined;
+  };
 
   const add = (name: string) => {
     if (name.trim() === '') return;
+    const error = duplicateError(name);
+    if (error) {
+      setAddError(error);
+      return;
+    }
     createRoom(db, context, name);
     setNewName('');
+    setAddError(undefined);
   };
   const suggestions = remainingSuggestions(allRooms.map((room) => room.name));
 
@@ -68,8 +87,11 @@ export default function RoomsScreen() {
               )
             }
             onRename={(name) => {
+              const error = duplicateError(name, room.id);
+              if (error) return error;
               renameRoom(db, context, room.id, name);
               setEditing(null);
+              return undefined;
             }}
             onDelete={(moveTo) => {
               deleteRoom(db, context, room.id, moveTo);
@@ -77,16 +99,20 @@ export default function RoomsScreen() {
             }}
           />
         ))}
-        <Field label="Nouvelle pièce">
+        <Field label="Nouvelle pièce" error={addError}>
           <View style={styles.addRow}>
             <View style={styles.addField}>
               <TextField
                 value={newName}
-                onChangeText={setNewName}
+                onChangeText={(name) => {
+                  setNewName(name);
+                  setAddError(undefined);
+                }}
                 placeholder="Véranda"
                 accessibilityLabel="Nom de la nouvelle pièce"
                 returnKeyType="done"
                 onSubmitEditing={() => add(newName)}
+                invalid={Boolean(addError)}
               />
             </View>
             <Button label="Ajouter" size="small" onPress={() => add(newName)} />

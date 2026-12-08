@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { db } from '@/db/client';
@@ -34,6 +34,8 @@ export function PlantForm({ initialValues, submitLabel, askFirstCheck, onSubmit 
   const allRooms = useDatabaseQuery(() => listRooms(db), [rooms]);
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<PlantFormErrors>({});
+  // Un second appui pendant l'animation de fermeture enregistrerait la plante deux fois.
+  const submitted = useRef(false);
   const update = (changes: Partial<PlantFormValues>) => setValues({ ...values, ...changes });
 
   const intervalDays = intervalDaysOf(values.interval);
@@ -41,12 +43,21 @@ export function PlantForm({ initialValues, submitLabel, askFirstCheck, onSubmit 
   const roomId = allRooms.some((room) => room.id === values.roomId) ? values.roomId : null;
 
   const submit = () => {
+    if (submitted.current) return;
     const result = readPlantForm({ ...values, roomId });
     if (result.errors) {
       setErrors(result.errors);
       return;
     }
-    onSubmit(result.plant);
+    submitted.current = true;
+    try {
+      onSubmit(result.plant);
+    } catch (error) {
+      // Déverrouillé pour pouvoir réessayer sans perdre la saisie.
+      // TODO(itération 5) : afficher l'échec à l'écran ; new.tsx et edit.tsx ne l'attrapent pas encore.
+      submitted.current = false;
+      throw error;
+    }
   };
 
   return (

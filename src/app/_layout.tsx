@@ -1,18 +1,25 @@
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import { Stack } from 'expo-router';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { db } from '@/db/client';
 import migrations from '@/db/migrations/migrations';
+import { Screen } from '@/ui/Screen';
+import { colors } from '@/ui/theme';
 
 export default function RootLayout() {
   const { success, error } = useMigrations(db, migrations);
 
   if (error) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', padding: 24 }}>
-        <Text>La base de données n’a pas pu être préparée : {error.message}</Text>
-      </View>
+      <Screen title="Un problème est survenu">
+        <Text style={styles.text}>
+          Vos plantes n’ont pas pu être chargées. Fermez l’application et rouvrez-la ; si le
+          problème continue, une mise à jour le corrigera.
+        </Text>
+        {/* Message de SQLite, en anglais : utile pour signaler le problème. */}
+        <Text style={styles.detail}>Détail technique : {error.message}</Text>
+      </Screen>
     );
   }
   if (!success) return null;
@@ -25,3 +32,8 @@ export default function RootLayout() {
     </Stack>
   );
 }
+
+const styles = StyleSheet.create({
+  text: { fontSize: 16, color: colors.text },
+  detail: { fontSize: 13, color: colors.muted },
+});

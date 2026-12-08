@@ -7,19 +7,20 @@ import { filterPlants, selectPlantSummaries, type RoomFilter } from '@/db/plant-
 import { listRooms } from '@/db/room-repository';
 import { events, plants, rooms, tasks } from '@/db/schema';
 import { useDatabaseQuery } from '@/db/use-database-query';
-import { toDay } from '@/domain/dates';
 import { PlantCard } from '@/features/plants/PlantCard';
 import { RoomFilterBar } from '@/features/plants/RoomFilterBar';
 import { Button } from '@/ui/Button';
 import { Screen } from '@/ui/Screen';
 import { SearchField } from '@/ui/SearchField';
 import { colors } from '@/ui/theme';
+import { useToday } from '@/ui/use-today';
 
 export default function PlantsScreen() {
   const allPlants = useDatabaseQuery(() => selectPlantSummaries(db).all(), [plants, tasks, events]);
   const allRooms = useDatabaseQuery(() => listRooms(db), [rooms]);
   const [search, setSearch] = useState('');
   const [selectedRoom, setSelectedRoom] = useState<RoomFilter>('all');
+  const today = useToday();
 
   // Revient à « Toutes » si la pièce choisie a disparu.
   const room =
@@ -32,7 +33,6 @@ export default function PlantsScreen() {
   );
   // Une case vide complète la dernière ligne, pour garder des cartes de même largeur.
   const cells = visible.length % 2 === 1 ? [...visible, null] : visible;
-  const today = toDay(new Date());
 
   if (allPlants.length === 0) {
     return (

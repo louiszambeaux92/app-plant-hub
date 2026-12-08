@@ -24,6 +24,9 @@ export function Chip({ label, selected, onPress }: Props) {
 
 const styles = StyleSheet.create({
   chip: {
+    // 44 px au moins : taille minimale conseillée pour une cible tactile.
+    minHeight: 44,
+    justifyContent: 'center',
     borderWidth: 2,
     borderColor: colors.border,
     borderRadius: 999,

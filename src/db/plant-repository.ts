@@ -1,6 +1,6 @@
-import { and, eq, isNull, sql, type SQL } from 'drizzle-orm';
+import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm';
 
-import { dueAfterIntervalChange, firstDue, type FirstCheck } from '../domain/care';
+import { dueAfterIntervalChange, firstDue, type ActionType, type FirstCheck } from '../domain/care';
 import type { Day } from '../domain/dates';
 import { compareNames, matchesSearch, requireName } from '../domain/text';
 import { events, plants, tasks } from './schema';
@@ -119,9 +119,9 @@ export function deletePlant(db: Database, id: string): void {
   db.delete(plants).where(eq(plants.id, id)).run();
 }
 
-const lastEventDay = (types: string) =>
+const lastEventDay = (types: ActionType[]) =>
   sql<Day | null>`(select max(${events.day}) from ${events}
-    where ${events.taskId} = ${tasks.id} and ${events.type} in ${sql.raw(types)})`;
+    where ${events.taskId} = ${tasks.id} and ${inArray(events.type, types)})`;
 
 /** Requête des plantes avec leur rythme et leurs dernières dates, à exécuter ou à observer. */
 export function selectPlantSummaries(db: Database, condition?: SQL) {
@@ -132,8 +132,8 @@ export function selectPlantSummaries(db: Database, condition?: SQL) {
       roomId: plants.roomId,
       intervalDays: tasks.intervalDays,
       nextDue: tasks.nextDue,
-      lastCheckedOn: lastEventDay("('watered', 'checked')"),
-      lastWateredOn: lastEventDay("('watered')"),
+      lastCheckedOn: lastEventDay(['watered', 'checked']),
+      lastWateredOn: lastEventDay(['watered']),
     })
     .from(plants)
     .leftJoin(tasks, and(eq(tasks.plantId, plants.id), eq(tasks.kind, 'watering')))

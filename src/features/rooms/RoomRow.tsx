@@ -18,7 +18,8 @@ interface Props {
   isLast: boolean;
   onModeChange: (mode: RoomRowMode) => void;
   onMove: (delta: -1 | 1) => void;
-  onRename: (name: string) => void;
+  /** Renvoie un message d'erreur si le nom est refusé (doublon, par exemple). */
+  onRename: (name: string) => string | undefined;
   onDelete: (moveTo: string | null) => void;
 }
 
@@ -95,29 +96,36 @@ function IconButton(props: {
 function RenameMode(props: {
   initialName: string;
   onCancel: () => void;
-  onSave: (name: string) => void;
+  onSave: (name: string) => string | undefined;
 }) {
   const [name, setName] = useState(props.initialName);
+  const [error, setError] = useState<string>();
   const empty = name.trim() === '';
+  const save = () => {
+    if (!empty) setError(props.onSave(name));
+  };
   return (
     <View style={styles.panel}>
       <TextField
         value={name}
-        onChangeText={setName}
+        onChangeText={(text) => {
+          setName(text);
+          setError(undefined);
+        }}
         autoFocus
         accessibilityLabel="Nom de la pièce"
         returnKeyType="done"
-        onSubmitEditing={() => !empty && props.onSave(name)}
-        invalid={empty}
+        onSubmitEditing={save}
+        invalid={empty || Boolean(error)}
       />
+      {error && (
+        <Text accessibilityRole="alert" style={styles.error}>
+          {error}
+        </Text>
+      )}
       <View style={styles.actions}>
         <Button label="Annuler" size="small" variant="secondary" onPress={props.onCancel} />
-        <Button
-          label="Enregistrer"
-          size="small"
-          disabled={empty}
-          onPress={() => props.onSave(name)}
-        />
+        <Button label="Enregistrer" size="small" disabled={empty} onPress={save} />
       </View>
     </View>
   );
@@ -177,6 +185,7 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.3 },
   panel: { gap: 12 },
   hint: { fontSize: 15, color: colors.muted },
+  error: { fontSize: 14, fontWeight: '700', color: colors.error },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
 });

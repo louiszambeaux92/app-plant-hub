@@ -4,7 +4,8 @@ export const colors = {
   muted: '#557366',
   onPrimary: '#FFFFFF',
   primary: '#1E7A50',
-  border: '#4CBB84',
+  // 3,3:1 sur fond blanc : au-dessus du seuil de 3:1 conseillé pour les bordures de champs.
+  border: '#33A06C',
   soft: '#DDF6E6',
   error: '#B3261E',
 } as const;
