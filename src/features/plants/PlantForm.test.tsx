@@ -1,0 +1,94 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+
+import { context, db } from '@/db/client';
+import { createRoom, deleteRoom } from '@/db/room-repository';
+
+import { emptyPlantForm } from './plant-form';
+import { PlantForm } from './PlantForm';
+
+// Base en mémoire à la place de celle du téléphone.
+jest.mock('@/db/client', () => jest.requireActual('@/db/test-database').createTestDatabase());
+
+const mockListeners = new Set<(event: { tableName: string }) => void>();
+jest.mock('expo-sqlite', () => ({
+  addDatabaseChangeListener: (listener: (event: { tableName: string }) => void) => {
+    mockListeners.add(listener);
+    return { remove: () => mockListeners.delete(listener) };
+  },
+}));
+
+async function renderForm(initialValues = emptyPlantForm) {
+  const onSubmit = jest.fn();
+  await render(
+    <PlantForm
+      initialValues={initialValues}
+      submitLabel="Ajouter"
+      askFirstCheck
+      onSubmit={onSubmit}
+    />,
+  );
+  return onSubmit;
+}
+
+it('refuse un nom vide', async () => {
+  const onSubmit = await renderForm();
+  await fireEvent.press(screen.getByText('Ajouter'));
+  expect(screen.getByText('Donnez un nom à votre plante.')).toBeTruthy();
+  expect(onSubmit).not.toHaveBeenCalled();
+});
+
+it('refuse un rythme personnalisé invalide', async () => {
+  const onSubmit = await renderForm();
+  await fireEvent.changeText(screen.getByLabelText('Nom'), 'Monstera');
+  await fireEvent.press(screen.getByText('Autre durée'));
+  await fireEvent.changeText(screen.getByLabelText('Nombre de jours'), '0');
+  await fireEvent.press(screen.getByText('Ajouter'));
+  expect(screen.getByText('Indiquez un nombre de jours entre 1 et 365.')).toBeTruthy();
+  expect(onSubmit).not.toHaveBeenCalled();
+});
+
+it('n’envoie qu’une fois malgré un double appui', async () => {
+  const onSubmit = await renderForm();
+  await fireEvent.changeText(screen.getByLabelText('Nom'), 'Monstera');
+  await fireEvent.press(screen.getByText('Ajouter'));
+  await fireEvent.press(screen.getByText('Ajouter'));
+  expect(onSubmit).toHaveBeenCalledTimes(1);
+  expect(onSubmit).toHaveBeenCalledWith({
+    name: 'Monstera',
+    roomId: null,
+    intervalDays: 14,
+    firstCheck: 'seen',
+  });
+});
+
+it('range la plante sans pièce si la pièce choisie a été supprimée entre-temps', async () => {
+  const roomId = createRoom(db, context, 'Véranda');
+  const onSubmit = await renderForm({ ...emptyPlantForm, name: 'Monstera', roomId });
+  deleteRoom(db, context, roomId, null);
+  await act(async () => {
+    mockListeners.forEach((listener) => listener({ tableName: 'rooms' }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+  await fireEvent.press(screen.getByText('Ajouter'));
+  expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ roomId: null }));
+});
+
+it('se déverrouille si l’enregistrement échoue', async () => {
+  const onSubmit = jest
+    .fn()
+    .mockImplementationOnce(() => {
+      throw new Error('disque plein');
+    })
+    .mockImplementationOnce(() => undefined);
+  await render(
+    <PlantForm
+      initialValues={{ ...emptyPlantForm, name: 'Monstera' }}
+      submitLabel="Ajouter"
+      askFirstCheck
+      onSubmit={onSubmit}
+    />,
+  );
+  await expect(fireEvent.press(screen.getByText('Ajouter'))).rejects.toThrow('disque plein');
+  await fireEvent.press(screen.getByText('Ajouter'));
+  expect(onSubmit).toHaveBeenCalledTimes(2);
+});

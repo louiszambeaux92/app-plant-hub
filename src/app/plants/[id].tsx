@@ -1,21 +1,26 @@
 import { Link, router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
-import { deletePlant, getPlant } from '@/db/plant-repository';
+import { deletePlant, getPlant, type PlantSummary } from '@/db/plant-repository';
 import { listRooms } from '@/db/room-repository';
 import { events, plants, rooms, tasks } from '@/db/schema';
 import { useDatabaseQuery } from '@/db/use-database-query';
-import { toDay } from '@/domain/dates';
 import { formatInterval, formatLast, formatNextDue } from '@/features/plants/format';
 import { Button } from '@/ui/Button';
 import { Screen } from '@/ui/Screen';
 import { colors } from '@/ui/theme';
+import { useToday } from '@/ui/use-today';
 
 export default function PlantScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const plant = useDatabaseQuery(() => getPlant(db, id), [plants, tasks, events]);
+  const current = useDatabaseQuery(() => getPlant(db, id), [plants, tasks, events], [id]);
   const allRooms = useDatabaseQuery(() => listRooms(db), [rooms]);
+  // Gardée pendant l'animation de retour, pour ne pas afficher « Plante introuvable ».
+  const [deleted, setDeleted] = useState<PlantSummary>();
+  const plant = current ?? deleted;
+  const today = useToday();
   const close = () => (router.canGoBack() ? router.back() : router.replace('/plants'));
   const back = { label: 'Mes plantes', onPress: close };
 
@@ -27,7 +32,6 @@ export default function PlantScreen() {
     );
   }
 
-  const today = toDay(new Date());
   const roomName = allRooms.find((room) => room.id === plant.roomId)?.name ?? 'Sans pièce';
 
   const confirmDelete = () =>
@@ -40,6 +44,7 @@ export default function PlantScreen() {
           text: 'Supprimer',
           style: 'destructive',
           onPress: () => {
+            setDeleted(plant);
             deletePlant(db, plant.id);
             close();
           },

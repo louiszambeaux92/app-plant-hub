@@ -1,4 +1,4 @@
-import { move, remainingSuggestions } from './rooms';
+import { isRoomNameTaken, move, remainingSuggestions } from './rooms';
 
 describe('remainingSuggestions', () => {
   it('écarte les pièces déjà créées, accents et majuscules ignorés', () => {
@@ -7,6 +7,14 @@ describe('remainingSuggestions', () => {
       'Cuisine',
       'Bureau',
     ]);
+  });
+});
+
+describe('isRoomNameTaken', () => {
+  it('reconnaît une pièce existante, accents, majuscules et espaces ignorés', () => {
+    expect(isRoomNameTaken('  salon ', ['Salon'])).toBe(true);
+    expect(isRoomNameTaken('Salle de bain', ['SALLE DE BAÍN'])).toBe(true);
+    expect(isRoomNameTaken('Véranda', ['Salon'])).toBe(false);
   });
 });
 

@@ -33,7 +33,10 @@ export function Button({ label, size = 'large', variant = 'primary', ...props }:
 
 const styles = StyleSheet.create({
   button: {
+    // 44 px au moins, même en petite taille : taille minimale conseillée pour une cible tactile.
+    minHeight: 44,
     alignItems: 'center',
+    justifyContent: 'center',
     borderRadius: 999,
     borderWidth: 2,
     paddingHorizontal: 24,

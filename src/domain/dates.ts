@@ -13,6 +13,12 @@ export function toDay(date: Date): Day {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+/** Millisecondes jusqu'au prochain minuit local, plus une seconde de marge. */
+export function msUntilNextDay(now: Date): number {
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  return midnight.getTime() - now.getTime() + 1000;
+}
+
 /** Nombre de jours de « from » à « to » (négatif si « to » est avant). */
 export function daysBetween(from: Day, to: Day): number {
   const utc = (day: Day) => {
