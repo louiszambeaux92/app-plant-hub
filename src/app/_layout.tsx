@@ -4,6 +4,7 @@ import { StyleSheet, Text } from 'react-native';
 
 import { db } from '@/db/client';
 import migrations from '@/db/migrations/migrations';
+import { UndoProvider } from '@/features/undo/UndoProvider';
 import { Screen } from '@/ui/Screen';
 import { colors } from '@/ui/theme';
 
@@ -25,11 +26,13 @@ export default function RootLayout() {
   if (!success) return null;
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="plants/new" options={{ presentation: 'modal' }} />
-      <Stack.Screen name="plants/[id]/edit" options={{ presentation: 'modal' }} />
-    </Stack>
+    <UndoProvider>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="plants/new" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="plants/[id]/edit" options={{ presentation: 'modal' }} />
+      </Stack>
+    </UndoProvider>
   );
 }
 

@@ -1,0 +1,65 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useRef, useState } from 'react';
+import { StyleSheet, Text } from 'react-native';
+
+import { recordAction } from '@/db/care-repository';
+import { context, db } from '@/db/client';
+import { getPlant } from '@/db/plant-repository';
+import { listRooms } from '@/db/room-repository';
+import type { Action } from '@/domain/care';
+import { toDay } from '@/domain/dates';
+import { CheckPanel } from '@/features/today/CheckPanel';
+import { actionMessage } from '@/features/today/messages';
+import { useAnnounceUndo } from '@/features/undo/UndoProvider';
+import { Screen } from '@/ui/Screen';
+import { colors } from '@/ui/theme';
+import { useToday } from '@/ui/use-today';
+
+export default function CheckScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  // Lu une seule fois : l'écran se ferme dès l'action notée.
+  const [plant] = useState(() => getPlant(db, id));
+  const [roomName] = useState(
+    () => listRooms(db).find((room) => room.id === plant?.roomId)?.name ?? 'Sans pièce',
+  );
+  const today = useToday();
+  const announce = useAnnounceUndo();
+  // Un second appui pendant l'animation de fermeture noterait l'action deux fois.
+  const done = useRef(false);
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const back = { label: 'Aujourd’hui', onPress: close };
+
+  if (!plant?.wateringTaskId) {
+    return (
+      <Screen title="Plante introuvable" back={back}>
+        <Text style={styles.detail}>Cette plante a été supprimée.</Text>
+      </Screen>
+    );
+  }
+  const taskId = plant.wateringTaskId;
+
+  const onAction = (action: Action) => {
+    if (done.current) return;
+    done.current = true;
+    let eventId: string;
+    try {
+      eventId = recordAction(db, context, taskId, action, toDay(new Date()));
+    } catch (error) {
+      // Déverrouillé pour pouvoir réessayer, comme PlantForm.
+      done.current = false;
+      throw error;
+    }
+    announce(actionMessage(action, [plant.name]), [eventId]);
+    close();
+  };
+
+  return (
+    <Screen title={plant.name} back={back}>
+      <CheckPanel plant={plant} roomName={roomName} today={today} onAction={onAction} />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  detail: { fontSize: 15, color: colors.muted },
+});

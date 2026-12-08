@@ -1,0 +1,110 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import CheckScreen from '@/app/plants/[id]/check';
+import { listHistory } from '@/db/care-repository';
+import { context, db } from '@/db/client';
+import { createPlant, getPlant } from '@/db/plant-repository';
+import { createRoom } from '@/db/room-repository';
+import { plants, rooms } from '@/db/schema';
+import { toDay, addDays } from '@/domain/dates';
+import { UNDO_DELAY_MS, UndoProvider } from '@/features/undo/UndoProvider';
+
+// Écran testé ici : tout fichier de src/app devient une route.
+jest.mock('@/db/client', () => jest.requireActual('@/db/test-database').createTestDatabase());
+jest.mock('expo-sqlite', () => ({
+  addDatabaseChangeListener: () => ({ remove: () => undefined }),
+}));
+let mockId = '';
+jest.mock('expo-router', () => ({
+  router: { canGoBack: () => true, back: jest.fn(), replace: jest.fn() },
+  useLocalSearchParams: () => ({ id: mockId }),
+}));
+
+const today = toDay(new Date());
+
+beforeEach(() => {
+  db.delete(plants).run();
+  db.delete(rooms).run();
+  jest.mocked(router.back).mockClear();
+  const roomId = createRoom(db, context, 'Salon');
+  mockId = createPlant(
+    db,
+    context,
+    { name: 'Monstera', roomId, intervalDays: 14, firstCheck: 'due' },
+    today,
+  );
+});
+afterEach(() => jest.useRealTimers());
+
+// Fourni par Expo Router dans l'application.
+const metrics = {
+  frame: { x: 0, y: 0, width: 390, height: 844 },
+  insets: { top: 0, left: 0, right: 0, bottom: 0 },
+};
+
+const renderScreen = () =>
+  render(
+    <SafeAreaProvider initialMetrics={metrics}>
+      <UndoProvider>
+        <CheckScreen />
+      </UndoProvider>
+    </SafeAreaProvider>,
+  );
+
+it('affiche la pièce et le rythme', async () => {
+  await renderScreen();
+  expect(screen.getByText('Monstera')).toBeTruthy();
+  expect(screen.getByText('Salon · vérifier tous les 14 jours')).toBeTruthy();
+});
+
+it('note l’arrosage, ferme l’écran et propose d’annuler', async () => {
+  await renderScreen();
+  await fireEvent.press(screen.getByText('Arrosée'));
+  expect(getPlant(db, mockId)?.nextDue).toBe(addDays(today, 14));
+  expect(router.back).toHaveBeenCalledTimes(1);
+  expect(screen.getByText('Monstera arrosée')).toBeTruthy();
+
+  await fireEvent.press(screen.getByText('Annuler'));
+  expect(getPlant(db, mockId)?.nextDue).toBe(today);
+  expect(listHistory(db, mockId)).toHaveLength(0);
+  expect(screen.queryByText('Monstera arrosée')).toBeNull();
+});
+
+it('replanifie selon le délai choisi après « Vérifiée, pas arrosée »', async () => {
+  await renderScreen();
+  await fireEvent.press(screen.getByText('3 jours'));
+  expect(getPlant(db, mockId)?.nextDue).toBe(addDays(today, 3));
+  expect(getPlant(db, mockId)?.lastCheckedOn).toBe(today);
+  expect(screen.getByText('Monstera vérifiée, à revoir dans 3 jours')).toBeTruthy();
+});
+
+it('reporte à demain sans compter de vérification', async () => {
+  await renderScreen();
+  await fireEvent.press(screen.getByText('Pas le temps, reporter'));
+  expect(getPlant(db, mockId)?.nextDue).toBe(addDays(today, 1));
+  expect(getPlant(db, mockId)?.lastCheckedOn).toBeNull();
+});
+
+it('ne note qu’une action malgré un double appui', async () => {
+  await renderScreen();
+  await fireEvent.press(screen.getByText('Arrosée'));
+  await fireEvent.press(screen.getByText('Arrosée'));
+  expect(listHistory(db, mockId)).toHaveLength(1);
+});
+
+it('retire le bandeau après quelques secondes', async () => {
+  jest.useFakeTimers();
+  await renderScreen();
+  await fireEvent.press(screen.getByText('Arrosée'));
+  expect(screen.getByText('Monstera arrosée')).toBeTruthy();
+  await act(() => jest.advanceTimersByTime(UNDO_DELAY_MS));
+  expect(screen.queryByText('Monstera arrosée')).toBeNull();
+});
+
+it('affiche « Plante introuvable » pour un identifiant inconnu', async () => {
+  mockId = 'inconnue';
+  await renderScreen();
+  expect(screen.getByText('Plante introuvable')).toBeTruthy();
+});
