@@ -18,6 +18,8 @@ export interface PlantSummary {
   id: string;
   name: string;
   roomId: string | null;
+  /** Tâche d'arrosage, à passer aux actions ; null seulement si la base est incohérente. */
+  wateringTaskId: string | null;
   intervalDays: number | null;
   nextDue: Day | null;
   lastCheckedOn: Day | null;
@@ -130,6 +132,7 @@ export function selectPlantSummaries(db: Database, condition?: SQL) {
       id: plants.id,
       name: plants.name,
       roomId: plants.roomId,
+      wateringTaskId: tasks.id,
       intervalDays: tasks.intervalDays,
       nextDue: tasks.nextDue,
       lastCheckedOn: lastEventDay(['watered', 'checked']),

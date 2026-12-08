@@ -6,7 +6,13 @@ import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 
-import { recordAction, undoLastAction } from './care-repository';
+import {
+  listHistory,
+  recordAction,
+  recordActions,
+  undoEvents,
+  undoLastAction,
+} from './care-repository';
 import * as schema from './schema';
 import type { Context } from './types';
 
@@ -35,10 +41,23 @@ function setup() {
     })
     .run();
 
-  const nextDue = () =>
-    db.select().from(schema.tasks).where(eq(schema.tasks.id, 't1')).get()?.nextDue;
+  db.insert(schema.plants).values({ id: 'p2', name: 'Pothos', updatedAt }).run();
+  db.insert(schema.tasks)
+    .values({
+      id: 't2',
+      plantId: 'p2',
+      kind: 'watering',
+      intervalDays: 7,
+      nextDue: '2026-12-30',
+      updatedAt,
+    })
+    .run();
+
+  const dueOf = (taskId: string) =>
+    db.select().from(schema.tasks).where(eq(schema.tasks.id, taskId)).get()?.nextDue;
+  const nextDue = () => dueOf('t1');
   const history = () => db.select().from(schema.events).all();
-  return { db, context, nextDue, history };
+  return { db, context, nextDue, dueOf, history };
 }
 
 it('enregistre l’action et replanifie', () => {
@@ -76,4 +95,64 @@ it('supprime tâches et historique avec la plante', () => {
   db.delete(schema.plants).run();
   expect(db.select().from(schema.tasks).all()).toHaveLength(0);
   expect(history()).toHaveLength(0);
+});
+
+describe('recordActions', () => {
+  it('arrose plusieurs plantes d’un coup, chacune selon son rythme', () => {
+    const { db, context, dueOf, history } = setup();
+    const ids = recordActions(db, context, ['t1', 't2'], { type: 'watered' }, '2027-01-01');
+    expect(ids).toHaveLength(2);
+    expect(dueOf('t1')).toBe('2027-01-15');
+    expect(dueOf('t2')).toBe('2027-01-08');
+    expect(history()).toHaveLength(2);
+  });
+
+  it('n’écrit rien si une des tâches est introuvable', () => {
+    const { db, context, dueOf, history } = setup();
+    expect(() =>
+      recordActions(db, context, ['t1', 'inconnue'], { type: 'watered' }, '2027-01-01'),
+    ).toThrow();
+    expect(dueOf('t1')).toBe('2027-01-01');
+    expect(history()).toHaveLength(0);
+  });
+});
+
+describe('undoEvents', () => {
+  it('annule ensemble les actions d’une sélection', () => {
+    const { db, context, dueOf, history } = setup();
+    const ids = recordActions(db, context, ['t1', 't2'], { type: 'watered' }, '2027-01-01');
+    expect(undoEvents(db, context, ids)).toBe(2);
+    expect(dueOf('t1')).toBe('2027-01-01');
+    expect(dueOf('t2')).toBe('2026-12-30');
+    expect(history()).toHaveLength(0);
+  });
+
+  it('laisse une action qui n’est plus la dernière de sa plante', () => {
+    const { db, context, dueOf, history } = setup();
+    const [first] = recordActions(db, context, ['t1', 't2'], { type: 'watered' }, '2027-01-01');
+    recordAction(db, context, 't1', { type: 'checked', delayDays: 3 }, '2027-01-01');
+    const second = history().find((event) => event.taskId === 't2')?.id ?? '';
+
+    expect(undoEvents(db, context, [first, second])).toBe(1);
+    expect(dueOf('t1')).toBe('2027-01-04');
+    expect(dueOf('t2')).toBe('2026-12-30');
+  });
+
+  it('ignore un événement déjà annulé', () => {
+    const { db, context } = setup();
+    const id = recordAction(db, context, 't1', { type: 'watered' }, '2027-01-01');
+    expect(undoEvents(db, context, [id])).toBe(1);
+    expect(undoEvents(db, context, [id])).toBe(0);
+  });
+});
+
+it('liste l’historique d’une plante, le plus récent en tête', () => {
+  const { db, context } = setup();
+  recordAction(db, context, 't1', { type: 'checked', delayDays: 3 }, '2027-01-01');
+  recordAction(db, context, 't2', { type: 'watered' }, '2027-01-01');
+  recordAction(db, context, 't1', { type: 'watered' }, '2027-01-04');
+  expect(listHistory(db, 'p1').map(({ type, day }) => ({ type, day }))).toEqual([
+    { type: 'watered', day: '2027-01-04' },
+    { type: 'checked', day: '2027-01-01' },
+  ]);
 });

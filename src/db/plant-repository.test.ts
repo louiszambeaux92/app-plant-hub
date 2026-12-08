@@ -35,6 +35,7 @@ describe('createPlant', () => {
       id,
       name: 'Monstera',
       roomId: null,
+      wateringTaskId: wateringTaskId(db, id),
       intervalDays: 14,
       nextDue: '2027-01-15',
       lastCheckedOn: null,
