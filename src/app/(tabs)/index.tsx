@@ -80,17 +80,26 @@ export default function TodayScreen() {
   };
 
   const postponeUnseen = () => {
-    const todo = unseen.filter((plant) => plant.wateringTaskId !== null);
     if (postponing.current) return;
+    const todo = unseen.flatMap((plant) =>
+      plant.wateringTaskId ? [{ name: plant.name, taskId: plant.wateringTaskId }] : [],
+    );
     postponing.current = true;
     if (todo.length > 0) {
-      const eventIds = recordActions(
-        db,
-        context,
-        todo.map((plant) => plant.wateringTaskId ?? ''),
-        postpone,
-        toDay(new Date()),
-      );
+      let eventIds: string[];
+      try {
+        eventIds = recordActions(
+          db,
+          context,
+          todo.map((plant) => plant.taskId),
+          postpone,
+          toDay(new Date()),
+        );
+      } catch (error) {
+        // Rien n'est écrit (une seule transaction) : on peut réessayer.
+        postponing.current = false;
+        throw error;
+      }
       announce(
         actionMessage(
           postpone,

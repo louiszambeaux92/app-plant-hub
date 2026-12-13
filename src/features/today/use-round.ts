@@ -44,7 +44,8 @@ export function useRound() {
     const current = marks.current.get(plant.id);
     const today = toDay(new Date());
     if (current?.kind === kind) {
-      undoEvents(db, context, [current.eventId]);
+      // Une autre action a suivi (depuis la fiche, par exemple) : l'arrosage reste, la marque aussi.
+      if (undoEvents(db, context, [current.eventId]) === 0) return;
       marks.current.delete(plant.id);
     } else {
       const eventId = current
@@ -57,17 +58,21 @@ export function useRound() {
 
   /** Arrose d'un coup les plantes pas encore notées. */
   const waterAll = (plants: PlantSummary[]) => {
-    const todo = plants.filter((plant) => plant.wateringTaskId && !marks.current.has(plant.id));
+    const todo = plants.flatMap((plant) =>
+      plant.wateringTaskId && !marks.current.has(plant.id)
+        ? [{ plantId: plant.id, taskId: plant.wateringTaskId }]
+        : [],
+    );
     if (todo.length === 0) return;
     const eventIds = recordActions(
       db,
       context,
-      todo.map((plant) => plant.wateringTaskId ?? ''),
+      todo.map((plant) => plant.taskId),
       actionOf('watered'),
       toDay(new Date()),
     );
-    todo.forEach((plant, index) =>
-      marks.current.set(plant.id, { kind: 'watered', eventId: eventIds[index] }),
+    todo.forEach(({ plantId }, index) =>
+      marks.current.set(plantId, { kind: 'watered', eventId: eventIds[index] }),
     );
     refresh();
   };
