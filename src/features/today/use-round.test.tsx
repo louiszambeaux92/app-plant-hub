@@ -13,7 +13,7 @@ it('deux appuis avant le rendu suivant s’annulent au lieu d’arroser deux foi
   const id = createPlant(
     db,
     context,
-    { name: 'Monstera', roomId: null, intervalDays: 14, firstCheck: 'due' },
+    { name: 'Monstera', roomId: null, intervalDays: 14, lastWateredDaysAgo: null },
     toDay(new Date()),
   );
   const plant = getPlant(db, id);

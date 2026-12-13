@@ -26,7 +26,12 @@ jest.mock('expo-router', () => ({
 
 const today = toDay(new Date());
 const add = (plant: Partial<NewPlant> & { name: string }, day = today) =>
-  createPlant(db, context, { roomId: null, intervalDays: 14, firstCheck: 'due', ...plant }, day);
+  createPlant(
+    db,
+    context,
+    { roomId: null, intervalDays: 14, lastWateredDaysAgo: null, ...plant },
+    day,
+  );
 
 // Fourni par Expo Router dans l'application.
 const metrics = {
@@ -58,7 +63,7 @@ it('invite à ajouter des plantes quand il n’y en a aucune', async () => {
 });
 
 it('annonce le prochain rappel quand tout est à jour', async () => {
-  add({ name: 'Ficus', intervalDays: 3, firstCheck: 'seen' });
+  add({ name: 'Ficus', intervalDays: 3, lastWateredDaysAgo: 0 });
   add({ name: 'Cactus', intervalDays: null });
   await renderScreen();
   expect(screen.getByText('Tout le monde est à jour.')).toBeTruthy();

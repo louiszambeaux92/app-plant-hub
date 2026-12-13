@@ -23,7 +23,7 @@ async function renderForm(initialValues = emptyPlantForm) {
     <PlantForm
       initialValues={initialValues}
       submitLabel="Ajouter"
-      askFirstCheck
+      askLastWatered
       onSubmit={onSubmit}
     />,
   );
@@ -57,8 +57,26 @@ it('n’envoie qu’une fois malgré un double appui', async () => {
     name: 'Monstera',
     roomId: null,
     intervalDays: 14,
-    firstCheck: 'seen',
+    lastWateredDaysAgo: 0,
   });
+});
+
+it('envoie le dernier arrosage saisi et annonce le premier rappel', async () => {
+  const onSubmit = await renderForm({ ...emptyPlantForm, name: 'Monstera' });
+  expect(screen.getByText('Premier rappel dans 14 jours.')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Il y a…'));
+  await fireEvent.changeText(screen.getByLabelText('Arrosée il y a combien de jours'), '5');
+  expect(screen.getByText('Premier rappel dans 9 jours.')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Ajouter'));
+  expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ lastWateredDaysAgo: 5 }));
+});
+
+it('rend la plante à voir aujourd’hui si le dernier arrosage est inconnu', async () => {
+  const onSubmit = await renderForm({ ...emptyPlantForm, name: 'Monstera' });
+  await fireEvent.press(screen.getByText('Je ne sais pas'));
+  expect(screen.getByText('La plante sera à voir dès aujourd’hui.')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Ajouter'));
+  expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ lastWateredDaysAgo: null }));
 });
 
 it('range la plante sans pièce si la pièce choisie a été supprimée entre-temps', async () => {
@@ -84,7 +102,7 @@ it('se déverrouille si l’enregistrement échoue', async () => {
     <PlantForm
       initialValues={{ ...emptyPlantForm, name: 'Monstera' }}
       submitLabel="Ajouter"
-      askFirstCheck
+      askLastWatered
       onSubmit={onSubmit}
     />,
   );

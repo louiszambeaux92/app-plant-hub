@@ -50,18 +50,20 @@ export function spreadFirstDueDates(count: number, intervalDays: number, today: 
   );
 }
 
-/** « seen » : la plante vient d'être vue ; « due » : elle est à voir aujourd'hui. */
-export type FirstCheck = 'seen' | 'due';
-
-/** Première échéance d'une plante ajoutée seule. */
+/**
+ * Première échéance d'une plante ajoutée seule, d'après son dernier arrosage (null : inconnu).
+ * Déjà passée ou inconnue : la plante est à voir aujourd'hui.
+ */
 export function firstDue(
   intervalDays: number | null,
-  firstCheck: FirstCheck,
+  lastWateredOn: Day | null,
   today: Day,
 ): Day | null {
   if (intervalDays === null) return null;
   assertPositiveDays(intervalDays);
-  return firstCheck === 'due' ? today : addDays(today, intervalDays);
+  if (lastWateredOn === null) return today;
+  const due = addDays(lastWateredOn, intervalDays);
+  return due < today ? today : due;
 }
 
 /** Échéance après un changement de rythme : elle repart de la dernière action, sinon d'aujourd'hui. */

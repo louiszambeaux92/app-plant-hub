@@ -15,7 +15,7 @@ export default function NewPlantScreen() {
       <PlantForm
         initialValues={emptyPlantForm}
         submitLabel="Ajouter"
-        askFirstCheck
+        askLastWatered
         onSubmit={(plant) => {
           createPlant(db, context, plant, toDay(new Date()));
           close();

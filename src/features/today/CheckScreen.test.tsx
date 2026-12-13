@@ -32,7 +32,7 @@ beforeEach(() => {
   mockId = createPlant(
     db,
     context,
-    { name: 'Monstera', roomId, intervalDays: 14, firstCheck: 'due' },
+    { name: 'Monstera', roomId, intervalDays: 14, lastWateredDaysAgo: null },
     today,
   );
 });
