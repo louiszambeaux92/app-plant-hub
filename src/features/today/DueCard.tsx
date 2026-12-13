@@ -38,35 +38,38 @@ export function DueCard({ plant, today, mark, onPress, onLongPress, onSkip }: Pr
       : 'Note la plante arrosée';
 
   return (
-    <Pressable
-      onPress={onPress}
-      onLongPress={onLongPress}
-      accessibilityRole="button"
-      accessibilityLabel={`${plant.name}, ${detail}`}
-      accessibilityHint={hint}
-      style={[styles.card, mark && styles.marked]}
-    >
-      <View style={styles.photo}>
-        <View style={[styles.badge, mark && styles.badgeMarked]}>
-          <Text style={[styles.badgeText, mark && styles.badgeTextMarked]}>
-            {badges[mark?.kind ?? 'due']}
+    <View style={[styles.card, mark && styles.marked]}>
+      {/* La pastille « Pas besoin » est à côté de la zone pressable, pas dedans :
+          sinon TalkBack ne lit que la carte et n'atteint jamais la pastille. */}
+      <Pressable
+        onPress={onPress}
+        onLongPress={onLongPress}
+        accessibilityRole="button"
+        accessibilityLabel={`${plant.name}, ${detail}`}
+        accessibilityHint={hint}
+      >
+        <View style={styles.photo}>
+          <View style={[styles.badge, mark && styles.badgeMarked]}>
+            <Text style={[styles.badgeText, mark && styles.badgeTextMarked]}>
+              {badges[mark?.kind ?? 'due']}
+            </Text>
+          </View>
+        </View>
+        <View style={styles.text}>
+          <Text style={styles.name} numberOfLines={1}>
+            {plant.name}
+          </Text>
+          <Text style={[styles.detail, mark && styles.detailMarked]} numberOfLines={2}>
+            {detail}
           </Text>
         </View>
-      </View>
-      <View style={styles.text}>
-        <Text style={styles.name} numberOfLines={1}>
-          {plant.name}
-        </Text>
-        <Text style={[styles.detail, mark && styles.detailMarked]} numberOfLines={2}>
-          {detail}
-        </Text>
-        {inRound && mark?.kind !== 'watered' && (
-          <View style={styles.skip}>
-            <Chip label="Pas besoin" selected={mark?.kind === 'checked'} onPress={onSkip} />
-          </View>
-        )}
-      </View>
-    </Pressable>
+      </Pressable>
+      {inRound && mark?.kind !== 'watered' && (
+        <View style={styles.skip}>
+          <Chip label="Pas besoin" selected={mark?.kind === 'checked'} onPress={onSkip} />
+        </View>
+      )}
+    </View>
   );
 }
 
@@ -97,9 +100,9 @@ const styles = StyleSheet.create({
   badgeMarked: { backgroundColor: colors.primary },
   badgeText: { fontSize: 18 },
   badgeTextMarked: { fontWeight: '800', color: colors.onPrimary },
-  text: { gap: 2, paddingHorizontal: 14, paddingVertical: 10 },
+  text: { gap: 2, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 10 },
   name: { fontSize: 17, fontWeight: '800', color: colors.text },
   detail: { fontSize: 14, color: colors.muted },
   detailMarked: { fontWeight: '800', color: colors.primary },
-  skip: { marginTop: 6, alignItems: 'flex-start' },
+  skip: { paddingHorizontal: 14, paddingBottom: 10, alignItems: 'flex-start' },
 });

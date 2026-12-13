@@ -121,6 +121,8 @@ describe('tournée', () => {
   const due = (name: string) => getPlant(db, ids[name])?.nextDue;
   const history = (name: string) => listHistory(db, ids[name]).map((event) => event.type);
   const card = (name: string) => screen.getByLabelText(new RegExp(`^${name}, `));
+  // La pastille est à côté de la zone pressable de la carte, dans le même bloc.
+  const skip = (name: string) => within(card(name).parent!).getByText('Pas besoin');
   const startRound = () => fireEvent.press(screen.getByText('Faire la tournée'));
 
   it('note l’arrosage d’un appui et l’annule d’un second', async () => {
@@ -140,7 +142,7 @@ describe('tournée', () => {
   it('« Pas besoin » note une vérification, et l’arrosage la remplace', async () => {
     await renderScreen();
     await startRound();
-    await fireEvent.press(within(card('Pothos')).getByText('Pas besoin'));
+    await fireEvent.press(skip('Pothos'));
     expect(due('pothos')).toBe(addDays(today, 3));
     expect(screen.getByLabelText('Pothos, ✓ Vérifiée, revoir dans 3 j')).toBeTruthy();
 
@@ -152,7 +154,7 @@ describe('tournée', () => {
   it('arrose d’un coup les plantes pas encore notées d’une pièce', async () => {
     await renderScreen();
     await startRound();
-    await fireEvent.press(within(card('Calathea')).getByText('Pas besoin'));
+    await fireEvent.press(skip('Calathea'));
     await fireEvent.press(screen.getByLabelText('Noter arrosées toutes les plantes de Salon'));
     expect(history('monstera')).toEqual(['watered']);
     expect(history('calathea')).toEqual(['checked']);
