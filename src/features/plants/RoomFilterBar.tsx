@@ -37,6 +37,8 @@ export function RoomFilterBar({ rooms, showWithoutRoom, value, onChange }: Props
 }
 
 const styles = StyleSheet.create({
-  bar: { flexGrow: 0 },
+  // Une ScrollView peut rétrécir par défaut : sans flexShrink à 0, la liste des plantes en
+  // dessous lui prend de la hauteur quand elle déborde, et coupe les pastilles.
+  bar: { flexGrow: 0, flexShrink: 0 },
   content: { gap: 8 },
 });

@@ -48,4 +48,5 @@ Expo SDK 58, Expo Router et Drizzle. Chaque piège est aussi signalé en comment
 - **Transactions imbriquées** : les fonctions de dépôt reçoivent `db` ou une transaction `tx`. Appelée avec `tx`, leur propre `transaction` devient un point de sauvegarde : tout est annulé ensemble si une erreur remonte (exemple : `editPlant`).
 - **Jour courant** : dans un écran, utiliser `useToday` (`src/ui/use-today.ts`), pas `toDay(new Date())` au rendu, qui reste sur la veille si l’application reste ouverte après minuit. Au moment d’enregistrer une action, `toDay(new Date())` convient.
 - **Double appui** : une navigation animée laisse le temps d’un second appui. Un formulaire qui écrit en base ignore les envois après le premier (`PlantForm`), et se déverrouille si l’enregistrement échoue.
+- **`ScrollView` horizontale** au-dessus d’une liste : lui donner `flexShrink: 0`, sinon elle rétrécit quand la liste déborde et ses éléments sont coupés (`RoomFilterBar`).
 - **Tests d’écran** : tout fichier de `src/app` devient une route. Les tests d’un écran vont donc dans `src/features/` (exemple : `RoomsScreen.test.tsx`), avec `expo-router` simulé.
