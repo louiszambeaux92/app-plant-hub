@@ -10,6 +10,7 @@ it('affiche le nom et les dernières dates', async () => {
         id: 'p1',
         name: 'Monstera',
         roomId: null,
+        wateringTaskId: 't1',
         intervalDays: 14,
         nextDue: '2027-01-20',
         lastCheckedOn: '2027-01-06',

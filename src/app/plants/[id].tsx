@@ -1,13 +1,24 @@
 import { Link, router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { db } from '@/db/client';
+import { listHistory, recordAction, undoEvents, type HistoryEntry } from '@/db/care-repository';
+import { context, db } from '@/db/client';
 import { deletePlant, getPlant, type PlantSummary } from '@/db/plant-repository';
 import { listRooms } from '@/db/room-repository';
 import { events, plants, rooms, tasks } from '@/db/schema';
 import { useDatabaseQuery } from '@/db/use-database-query';
-import { formatInterval, formatLast, formatNextDue } from '@/features/plants/format';
+import { toDay } from '@/domain/dates';
+import {
+  formatAction,
+  formatDay,
+  formatInterval,
+  formatLast,
+  formatNextDue,
+} from '@/features/plants/format';
+import { HistoryList } from '@/features/plants/HistoryList';
+import { actionMessage } from '@/features/today/messages';
+import { useAnnounceUndo } from '@/features/undo/UndoProvider';
 import { Button } from '@/ui/Button';
 import { Screen } from '@/ui/Screen';
 import { colors } from '@/ui/theme';
@@ -20,7 +31,16 @@ export default function PlantScreen() {
   // Gardée pendant l'animation de retour, pour ne pas afficher « Plante introuvable ».
   const [deleted, setDeleted] = useState<PlantSummary>();
   const plant = current ?? deleted;
+  const history = useDatabaseQuery(() => listHistory(db, id), [events], [id]);
   const today = useToday();
+  const announce = useAnnounceUndo();
+  // Un second appui avant la relecture de la base noterait deux arrosages.
+  // Libéré dès que la date du dernier arrosage change (arrosage enregistré, ou annulé).
+  const watering = useRef(false);
+  const lastWateredOn = plant?.lastWateredOn;
+  useEffect(() => {
+    watering.current = false;
+  }, [lastWateredOn]);
   const close = () => (router.canGoBack() ? router.back() : router.replace('/plants'));
   const back = { label: 'Mes plantes', onPress: close };
 
@@ -33,6 +53,32 @@ export default function PlantScreen() {
   }
 
   const roomName = allRooms.find((room) => room.id === plant.roomId)?.name ?? 'Sans pièce';
+  const wateredToday = plant.lastWateredOn === today;
+
+  const water = () => {
+    const taskId = plant.wateringTaskId;
+    if (!taskId || watering.current) return;
+    watering.current = true;
+    const action = { type: 'watered' } as const;
+    let eventId: string;
+    try {
+      eventId = recordAction(db, context, taskId, action, toDay(new Date()));
+    } catch (error) {
+      watering.current = false;
+      throw error;
+    }
+    announce(actionMessage(action, [plant.name]), [eventId]);
+  };
+
+  const confirmUndo = (entry: HistoryEntry) =>
+    Alert.alert(
+      'Annuler cette action ?',
+      `${formatAction(entry.type)}, ${formatDay(entry.day, today).toLowerCase()}. Le prochain rappel redeviendra celui d’avant.`,
+      [
+        { text: 'Garder', style: 'cancel' },
+        { text: 'Annuler l’action', onPress: () => undoEvents(db, context, [entry.id]) },
+      ],
+    );
 
   const confirmDelete = () =>
     Alert.alert(
@@ -63,6 +109,17 @@ export default function PlantScreen() {
           <Text style={styles.detail}>{formatNextDue(plant.nextDue, today)}</Text>
           <Text style={styles.detail}>{formatLast('checked', plant.lastCheckedOn, today)}</Text>
           <Text style={styles.detail}>{formatLast('watered', plant.lastWateredOn, today)}</Text>
+        </View>
+        <Button
+          label={wateredToday ? '✓ Arrosée aujourd’hui' : 'Arrosée aujourd’hui'}
+          disabled={wateredToday}
+          onPress={water}
+        />
+        <View style={styles.card}>
+          <Text accessibilityRole="header" style={styles.cardTitle}>
+            Historique
+          </Text>
+          <HistoryList entries={history} today={today} onUndo={confirmUndo} />
         </View>
         <Link href={{ pathname: '/plants/[id]/edit', params: { id: plant.id } }} asChild>
           <Button label="Modifier" variant="secondary" />

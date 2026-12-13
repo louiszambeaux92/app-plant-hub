@@ -3,7 +3,7 @@
  */
 import { eq } from 'drizzle-orm';
 
-import { recordAction } from './care-repository';
+import { recordAction, undoLastAction } from './care-repository';
 import {
   changeWateringInterval,
   createPlant,
@@ -19,7 +19,12 @@ import { events, tasks } from './schema';
 import { createTestDatabase } from './test-database';
 
 const today = '2027-01-01';
-const monstera: NewPlant = { name: 'Monstera', roomId: null, intervalDays: 14, firstCheck: 'seen' };
+const monstera: NewPlant = {
+  name: 'Monstera',
+  roomId: null,
+  intervalDays: 14,
+  lastWateredDaysAgo: null,
+};
 
 function wateringTaskId(db: ReturnType<typeof createTestDatabase>['db'], plantId: string) {
   const task = db.select().from(tasks).where(eq(tasks.plantId, plantId)).get();
@@ -35,19 +40,46 @@ describe('createPlant', () => {
       id,
       name: 'Monstera',
       roomId: null,
+      wateringTaskId: wateringTaskId(db, id),
       intervalDays: 14,
-      nextDue: '2027-01-15',
+      nextDue: today,
       lastCheckedOn: null,
       lastWateredOn: null,
     });
   });
 
-  it('planifie aujourd’hui une plante à voir, rien sans rythme', () => {
+  it('enregistre le dernier arrosage connu et en déduit la première échéance', () => {
     const { db, context } = createTestDatabase();
-    const due = createPlant(db, context, { ...monstera, firstCheck: 'due' }, today);
-    const free = createPlant(db, context, { ...monstera, intervalDays: null }, today);
-    expect(getPlant(db, due)?.nextDue).toBe(today);
-    expect(getPlant(db, free)?.nextDue).toBeNull();
+    const id = createPlant(db, context, { ...monstera, lastWateredDaysAgo: 5 }, today);
+    expect(getPlant(db, id)).toMatchObject({
+      nextDue: '2027-01-10',
+      lastCheckedOn: '2026-12-27',
+      lastWateredOn: '2026-12-27',
+    });
+  });
+
+  it('rend la plante à voir aujourd’hui si son arrosage est trop ancien', () => {
+    const { db, context } = createTestDatabase();
+    const id = createPlant(db, context, { ...monstera, lastWateredDaysAgo: 30 }, today);
+    expect(getPlant(db, id)?.nextDue).toBe(today);
+  });
+
+  it('enregistre l’arrosage même sans rythme, sans échéance', () => {
+    const { db, context } = createTestDatabase();
+    const id = createPlant(
+      db,
+      context,
+      { ...monstera, intervalDays: null, lastWateredDaysAgo: 0 },
+      today,
+    );
+    expect(getPlant(db, id)).toMatchObject({ nextDue: null, lastWateredOn: today });
+  });
+
+  it('annuler l’arrosage saisi rend la plante à voir aujourd’hui', () => {
+    const { db, context } = createTestDatabase();
+    const id = createPlant(db, context, { ...monstera, lastWateredDaysAgo: 2 }, today);
+    expect(undoLastAction(db, context, wateringTaskId(db, id))).toBe(true);
+    expect(getPlant(db, id)).toMatchObject({ nextDue: today, lastWateredOn: null });
   });
 
   it('n’écrit rien si le nom est vide', () => {

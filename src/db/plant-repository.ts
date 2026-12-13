@@ -1,7 +1,7 @@
 import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm';
 
-import { dueAfterIntervalChange, firstDue, type ActionType, type FirstCheck } from '../domain/care';
-import type { Day } from '../domain/dates';
+import { dueAfterIntervalChange, firstDue, type ActionType } from '../domain/care';
+import { addDays, type Day } from '../domain/dates';
 import { compareNames, matchesSearch, requireName } from '../domain/text';
 import { events, plants, tasks } from './schema';
 import type { Context, Database } from './types';
@@ -11,13 +11,16 @@ export interface NewPlant {
   roomId: string | null;
   /** Rythme de vérification en jours ; null : aucun rappel. */
   intervalDays: number | null;
-  firstCheck: FirstCheck;
+  /** Dernier arrosage, en jours avant aujourd'hui (0 : aujourd'hui) ; null : inconnu. */
+  lastWateredDaysAgo: number | null;
 }
 
 export interface PlantSummary {
   id: string;
   name: string;
   roomId: string | null;
+  /** Tâche d'arrosage, à passer aux actions ; null seulement si la base est incohérente. */
+  wateringTaskId: string | null;
   intervalDays: number | null;
   nextDue: Day | null;
   lastCheckedOn: Day | null;
@@ -32,24 +35,49 @@ export interface PlantFilter {
   search: string;
 }
 
-/** Crée la plante et sa tâche d'arrosage, et renvoie l'identifiant de la plante. */
+/**
+ * Crée la plante et sa tâche d'arrosage, et renvoie l'identifiant de la plante.
+ * Un dernier arrosage connu est enregistré comme une vraie action, à sa date.
+ */
 export function createPlant(db: Database, context: Context, plant: NewPlant, today: Day): string {
   const name = requireName(plant.name);
-  const nextDue = firstDue(plant.intervalDays, plant.firstCheck, today);
+  const { intervalDays, lastWateredDaysAgo } = plant;
+  if (
+    lastWateredDaysAgo !== null &&
+    (!Number.isInteger(lastWateredDaysAgo) || lastWateredDaysAgo < 0)
+  ) {
+    throw new RangeError(`Dernier arrosage invalide : ${lastWateredDaysAgo}`);
+  }
+  const lastWateredOn = lastWateredDaysAgo === null ? null : addDays(today, -lastWateredDaysAgo);
   const updatedAt = context.now().toISOString();
   const id = context.newId();
+  const taskId = context.newId();
   db.transaction((tx) => {
     tx.insert(plants).values({ id, name, roomId: plant.roomId, updatedAt }).run();
     tx.insert(tasks)
       .values({
-        id: context.newId(),
+        id: taskId,
         plantId: id,
         kind: 'watering',
-        intervalDays: plant.intervalDays,
-        nextDue,
+        intervalDays,
+        nextDue: firstDue(intervalDays, lastWateredOn, today),
         updatedAt,
       })
       .run();
+    if (lastWateredOn !== null) {
+      tx.insert(events)
+        .values({
+          id: context.newId(),
+          plantId: id,
+          taskId,
+          type: 'watered',
+          day: lastWateredOn,
+          // Échéance sans cet arrosage, restaurée s'il est annulé.
+          previousDue: firstDue(intervalDays, null, today),
+          createdAt: updatedAt,
+        })
+        .run();
+    }
   });
   return id;
 }
@@ -105,7 +133,7 @@ export function editPlant(
   db: Database,
   context: Context,
   id: string,
-  changes: Omit<NewPlant, 'firstCheck'>,
+  changes: Omit<NewPlant, 'lastWateredDaysAgo'>,
   today: Day,
 ): void {
   db.transaction((tx) => {
@@ -130,6 +158,7 @@ export function selectPlantSummaries(db: Database, condition?: SQL) {
       id: plants.id,
       name: plants.name,
       roomId: plants.roomId,
+      wateringTaskId: tasks.id,
       intervalDays: tasks.intervalDays,
       nextDue: tasks.nextDue,
       lastCheckedOn: lastEventDay(['watered', 'checked']),

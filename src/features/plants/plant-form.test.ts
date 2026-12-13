@@ -1,7 +1,9 @@
 import {
   emptyPlantForm,
+  firstReminderHint,
   intervalChoiceOf,
   intervalDaysOf,
+  lastWateredDaysAgoOf,
   readPlantForm,
   type PlantFormValues,
 } from './plant-form';
@@ -31,13 +33,45 @@ describe('readPlantForm', () => {
 
   it('renvoie la plante à créer', () => {
     expect(readPlantForm(values)).toEqual({
-      plant: { name: 'Monstera', roomId: 'r1', intervalDays: 14, firstCheck: 'seen' },
+      plant: { name: 'Monstera', roomId: 'r1', intervalDays: 14, lastWateredDaysAgo: 0 },
     });
   });
 
-  it('signale un nom vide et une durée invalide', () => {
-    const result = readPlantForm({ ...values, name: ' ', interval: { kind: 'custom', text: '0' } });
+  it('signale un nom vide, une durée et un dernier arrosage invalides', () => {
+    const result = readPlantForm({
+      ...values,
+      name: ' ',
+      interval: { kind: 'custom', text: '0' },
+      lastWatered: { kind: 'daysAgo', text: '' },
+    });
     expect(result.plant).toBeUndefined();
-    expect(Object.keys(result.errors ?? {})).toEqual(['name', 'interval']);
+    expect(Object.keys(result.errors ?? {})).toEqual(['name', 'interval', 'lastWatered']);
+  });
+});
+
+describe('lastWateredDaysAgoOf', () => {
+  it('lit aujourd’hui, un nombre de jours ou l’inconnu', () => {
+    expect(lastWateredDaysAgoOf({ kind: 'today' })).toBe(0);
+    expect(lastWateredDaysAgoOf({ kind: 'daysAgo', text: ' 5 ' })).toBe(5);
+    expect(lastWateredDaysAgoOf({ kind: 'unknown' })).toBeNull();
+  });
+
+  it.each(['', '0', '-2', 'cinq', '366'])('refuse « %s »', (text) => {
+    expect(lastWateredDaysAgoOf({ kind: 'daysAgo', text })).toBeUndefined();
+  });
+});
+
+describe('firstReminderHint', () => {
+  it('annonce le premier rappel', () => {
+    expect(firstReminderHint(14, 0)).toBe('Premier rappel dans 14 jours.');
+    expect(firstReminderHint(14, 13)).toBe('Premier rappel demain.');
+    expect(firstReminderHint(7, 10)).toBe('La plante sera à voir dès aujourd’hui.');
+    expect(firstReminderHint(14, null)).toBe('La plante sera à voir dès aujourd’hui.');
+  });
+
+  it('ne dit rien sans rythme ou si la saisie est invalide', () => {
+    expect(firstReminderHint(null, 0)).toBeUndefined();
+    expect(firstReminderHint(undefined, 0)).toBeUndefined();
+    expect(firstReminderHint(14, undefined)).toBeUndefined();
   });
 });

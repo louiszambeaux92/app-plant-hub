@@ -34,7 +34,7 @@ export default function EditPlantScreen() {
           interval: intervalChoiceOf(plant.intervalDays),
         }}
         submitLabel="Enregistrer"
-        askFirstCheck={false}
+        askLastWatered={false}
         onSubmit={(changes) => {
           editPlant(db, context, plant.id, changes, toDay(new Date()));
           close();

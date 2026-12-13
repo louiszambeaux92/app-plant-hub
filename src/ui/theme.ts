@@ -8,4 +8,8 @@ export const colors = {
   border: '#33A06C',
   soft: '#DDF6E6',
   error: '#B3261E',
+  // Plantes à voir (bleu de l'arrosage dans la maquette « Main ») : texte, fond doux, bordure.
+  due: '#14568F',
+  dueSoft: '#DCEEFF',
+  dueBorder: '#3B8EDB',
 } as const;

@@ -46,17 +46,19 @@ describe('spreadFirstDueDates', () => {
 });
 
 describe('firstDue', () => {
-  it('attend un rythme complet si la plante vient d’être vue', () => {
-    expect(firstDue(14, 'seen', '2027-01-01')).toBe('2027-01-15');
+  it('part du dernier arrosage', () => {
+    expect(firstDue(14, '2027-01-01', '2027-01-01')).toBe('2027-01-15');
+    expect(firstDue(14, '2026-12-27', '2027-01-01')).toBe('2027-01-10');
   });
 
-  it('planifie aujourd’hui si la plante est à voir', () => {
-    expect(firstDue(14, 'due', '2027-01-01')).toBe('2027-01-01');
+  it('planifie aujourd’hui si l’échéance est déjà passée ou le dernier arrosage inconnu', () => {
+    expect(firstDue(7, '2026-12-01', '2027-01-01')).toBe('2027-01-01');
+    expect(firstDue(14, null, '2027-01-01')).toBe('2027-01-01');
   });
 
   it('ne planifie rien sans rythme et refuse un rythme invalide', () => {
-    expect(firstDue(null, 'due', '2027-01-01')).toBeNull();
-    expect(() => firstDue(0, 'seen', '2027-01-01')).toThrow(RangeError);
+    expect(firstDue(null, '2027-01-01', '2027-01-01')).toBeNull();
+    expect(() => firstDue(0, null, '2027-01-01')).toThrow(RangeError);
   });
 });
 

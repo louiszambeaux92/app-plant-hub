@@ -1,22 +1,109 @@
-import { act, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Alert } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import PlantScreen from '@/app/plants/[id]';
+import { listHistory, recordAction } from '@/db/care-repository';
+import { context, db } from '@/db/client';
+import { createPlant, getPlant } from '@/db/plant-repository';
+import { plants } from '@/db/schema';
+import { addDays, toDay } from '@/domain/dates';
+import { UndoProvider } from '@/features/undo/UndoProvider';
 
 // Écran testé ici : tout fichier de src/app devient une route.
 jest.mock('@/db/client', () => jest.requireActual('@/db/test-database').createTestDatabase());
+// La base de test ne signale pas ses changements : notify() le fait à sa place.
+const mockListeners = new Set<(event: { tableName: string }) => void>();
 jest.mock('expo-sqlite', () => ({
-  addDatabaseChangeListener: () => ({ remove: () => undefined }),
+  addDatabaseChangeListener: (listener: (event: { tableName: string }) => void) => {
+    mockListeners.add(listener);
+    return { remove: () => mockListeners.delete(listener) };
+  },
 }));
+let mockId = '';
 jest.mock('expo-router', () => ({
   router: { canGoBack: () => false, back: jest.fn(), replace: jest.fn() },
-  useLocalSearchParams: () => ({ id: 'inconnue' }),
+  useLocalSearchParams: () => ({ id: mockId }),
   Link: ({ children }: { children: unknown }) => children,
 }));
 
+const today = toDay(new Date());
+
+// Fourni par Expo Router dans l'application.
+const metrics = {
+  frame: { x: 0, y: 0, width: 390, height: 844 },
+  insets: { top: 0, left: 0, right: 0, bottom: 0 },
+};
+
+/** Signale un changement de la base et laisse passer la relecture différée. */
+async function notify() {
+  await act(async () => {
+    mockListeners.forEach((listener) => listener({ tableName: 'events' }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+}
+
+async function renderScreen() {
+  await render(
+    <SafeAreaProvider initialMetrics={metrics}>
+      <UndoProvider>
+        <PlantScreen />
+      </UndoProvider>
+    </SafeAreaProvider>,
+  );
+  await notify();
+}
+
+beforeEach(() => {
+  db.delete(plants).run();
+  jest.restoreAllMocks();
+  mockId = createPlant(
+    db,
+    context,
+    { name: 'Monstera', roomId: null, intervalDays: 14, lastWateredDaysAgo: null },
+    addDays(today, -20),
+  );
+});
+
 it('affiche « Plante introuvable » pour un identifiant inconnu (lien profond)', async () => {
-  await render(<PlantScreen />);
-  // Laisse passer la relecture différée de useDatabaseQuery.
-  await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+  mockId = 'inconnue';
+  await renderScreen();
   expect(screen.getByText('Plante introuvable')).toBeTruthy();
   expect(screen.getByText('Cette plante a été supprimée.')).toBeTruthy();
+});
+
+it('arrose la plante hors rappel, une seule fois par jour', async () => {
+  await renderScreen();
+  expect(screen.getByText('Aucune action notée pour l’instant.')).toBeTruthy();
+
+  await fireEvent.press(screen.getByText('Arrosée aujourd’hui'));
+  await fireEvent.press(screen.getByText('Arrosée aujourd’hui'));
+  expect(listHistory(db, mockId)).toHaveLength(1);
+  expect(getPlant(db, mockId)?.nextDue).toBe(addDays(today, 14));
+  expect(screen.getByText('Monstera arrosée')).toBeTruthy();
+
+  await notify();
+  expect(screen.getByText('✓ Arrosée aujourd’hui')).toBeTruthy();
+  expect(screen.getByText('Arrosée')).toBeTruthy();
+});
+
+it('liste l’historique et n’annule que la dernière action, après confirmation', async () => {
+  const taskId = getPlant(db, mockId)?.wateringTaskId ?? '';
+  recordAction(db, context, taskId, { type: 'watered' }, addDays(today, -10));
+  recordAction(db, context, taskId, { type: 'checked', delayDays: 3 }, addDays(today, -1));
+  const alert = jest.spyOn(Alert, 'alert');
+  await renderScreen();
+
+  expect(screen.getByText('Vérifiée, pas arrosée')).toBeTruthy();
+  expect(screen.getByText('Hier')).toBeTruthy();
+  expect(screen.getAllByText('Annuler')).toHaveLength(1);
+
+  await fireEvent.press(screen.getByLabelText('Annuler : Vérifiée, pas arrosée, hier'));
+  const confirm = alert.mock.calls[0][2]?.find((button) => button.text === 'Annuler l’action');
+  await act(() => confirm?.onPress?.());
+  await notify();
+
+  expect(listHistory(db, mockId).map((entry) => entry.type)).toEqual(['watered']);
+  expect(getPlant(db, mockId)?.nextDue).toBe(addDays(today, 4));
+  expect(screen.queryByText('Vérifiée, pas arrosée')).toBeNull();
 });

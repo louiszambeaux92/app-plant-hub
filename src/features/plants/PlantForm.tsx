@@ -11,10 +11,12 @@ import { Field } from '@/ui/Field';
 import { TextField } from '@/ui/TextField';
 import { colors } from '@/ui/theme';
 
-import { FirstCheckPicker } from './FirstCheckPicker';
 import { IntervalPicker } from './IntervalPicker';
+import { LastWateredPicker } from './LastWateredPicker';
 import {
+  firstReminderHint,
   intervalDaysOf,
+  lastWateredDaysAgoOf,
   readPlantForm,
   type PlantFormErrors,
   type PlantFormValues,
@@ -24,13 +26,13 @@ import { RoomPicker } from './RoomPicker';
 interface Props {
   initialValues: PlantFormValues;
   submitLabel: string;
-  /** Le choix du premier rappel n'a de sens qu'à l'ajout. */
-  askFirstCheck: boolean;
+  /** Le dernier arrosage ne se demande qu'à l'ajout ; ensuite, il vient de l'historique. */
+  askLastWatered: boolean;
   onSubmit: (plant: NewPlant) => void;
 }
 
 /** Formulaire d'ajout ou de modification d'une plante. */
-export function PlantForm({ initialValues, submitLabel, askFirstCheck, onSubmit }: Props) {
+export function PlantForm({ initialValues, submitLabel, askLastWatered, onSubmit }: Props) {
   const allRooms = useDatabaseQuery(() => listRooms(db), [rooms]);
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<PlantFormErrors>({});
@@ -39,6 +41,7 @@ export function PlantForm({ initialValues, submitLabel, askFirstCheck, onSubmit 
   const update = (changes: Partial<PlantFormValues>) => setValues({ ...values, ...changes });
 
   const intervalDays = intervalDaysOf(values.interval);
+  const hint = firstReminderHint(intervalDays, lastWateredDaysAgoOf(values.lastWatered));
   // Une pièce supprimée entre-temps n'est plus proposée.
   const roomId = allRooms.some((room) => room.id === values.roomId) ? values.roomId : null;
 
@@ -87,19 +90,14 @@ export function PlantForm({ initialValues, submitLabel, askFirstCheck, onSubmit 
           invalid={Boolean(errors.interval)}
         />
       </Field>
-      {askFirstCheck && intervalDays !== null && (
-        <Field label="Premier rappel">
-          <FirstCheckPicker
-            value={values.firstCheck}
-            onChange={(firstCheck) => update({ firstCheck })}
+      {askLastWatered && (
+        <Field label="Dernier arrosage" error={errors.lastWatered}>
+          <LastWateredPicker
+            value={values.lastWatered}
+            onChange={(lastWatered) => update({ lastWatered })}
+            invalid={Boolean(errors.lastWatered)}
           />
-          <Text style={styles.hint}>
-            {values.firstCheck === 'due'
-              ? 'La plante apparaîtra dès aujourd’hui dans les plantes à voir.'
-              : intervalDays === undefined
-                ? 'Le premier rappel viendra à la fin du rythme.'
-                : `Premier rappel dans ${intervalDays} jour${intervalDays > 1 ? 's' : ''}.`}
-          </Text>
+          {hint && <Text style={styles.hint}>{hint}</Text>}
         </Field>
       )}
       <Button label={submitLabel} onPress={submit} />
