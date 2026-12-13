@@ -16,6 +16,8 @@ import {
   formatLast,
   formatNextDue,
 } from '@/features/plants/format';
+import { deletePhotoFile } from '@/features/photos/photo-storage';
+import { PlantPhoto } from '@/features/photos/PlantPhoto';
 import { HistoryList } from '@/features/plants/HistoryList';
 import { actionMessage } from '@/features/today/messages';
 import { useAnnounceUndo } from '@/features/undo/UndoProvider';
@@ -91,7 +93,7 @@ export default function PlantScreen() {
           style: 'destructive',
           onPress: () => {
             setDeleted(plant);
-            deletePlant(db, plant.id);
+            deletePhotoFile(deletePlant(db, plant.id));
             close();
           },
         },
@@ -102,7 +104,7 @@ export default function PlantScreen() {
     <Screen title={plant.name} back={back}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.room}>{roomName}</Text>
-        <View style={styles.photo} />
+        <PlantPhoto path={plant.photoPath} style={styles.photo} />
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Arrosage</Text>
           <Text style={styles.detail}>{formatInterval(plant.intervalDays)}</Text>
@@ -133,7 +135,7 @@ export default function PlantScreen() {
 const styles = StyleSheet.create({
   content: { gap: 16, paddingBottom: 32 },
   room: { fontSize: 18, fontWeight: '700', color: colors.muted },
-  photo: { height: 200, borderRadius: 32, backgroundColor: colors.soft },
+  photo: { height: 200, borderRadius: 32 },
   card: {
     gap: 4,
     padding: 16,

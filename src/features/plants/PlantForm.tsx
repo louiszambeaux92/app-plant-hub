@@ -11,6 +11,8 @@ import { Field } from '@/ui/Field';
 import { TextField } from '@/ui/TextField';
 import { colors } from '@/ui/theme';
 
+import { unchangedPhoto, type PhotoChoice } from '@/features/photos/photo-choice';
+import { PhotoField } from '@/features/photos/PhotoField';
 import { IntervalPicker } from './IntervalPicker';
 import { LastWateredPicker } from './LastWateredPicker';
 import {
@@ -28,14 +30,25 @@ interface Props {
   submitLabel: string;
   /** Le dernier arrosage ne se demande qu'à l'ajout ; ensuite, il vient de l'historique. */
   askLastWatered: boolean;
-  onSubmit: (plant: NewPlant) => void;
+  /** Photo déjà enregistrée de la plante modifiée. */
+  currentPhotoPath?: string | null;
+  /** Peut être asynchrone (la photo est déplacée dans le dossier de l'application). */
+  onSubmit: (plant: NewPlant, photo: PhotoChoice) => void | Promise<void>;
 }
 
 /** Formulaire d'ajout ou de modification d'une plante. */
-export function PlantForm({ initialValues, submitLabel, askLastWatered, onSubmit }: Props) {
+export function PlantForm({
+  initialValues,
+  submitLabel,
+  askLastWatered,
+  currentPhotoPath = null,
+  onSubmit,
+}: Props) {
   const allRooms = useDatabaseQuery(() => listRooms(db), [rooms]);
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<PlantFormErrors>({});
+  const [photo, setPhoto] = useState<PhotoChoice>(unchangedPhoto);
+  const [saveError, setSaveError] = useState<string>();
   // Un second appui pendant l'animation de fermeture enregistrerait la plante deux fois.
   const submitted = useRef(false);
   const update = (changes: Partial<PlantFormValues>) => setValues({ ...values, ...changes });
@@ -45,7 +58,7 @@ export function PlantForm({ initialValues, submitLabel, askLastWatered, onSubmit
   // Une pièce supprimée entre-temps n'est plus proposée.
   const roomId = allRooms.some((room) => room.id === values.roomId) ? values.roomId : null;
 
-  const submit = () => {
+  const submit = async () => {
     if (submitted.current) return;
     const result = readPlantForm({ ...values, roomId });
     if (result.errors) {
@@ -53,13 +66,13 @@ export function PlantForm({ initialValues, submitLabel, askLastWatered, onSubmit
       return;
     }
     submitted.current = true;
+    setSaveError(undefined);
     try {
-      onSubmit(result.plant);
-    } catch (error) {
+      await onSubmit(result.plant, photo);
+    } catch {
       // Déverrouillé pour pouvoir réessayer sans perdre la saisie.
-      // TODO(itération 5) : afficher l'échec à l'écran ; new.tsx et edit.tsx ne l'attrapent pas encore.
       submitted.current = false;
-      throw error;
+      setSaveError('L’enregistrement a échoué. Réessayez.');
     }
   };
 
@@ -69,6 +82,9 @@ export function PlantForm({ initialValues, submitLabel, askLastWatered, onSubmit
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
+      <Field label="Photo">
+        <PhotoField currentPath={currentPhotoPath} value={photo} onChange={setPhoto} />
+      </Field>
       <Field label="Nom" error={errors.name}>
         <TextField
           value={values.name}
@@ -100,6 +116,11 @@ export function PlantForm({ initialValues, submitLabel, askLastWatered, onSubmit
           {hint && <Text style={styles.hint}>{hint}</Text>}
         </Field>
       )}
+      {saveError && (
+        <Text accessibilityRole="alert" style={styles.error}>
+          {saveError}
+        </Text>
+      )}
       <Button label={submitLabel} onPress={submit} />
     </ScrollView>
   );
@@ -108,4 +129,5 @@ export function PlantForm({ initialValues, submitLabel, askLastWatered, onSubmit
 const styles = StyleSheet.create({
   form: { gap: 24, paddingBottom: 32 },
   hint: { fontSize: 15, color: colors.muted },
+  error: { fontSize: 14, fontWeight: '700', color: colors.error },
 });

@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { PlantSummary } from '@/db/plant-repository';
 import type { Action } from '@/domain/care';
 import type { Day } from '@/domain/dates';
+import { PlantPhoto } from '@/features/photos/PlantPhoto';
 import { formatInterval, formatLast } from '@/features/plants/format';
 import { Button } from '@/ui/Button';
 import { colors } from '@/ui/theme';
@@ -18,13 +19,14 @@ interface Props {
   roomName: string;
   today: Day;
   onAction: (action: Action) => void;
+  onEdit: () => void;
 }
 
 /** Écran de vérification : arrosée, vérifiée avec un délai, ou reportée. */
-export function CheckPanel({ plant, roomName, today, onAction }: Props) {
+export function CheckPanel({ plant, roomName, today, onAction, onEdit }: Props) {
   return (
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      <View style={styles.photo} />
+      <PlantPhoto path={plant.photoPath} style={styles.photo} />
       <View style={styles.details}>
         <Text style={styles.detail}>
           {roomName} · {formatInterval(plant.intervalDays).toLowerCase()}
@@ -52,13 +54,14 @@ export function CheckPanel({ plant, roomName, today, onAction }: Props) {
         variant="secondary"
         onPress={() => onAction(postpone)}
       />
+      <Button label="Modifier" variant="secondary" onPress={onEdit} />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   content: { gap: 20, paddingBottom: 32 },
-  photo: { height: 180, borderRadius: 32, backgroundColor: colors.soft },
+  photo: { height: 180, borderRadius: 32 },
   details: { gap: 4 },
   detail: { fontSize: 16, color: colors.muted },
   card: { gap: 12, padding: 16, borderWidth: 2, borderColor: colors.border, borderRadius: 24 },

@@ -1,11 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import { recordAction } from '@/db/care-repository';
 import { context, db } from '@/db/client';
 import { getPlant } from '@/db/plant-repository';
 import { listRooms } from '@/db/room-repository';
+import { events, plants, rooms, tasks } from '@/db/schema';
+import { useDatabaseQuery } from '@/db/use-database-query';
 import type { Action } from '@/domain/care';
 import { toDay } from '@/domain/dates';
 import { CheckPanel } from '@/features/today/CheckPanel';
@@ -17,11 +19,10 @@ import { useToday } from '@/ui/use-today';
 
 export default function CheckScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  // Lu une seule fois : l'écran se ferme dès l'action notée.
-  const [plant] = useState(() => getPlant(db, id));
-  const [roomName] = useState(
-    () => listRooms(db).find((room) => room.id === plant?.roomId)?.name ?? 'Sans pièce',
-  );
+  // Relue : la plante peut être modifiée depuis cet écran, puis on revient ici.
+  const plant = useDatabaseQuery(() => getPlant(db, id), [plants, tasks, events], [id]);
+  const allRooms = useDatabaseQuery(() => listRooms(db), [rooms]);
+  const roomName = allRooms.find((room) => room.id === plant?.roomId)?.name ?? 'Sans pièce';
   const today = useToday();
   const announce = useAnnounceUndo();
   // Un second appui pendant l'animation de fermeture noterait l'action deux fois.
@@ -55,7 +56,13 @@ export default function CheckScreen() {
 
   return (
     <Screen title={plant.name} back={back}>
-      <CheckPanel plant={plant} roomName={roomName} today={today} onAction={onAction} />
+      <CheckPanel
+        plant={plant}
+        roomName={roomName}
+        today={today}
+        onAction={onAction}
+        onEdit={() => router.push({ pathname: '/plants/[id]/edit', params: { id: plant.id } })}
+      />
     </Screen>
   );
 }

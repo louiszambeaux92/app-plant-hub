@@ -53,12 +53,15 @@ it('n’envoie qu’une fois malgré un double appui', async () => {
   await fireEvent.press(screen.getByText('Ajouter'));
   await fireEvent.press(screen.getByText('Ajouter'));
   expect(onSubmit).toHaveBeenCalledTimes(1);
-  expect(onSubmit).toHaveBeenCalledWith({
-    name: 'Monstera',
-    roomId: null,
-    intervalDays: 14,
-    lastWateredDaysAgo: 0,
-  });
+  expect(onSubmit).toHaveBeenCalledWith(
+    {
+      name: 'Monstera',
+      roomId: null,
+      intervalDays: 14,
+      lastWateredDaysAgo: 0,
+    },
+    { kind: 'unchanged' },
+  );
 });
 
 it('envoie le dernier arrosage saisi et annonce le premier rappel', async () => {
@@ -68,7 +71,10 @@ it('envoie le dernier arrosage saisi et annonce le premier rappel', async () => 
   await fireEvent.changeText(screen.getByLabelText('Arrosée il y a combien de jours'), '5');
   expect(screen.getByText('Premier rappel dans 9 jours.')).toBeTruthy();
   await fireEvent.press(screen.getByText('Ajouter'));
-  expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ lastWateredDaysAgo: 5 }));
+  expect(onSubmit).toHaveBeenCalledWith(
+    expect.objectContaining({ lastWateredDaysAgo: 5 }),
+    expect.anything(),
+  );
 });
 
 it('rend la plante à voir aujourd’hui si le dernier arrosage est inconnu', async () => {
@@ -76,7 +82,10 @@ it('rend la plante à voir aujourd’hui si le dernier arrosage est inconnu', as
   await fireEvent.press(screen.getByText('Je ne sais pas'));
   expect(screen.getByText('La plante sera à voir dès aujourd’hui.')).toBeTruthy();
   await fireEvent.press(screen.getByText('Ajouter'));
-  expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ lastWateredDaysAgo: null }));
+  expect(onSubmit).toHaveBeenCalledWith(
+    expect.objectContaining({ lastWateredDaysAgo: null }),
+    expect.anything(),
+  );
 });
 
 it('range la plante sans pièce si la pièce choisie a été supprimée entre-temps', async () => {
@@ -88,7 +97,10 @@ it('range la plante sans pièce si la pièce choisie a été supprimée entre-te
     await new Promise((resolve) => setTimeout(resolve, 0));
   });
   await fireEvent.press(screen.getByText('Ajouter'));
-  expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ roomId: null }));
+  expect(onSubmit).toHaveBeenCalledWith(
+    expect.objectContaining({ roomId: null }),
+    expect.anything(),
+  );
 });
 
 it('se déverrouille si l’enregistrement échoue', async () => {
@@ -106,7 +118,9 @@ it('se déverrouille si l’enregistrement échoue', async () => {
       onSubmit={onSubmit}
     />,
   );
-  await expect(fireEvent.press(screen.getByText('Ajouter'))).rejects.toThrow('disque plein');
+  await fireEvent.press(screen.getByText('Ajouter'));
+  expect(await screen.findByText('L’enregistrement a échoué. Réessayez.')).toBeTruthy();
   await fireEvent.press(screen.getByText('Ajouter'));
   expect(onSubmit).toHaveBeenCalledTimes(2);
+  expect(screen.queryByText('L’enregistrement a échoué. Réessayez.')).toBeNull();
 });
