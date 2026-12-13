@@ -8,4 +8,8 @@ export const colors = {
   border: '#33A06C',
   soft: '#DDF6E6',
   error: '#B3261E',
+  // Arrosage (maquette « Main ») : texte, fond doux et bordure des cartes à arroser.
+  water: '#14568F',
+  waterSoft: '#DCEEFF',
+  waterBorder: '#3B8EDB',
 } as const;
