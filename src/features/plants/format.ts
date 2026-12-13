@@ -1,3 +1,4 @@
+import type { ActionType } from '@/domain/care';
 import { daysBetween, type Day } from '@/domain/dates';
 
 const labels = {
@@ -31,4 +32,43 @@ export function formatNextDue(nextDue: Day | null, today: Day): string {
   if (days === 1) return 'Prochain rappel demain';
   if (days === 0) return 'À voir aujourd’hui';
   return `À voir depuis ${plural(-days, 'jour')}`;
+}
+
+const months = [
+  'janv.',
+  'févr.',
+  'mars',
+  'avr.',
+  'mai',
+  'juin',
+  'juil.',
+  'août',
+  'sept.',
+  'oct.',
+  'nov.',
+  'déc.',
+];
+
+/** « Aujourd’hui », « Hier », « Il y a 3 jours » pendant une semaine, puis « 7 déc. » ou « 7 déc. 2026 ». */
+export function formatDay(day: Day, today: Day): string {
+  const days = daysBetween(day, today);
+  if (days === 0) return 'Aujourd’hui';
+  if (days === 1) return 'Hier';
+  if (days > 1 && days < 7) return `Il y a ${days} jours`;
+  const [year, month, date] = day.split('-').map(Number);
+  const short = `${date} ${months[month - 1]}`;
+  return day.slice(0, 4) === today.slice(0, 4) ? short : `${short} ${year}`;
+}
+
+const actionLabels: Record<ActionType, string> = {
+  watered: 'Arrosée',
+  checked: 'Vérifiée, pas arrosée',
+  postponed: 'Reportée',
+  fertilized: 'Engrais donné',
+  treated: 'Traitement fait',
+};
+
+/** Libellé d'une action dans l'historique. */
+export function formatAction(type: ActionType): string {
+  return actionLabels[type];
 }
