@@ -26,8 +26,8 @@ Application mobile (Expo, Android d'abord, iOS ensuite) pour les collectionneurs
 - [x] 1. Socle
 - [x] 2. Règles d'échéance et base de données (validé sur téléphone)
 - [x] 3. Pièces, ajout et liste des plantes (validé sur téléphone)
-- [ ] **4. Tableau de bord et vérification** (prochaine)
-- [ ] 5. Ajout en série
+- [x] 4. Tableau de bord et vérification (validé sur téléphone)
+- [ ] **5. Ajout en série** (prochaine)
 - [ ] 6. Export, import et sauvegarde Android
 - [ ] 7. Notifications
 - [ ] 8. Engrais et nuisibles
