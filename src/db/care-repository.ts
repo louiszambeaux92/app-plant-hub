@@ -98,6 +98,24 @@ export function undoEvents(db: Database, context: Context, eventIds: string[]): 
   });
 }
 
+/**
+ * Remplace une action par une autre sur la même tâche, en une transaction : l'ancienne est
+ * annulée (si elle est encore la dernière), puis la nouvelle enregistrée. Renvoie le nouvel événement.
+ */
+export function replaceAction(
+  db: Database,
+  context: Context,
+  previousEventId: string,
+  taskId: string,
+  action: Action,
+  today: Day,
+): string {
+  return db.transaction((tx) => {
+    undoEvents(tx, context, [previousEventId]);
+    return recordAction(tx, context, taskId, action, today);
+  });
+}
+
 export interface HistoryEntry {
   id: string;
   taskId: string;

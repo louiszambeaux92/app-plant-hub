@@ -3,38 +3,68 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { PlantSummary } from '@/db/plant-repository';
 import type { Day } from '@/domain/dates';
 import { formatNextDue } from '@/features/plants/format';
+import { Chip } from '@/ui/Chip';
 import { colors } from '@/ui/theme';
+
+import { ROUND_CHECK_DELAY, type Mark } from './round';
 
 interface Props {
   plant: PlantSummary;
   today: Day;
+  /** undefined : hors tournée ; null : pas encore notée pendant la tournée. */
+  mark?: Mark | null;
   onPress: () => void;
+  onLongPress: () => void;
+  /** « Pas besoin », pendant la tournée. */
+  onSkip: () => void;
 }
 
-/** Carte d'une plante à voir : bordure et pastille d'arrosage, retard sans culpabiliser. */
-export function DueCard({ plant, today, onPress }: Props) {
-  const due = formatNextDue(plant.nextDue, today);
+// Pastilles provisoires, en attendant les icônes validées en SVG.
+const badges = { due: '👁', watered: '💧', checked: '✓' } as const;
+
+/** Carte d'une plante à voir. Pendant la tournée, elle montre ce qu'on vient de noter. */
+export function DueCard({ plant, today, mark, onPress, onLongPress, onSkip }: Props) {
+  const inRound = mark !== undefined;
+  const detail =
+    mark?.kind === 'watered'
+      ? '✓ Arrosée'
+      : mark?.kind === 'checked'
+        ? `✓ Vérifiée, revoir dans ${ROUND_CHECK_DELAY} j`
+        : formatNextDue(plant.nextDue, today);
+  const hint = !inRound
+    ? 'Ouvre la vérification ; appui long pour faire la tournée'
+    : mark?.kind === 'watered'
+      ? 'Annule l’arrosage'
+      : 'Note la plante arrosée';
+
   return (
     <Pressable
       onPress={onPress}
+      onLongPress={onLongPress}
       accessibilityRole="button"
-      accessibilityLabel={`${plant.name}, ${due}`}
-      accessibilityHint="Ouvre la vérification"
-      style={styles.card}
+      accessibilityLabel={`${plant.name}, ${detail}`}
+      accessibilityHint={hint}
+      style={[styles.card, mark && styles.marked]}
     >
       <View style={styles.photo}>
-        {/* Pastille provisoire, en attendant les icônes validées en SVG. */}
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>💧</Text>
+        <View style={[styles.badge, mark && styles.badgeMarked]}>
+          <Text style={[styles.badgeText, mark && styles.badgeTextMarked]}>
+            {badges[mark?.kind ?? 'due']}
+          </Text>
         </View>
       </View>
       <View style={styles.text}>
         <Text style={styles.name} numberOfLines={1}>
           {plant.name}
         </Text>
-        <Text style={styles.detail} numberOfLines={1}>
-          {due}
+        <Text style={[styles.detail, mark && styles.detailMarked]} numberOfLines={2}>
+          {detail}
         </Text>
+        {inRound && mark?.kind !== 'watered' && (
+          <View style={styles.skip}>
+            <Chip label="Pas besoin" selected={mark?.kind === 'checked'} onPress={onSkip} />
+          </View>
+        )}
       </View>
     </Pressable>
   );
@@ -45,10 +75,11 @@ const styles = StyleSheet.create({
     flex: 1,
     overflow: 'hidden',
     borderWidth: 3,
-    borderColor: colors.waterBorder,
+    borderColor: colors.dueBorder,
     borderRadius: 28,
     backgroundColor: colors.background,
   },
+  marked: { borderColor: colors.primary, borderWidth: 5 },
   photo: { aspectRatio: 1.2, backgroundColor: colors.soft },
   badge: {
     position: 'absolute',
@@ -61,10 +92,14 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: colors.background,
     borderRadius: 999,
-    backgroundColor: colors.waterSoft,
+    backgroundColor: colors.dueSoft,
   },
+  badgeMarked: { backgroundColor: colors.primary },
   badgeText: { fontSize: 18 },
+  badgeTextMarked: { fontWeight: '800', color: colors.onPrimary },
   text: { gap: 2, paddingHorizontal: 14, paddingVertical: 10 },
   name: { fontSize: 17, fontWeight: '800', color: colors.text },
   detail: { fontSize: 14, color: colors.muted },
+  detailMarked: { fontWeight: '800', color: colors.primary },
+  skip: { marginTop: 6, alignItems: 'flex-start' },
 });

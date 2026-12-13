@@ -1,15 +1,23 @@
-import { Link, router } from 'expo-router';
-import { useMemo } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Link, router, useFocusEffect } from 'expo-router';
+import { useCallback, useMemo, useRef } from 'react';
+import { BackHandler, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { db } from '@/db/client';
+import { recordActions } from '@/db/care-repository';
+import { context, db } from '@/db/client';
 import { selectPlantSummaries, type PlantSummary } from '@/db/plant-repository';
 import { listRooms } from '@/db/room-repository';
 import { events, plants, rooms, tasks } from '@/db/schema';
 import { useDatabaseQuery } from '@/db/use-database-query';
-import { groupDueByRoom, nextUpcomingDue } from '@/domain/today';
+import { toDay } from '@/domain/dates';
+import { groupDueByRoom, isDue, nextUpcomingDue } from '@/domain/today';
 import { formatNextDue } from '@/features/plants/format';
-import { DueCard } from '@/features/today/DueCard';
+import { actionMessage } from '@/features/today/messages';
+import { RoomSection } from '@/features/today/RoomSection';
+import { formatRoundSummary } from '@/features/today/round';
+import { RoundBar } from '@/features/today/RoundBar';
+import { useRound } from '@/features/today/use-round';
+import { postpone } from '@/features/today/CheckPanel';
+import { useAnnounceUndo } from '@/features/undo/UndoProvider';
 import { Button } from '@/ui/Button';
 import { Screen } from '@/ui/Screen';
 import { colors } from '@/ui/theme';
@@ -19,8 +27,12 @@ export default function TodayScreen() {
   const allPlants = useDatabaseQuery(() => selectPlantSummaries(db).all(), [plants, tasks, events]);
   const allRooms = useDatabaseQuery(() => listRooms(db), [rooms]);
   const today = useToday();
+  const announce = useAnnounceUndo();
+  const round = useRound();
+  // Un second appui sur « Reporter à demain » avant le rendu suivant reporterait deux fois.
+  const postponing = useRef(false);
 
-  const groups = useMemo(
+  const dueGroups = useMemo(
     () =>
       groupDueByRoom(
         allPlants,
@@ -29,11 +41,81 @@ export default function TodayScreen() {
       ),
     [allPlants, allRooms, today],
   );
-  const dueCount = groups.reduce((total, group) => total + group.plants.length, 0);
+  const byId = useMemo(() => new Map(allPlants.map((plant) => [plant.id, plant])), [allPlants]);
+
+  // Pendant la tournée, les plantes du départ restent affichées, même notées (une plante
+  // supprimée entre-temps disparaît). Sinon, les plantes à voir.
+  const groups = round.groups
+    ? round.groups
+        .map((group) => ({
+          roomId: group.roomId,
+          plants: group.plantIds.flatMap((id) => byId.get(id) ?? []),
+        }))
+        .filter((group) => group.plants.length > 0)
+    : dueGroups;
+  const dueCount = dueGroups.reduce((total, group) => total + group.plants.length, 0);
   const roomName = (roomId: string | null) =>
     allRooms.find((room) => room.id === roomId)?.name ?? 'Sans pièce';
-  const check = (plant: PlantSummary) =>
-    router.push({ pathname: '/plants/[id]/check', params: { id: plant.id } });
+
+  // Pas vues : ni notées pendant la tournée, ni traitées ailleurs entre-temps.
+  const unseen = groups
+    .flatMap((group) => group.plants)
+    .filter((plant) => !round.marks.has(plant.id) && isDue(plant.nextDue, today));
+
+  const startRound = () => {
+    postponing.current = false;
+    round.start(
+      dueGroups.map((group) => ({
+        roomId: group.roomId,
+        plantIds: group.plants.map((plant) => plant.id),
+      })),
+    );
+  };
+  const onPress = (plant: PlantSummary) =>
+    round.groups
+      ? round.toggle(plant, 'watered')
+      : router.push({ pathname: '/plants/[id]/check', params: { id: plant.id } });
+  const onLongPress = () => {
+    if (!round.groups) startRound();
+  };
+
+  const postponeUnseen = () => {
+    const todo = unseen.filter((plant) => plant.wateringTaskId !== null);
+    if (postponing.current) return;
+    postponing.current = true;
+    if (todo.length > 0) {
+      const eventIds = recordActions(
+        db,
+        context,
+        todo.map((plant) => plant.wateringTaskId ?? ''),
+        postpone,
+        toDay(new Date()),
+      );
+      announce(
+        actionMessage(
+          postpone,
+          todo.map((plant) => plant.name),
+        ),
+        eventIds,
+      );
+    }
+    round.stop();
+  };
+
+  // Le bouton retour d'Android ferme la tournée (les plantes pas vues restent à voir),
+  // seulement quand cet onglet est affiché.
+  const inRound = round.groups !== null;
+  const { stop } = round;
+  useFocusEffect(
+    useCallback(() => {
+      if (!inRound) return;
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        stop();
+        return true;
+      });
+      return () => subscription.remove();
+    }, [inRound, stop]),
+  );
 
   if (allPlants.length === 0) {
     return (
@@ -50,7 +132,7 @@ export default function TodayScreen() {
     );
   }
 
-  if (dueCount === 0) {
+  if (!inRound && dueCount === 0) {
     const next = nextUpcomingDue(allPlants, today);
     return (
       <Screen title="Aujourd’hui">
@@ -70,45 +152,43 @@ export default function TodayScreen() {
         <View style={styles.banner}>
           <Text style={styles.bannerTitle}>Coucou, les plantes !</Text>
           <Text style={styles.bannerText}>
-            {dueCount === 1
-              ? 'Une d’entre elles vous attend'
-              : `${dueCount} d’entre elles vous attendent`}
+            {dueCount === 0
+              ? 'Plus personne ne vous attend'
+              : dueCount === 1
+                ? 'Une d’entre elles vous attend'
+                : `${dueCount} d’entre elles vous attendent`}
           </Text>
-          <View style={styles.counter}>
-            <Text style={styles.counterText}>💧 Arrosage {dueCount}</Text>
+          <View style={styles.bannerFooter}>
+            <View style={styles.counter}>
+              <Text style={styles.counterText}>👁 À voir {dueCount}</Text>
+            </View>
+            {!inRound && <Button label="Faire la tournée" size="small" onPress={startRound} />}
           </View>
         </View>
-        {groups.map((group) => {
-          // Une case vide complète la dernière ligne, pour garder des cartes de même largeur.
-          const cells = group.plants.length % 2 === 1 ? [...group.plants, null] : group.plants;
-          const rows = Array.from({ length: cells.length / 2 }, (_, i) =>
-            cells.slice(2 * i, 2 * i + 2),
-          );
-          return (
-            <View key={group.roomId ?? 'none'} style={styles.group}>
-              <Text accessibilityRole="header" style={styles.room}>
-                {roomName(group.roomId)}
-              </Text>
-              {rows.map((row, index) => (
-                <View key={index} style={styles.row}>
-                  {row.map((plant, column) =>
-                    plant ? (
-                      <DueCard
-                        key={plant.id}
-                        plant={plant}
-                        today={today}
-                        onPress={() => check(plant)}
-                      />
-                    ) : (
-                      <View key={`filler-${column}`} style={styles.filler} />
-                    ),
-                  )}
-                </View>
-              ))}
-            </View>
-          );
-        })}
+        {groups.map((group) => (
+          <RoomSection
+            key={group.roomId ?? 'none'}
+            title={roomName(group.roomId)}
+            plants={group.plants}
+            today={today}
+            marks={inRound ? round.marks : null}
+            onPress={onPress}
+            onLongPress={onLongPress}
+            onSkip={(plant) => round.toggle(plant, 'checked')}
+            onWaterAll={() => round.waterAll(group.plants)}
+          />
+        ))}
       </ScrollView>
+      {inRound && (
+        <View style={styles.roundBar}>
+          <RoundBar
+            summary={formatRoundSummary(round.marks.values(), unseen.length)}
+            unseen={unseen.length}
+            onPostponeUnseen={postponeUnseen}
+            onClose={round.stop}
+          />
+        </View>
+      )}
     </Screen>
   );
 }
@@ -119,19 +199,23 @@ const styles = StyleSheet.create({
   banner: { gap: 6, padding: 20, borderRadius: 32, backgroundColor: colors.soft },
   bannerTitle: { fontSize: 24, fontWeight: '800', color: colors.text },
   bannerText: { fontSize: 16, fontWeight: '700', color: colors.text },
-  counter: {
-    alignSelf: 'flex-start',
+  bannerFooter: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
     marginTop: 8,
+  },
+  counter: {
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: colors.waterSoft,
+    backgroundColor: colors.dueSoft,
   },
-  counterText: { fontSize: 16, fontWeight: '800', color: colors.water },
-  group: { gap: 12 },
-  room: { fontSize: 20, fontWeight: '800', color: colors.text },
-  row: { flexDirection: 'row', gap: 16 },
-  filler: { flex: 1 },
+  counterText: { fontSize: 16, fontWeight: '800', color: colors.due },
+  // Toute la largeur, malgré la marge de Screen.
+  roundBar: { marginHorizontal: -16 },
   empty: { flex: 1, justifyContent: 'center', gap: 20 },
   emptyTitle: { fontSize: 20, fontWeight: '800', color: colors.text, textAlign: 'center' },
   emptyText: { fontSize: 16, color: colors.muted, textAlign: 'center' },

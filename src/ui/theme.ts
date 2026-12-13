@@ -8,8 +8,8 @@ export const colors = {
   border: '#33A06C',
   soft: '#DDF6E6',
   error: '#B3261E',
-  // Arrosage (maquette « Main ») : texte, fond doux et bordure des cartes à arroser.
-  water: '#14568F',
-  waterSoft: '#DCEEFF',
-  waterBorder: '#3B8EDB',
+  // Plantes à voir (bleu de l'arrosage dans la maquette « Main ») : texte, fond doux, bordure.
+  due: '#14568F',
+  dueSoft: '#DCEEFF',
+  dueBorder: '#3B8EDB',
 } as const;

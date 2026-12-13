@@ -10,6 +10,7 @@ import {
   listHistory,
   recordAction,
   recordActions,
+  replaceAction,
   undoEvents,
   undoLastAction,
 } from './care-repository';
@@ -144,6 +145,16 @@ describe('undoEvents', () => {
     expect(undoEvents(db, context, [id])).toBe(1);
     expect(undoEvents(db, context, [id])).toBe(0);
   });
+});
+
+it('remplace une action par une autre, l’échéance repartant de celle d’avant', () => {
+  const { db, context, nextDue, history } = setup();
+  const checked = recordAction(db, context, 't1', { type: 'checked', delayDays: 3 }, '2027-01-01');
+  replaceAction(db, context, checked, 't1', { type: 'watered' }, '2027-01-01');
+  expect(nextDue()).toBe('2027-01-15');
+  expect(history().map((event) => [event.type, event.previousDue])).toEqual([
+    ['watered', '2027-01-01'],
+  ]);
 });
 
 it('liste l’historique d’une plante, le plus récent en tête', () => {
