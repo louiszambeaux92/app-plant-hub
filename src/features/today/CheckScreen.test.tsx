@@ -18,7 +18,7 @@ jest.mock('expo-sqlite', () => ({
 }));
 let mockId = '';
 jest.mock('expo-router', () => ({
-  router: { canGoBack: () => true, back: jest.fn(), replace: jest.fn() },
+  router: { canGoBack: () => true, back: jest.fn(), replace: jest.fn(), push: jest.fn() },
   useLocalSearchParams: () => ({ id: mockId }),
 }));
 
@@ -107,4 +107,13 @@ it('affiche « Plante introuvable » pour un identifiant inconnu', async () => {
   mockId = 'inconnue';
   await renderScreen();
   expect(screen.getByText('Plante introuvable')).toBeTruthy();
+});
+
+it('ouvre la modification de la plante', async () => {
+  await renderScreen();
+  await fireEvent.press(screen.getByText('Modifier'));
+  expect(router.push).toHaveBeenCalledWith({
+    pathname: '/plants/[id]/edit',
+    params: { id: mockId },
+  });
 });

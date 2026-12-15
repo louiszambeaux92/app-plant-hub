@@ -40,6 +40,7 @@ describe('createPlant', () => {
       id,
       name: 'Monstera',
       roomId: null,
+      photoPath: null,
       wateringTaskId: wateringTaskId(db, id),
       intervalDays: 14,
       nextDue: today,
@@ -169,6 +170,39 @@ it('supprime la plante avec son historique', () => {
   deletePlant(db, id);
   expect(getPlant(db, id)).toBeUndefined();
   expect(db.select().from(events).all()).toHaveLength(0);
+});
+
+describe('photo', () => {
+  it('enregistre la photo à la création et la renvoie dans la liste', () => {
+    const { db, context } = createTestDatabase();
+    const id = createPlant(db, context, { ...monstera, photoPath: 'photos/a.jpg' }, today);
+    expect(getPlant(db, id)?.photoPath).toBe('photos/a.jpg');
+  });
+
+  it('n’a pas de photo par défaut', () => {
+    const { db, context } = createTestDatabase();
+    const id = createPlant(db, context, monstera, today);
+    expect(getPlant(db, id)?.photoPath).toBeNull();
+  });
+
+  it('change ou retire la photo à la modification, et la garde si elle est absente', () => {
+    const { db, context } = createTestDatabase();
+    const id = createPlant(db, context, { ...monstera, photoPath: 'photos/a.jpg' }, today);
+    const same = { name: 'Monstera', roomId: null, intervalDays: 14 };
+    editPlant(db, context, id, same, today);
+    expect(getPlant(db, id)?.photoPath).toBe('photos/a.jpg');
+    editPlant(db, context, id, { ...same, photoPath: 'photos/b.jpg' }, today);
+    expect(getPlant(db, id)?.photoPath).toBe('photos/b.jpg');
+    editPlant(db, context, id, { ...same, photoPath: null }, today);
+    expect(getPlant(db, id)?.photoPath).toBeNull();
+  });
+
+  it('renvoie la photo de la plante supprimée, pour effacer son fichier', () => {
+    const { db, context } = createTestDatabase();
+    const id = createPlant(db, context, { ...monstera, photoPath: 'photos/a.jpg' }, today);
+    expect(deletePlant(db, id)).toBe('photos/a.jpg');
+    expect(deletePlant(db, id)).toBeNull();
+  });
 });
 
 describe('listPlants', () => {

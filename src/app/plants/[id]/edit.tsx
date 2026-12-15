@@ -5,6 +5,7 @@ import { Text } from 'react-native';
 import { context, db } from '@/db/client';
 import { editPlant, getPlant } from '@/db/plant-repository';
 import { toDay } from '@/domain/dates';
+import { saveWithPhoto } from '@/features/photos/photo-choice';
 import { emptyPlantForm, intervalChoiceOf } from '@/features/plants/plant-form';
 import { PlantForm } from '@/features/plants/PlantForm';
 import { Screen } from '@/ui/Screen';
@@ -35,8 +36,11 @@ export default function EditPlantScreen() {
         }}
         submitLabel="Enregistrer"
         askLastWatered={false}
-        onSubmit={(changes) => {
-          editPlant(db, context, plant.id, changes, toDay(new Date()));
+        currentPhotoPath={plant.photoPath}
+        onSubmit={async (changes, photo) => {
+          await saveWithPhoto(photo, context.newId, plant.photoPath, (photoPath) =>
+            editPlant(db, context, plant.id, { ...changes, photoPath }, toDay(new Date())),
+          );
           close();
         }}
       />

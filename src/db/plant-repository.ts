@@ -13,12 +13,15 @@ export interface NewPlant {
   intervalDays: number | null;
   /** Dernier arrosage, en jours avant aujourd'hui (0 : aujourd'hui) ; null : inconnu. */
   lastWateredDaysAgo: number | null;
+  /** Chemin relatif de la photo ; absent ou null : pas de photo. */
+  photoPath?: string | null;
 }
 
 export interface PlantSummary {
   id: string;
   name: string;
   roomId: string | null;
+  photoPath: string | null;
   /** Tâche d'arrosage, à passer aux actions ; null seulement si la base est incohérente. */
   wateringTaskId: string | null;
   intervalDays: number | null;
@@ -53,7 +56,9 @@ export function createPlant(db: Database, context: Context, plant: NewPlant, tod
   const id = context.newId();
   const taskId = context.newId();
   db.transaction((tx) => {
-    tx.insert(plants).values({ id, name, roomId: plant.roomId, updatedAt }).run();
+    tx.insert(plants)
+      .values({ id, name, roomId: plant.roomId, photoPath: plant.photoPath ?? null, updatedAt })
+      .run();
     tx.insert(tasks)
       .values({
         id: taskId,
@@ -86,12 +91,13 @@ export function updatePlant(
   db: Database,
   context: Context,
   id: string,
-  changes: { name?: string; roomId?: string | null },
+  changes: { name?: string; roomId?: string | null; photoPath?: string | null },
 ): void {
   db.update(plants)
     .set({
       ...(changes.name !== undefined && { name: requireName(changes.name) }),
       ...(changes.roomId !== undefined && { roomId: changes.roomId }),
+      ...(changes.photoPath !== undefined && { photoPath: changes.photoPath }),
       updatedAt: context.now().toISOString(),
     })
     .where(eq(plants.id, id))
@@ -128,7 +134,10 @@ export function changeWateringInterval(
   });
 }
 
-/** Enregistre la fiche modifiée : nom, pièce et rythme, en une seule transaction. */
+/**
+ * Enregistre la fiche modifiée : nom, pièce, photo et rythme, en une seule transaction.
+ * Une photo absente (undefined) reste inchangée ; null la retire.
+ */
 export function editPlant(
   db: Database,
   context: Context,
@@ -137,14 +146,29 @@ export function editPlant(
   today: Day,
 ): void {
   db.transaction((tx) => {
-    updatePlant(tx, context, id, { name: changes.name, roomId: changes.roomId });
+    updatePlant(tx, context, id, {
+      name: changes.name,
+      roomId: changes.roomId,
+      photoPath: changes.photoPath,
+    });
     changeWateringInterval(tx, context, id, changes.intervalDays, today);
   });
 }
 
-/** Supprime la plante, ses tâches et son historique. */
-export function deletePlant(db: Database, id: string): void {
-  db.delete(plants).where(eq(plants.id, id)).run();
+/**
+ * Supprime la plante, ses tâches et son historique.
+ * Renvoie le chemin de sa photo, dont le fichier reste à supprimer.
+ */
+export function deletePlant(db: Database, id: string): string | null {
+  return db.transaction((tx) => {
+    const row = tx
+      .select({ photoPath: plants.photoPath })
+      .from(plants)
+      .where(eq(plants.id, id))
+      .get();
+    tx.delete(plants).where(eq(plants.id, id)).run();
+    return row?.photoPath ?? null;
+  });
 }
 
 const lastEventDay = (types: ActionType[]) =>
@@ -158,6 +182,7 @@ export function selectPlantSummaries(db: Database, condition?: SQL) {
       id: plants.id,
       name: plants.name,
       roomId: plants.roomId,
+      photoPath: plants.photoPath,
       wateringTaskId: tasks.id,
       intervalDays: tasks.intervalDays,
       nextDue: tasks.nextDue,

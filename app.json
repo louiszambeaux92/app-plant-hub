@@ -27,6 +27,13 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Canopals utilise l’appareil photo pour photographier vos plantes.",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

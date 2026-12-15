@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { PlantSummary } from '@/db/plant-repository';
 import type { Day } from '@/domain/dates';
+import { PlantPhoto } from '@/features/photos/PlantPhoto';
 import { formatNextDue } from '@/features/plants/format';
 import { Chip } from '@/ui/Chip';
 import { colors } from '@/ui/theme';
@@ -48,13 +49,13 @@ export function DueCard({ plant, today, mark, onPress, onLongPress, onSkip }: Pr
         accessibilityLabel={`${plant.name}, ${detail}`}
         accessibilityHint={hint}
       >
-        <View style={styles.photo}>
+        <PlantPhoto path={plant.photoPath} style={styles.photo}>
           <View style={[styles.badge, mark && styles.badgeMarked]}>
             <Text style={[styles.badgeText, mark && styles.badgeTextMarked]}>
               {badges[mark?.kind ?? 'due']}
             </Text>
           </View>
-        </View>
+        </PlantPhoto>
         <View style={styles.text}>
           <Text style={styles.name} numberOfLines={1}>
             {plant.name}
@@ -83,7 +84,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   marked: { borderColor: colors.primary, borderWidth: 5 },
-  photo: { aspectRatio: 1.2, backgroundColor: colors.soft },
+  photo: { aspectRatio: 1.2 },
   badge: {
     position: 'absolute',
     top: 8,
