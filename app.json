@@ -34,7 +34,9 @@
           "cameraPermission": "Canopals utilise l’appareil photo pour photographier vos plantes.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-sharing",
+      "./plugins/with-backup-rules"
     ],
     "experiments": {
       "typedRoutes": true,

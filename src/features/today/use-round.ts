@@ -1,9 +1,10 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { recordAction, recordActions, replaceAction, undoEvents } from '@/db/care-repository';
 import { context, db } from '@/db/client';
 import type { PlantSummary } from '@/db/plant-repository';
 import { toDay } from '@/domain/dates';
+import { onCollectionReplaced } from '@/features/backup/collection-replaced';
 
 import { actionOf, type Mark, type MarkKind } from './round';
 
@@ -36,6 +37,8 @@ export function useRound() {
     setShownMarks(new Map());
     setGroups(null);
   }, []);
+  // Un import efface les actions de la tournée : elle se ferme.
+  useEffect(() => onCollectionReplaced(stop), [stop]);
 
   /** Même marque : annule. Autre marque : remplace. Sans marque : enregistre. */
   const toggle = (plant: PlantSummary, kind: MarkKind) => {
