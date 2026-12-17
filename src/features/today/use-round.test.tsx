@@ -4,6 +4,7 @@ import { listHistory, recordAction } from '@/db/care-repository';
 import { context, db } from '@/db/client';
 import { createPlant, getPlant } from '@/db/plant-repository';
 import { toDay } from '@/domain/dates';
+import { notifyCollectionReplaced } from '@/features/backup/collection-replaced';
 
 import { useRound } from './use-round';
 
@@ -56,4 +57,16 @@ it('garde la marque si une autre action a suivi entre-temps', async () => {
   });
   expect(listHistory(db, id)).toHaveLength(2);
   expect(result.current.marks.get(id)?.kind).toBe('watered');
+});
+
+it('se ferme quand la collection est remplacée par un import', async () => {
+  const { result } = await renderHook(() => useRound());
+  await act(() => {
+    result.current.start([{ roomId: null, plantIds: [] }]);
+  });
+  await act(() => {
+    notifyCollectionReplaced();
+  });
+  expect(result.current.groups).toBeNull();
+  expect(result.current.marks.size).toBe(0);
 });

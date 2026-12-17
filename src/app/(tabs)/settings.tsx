@@ -4,6 +4,7 @@ import { db } from '@/db/client';
 import { listRooms } from '@/db/room-repository';
 import { rooms } from '@/db/schema';
 import { useDatabaseQuery } from '@/db/use-database-query';
+import { BackupSection } from '@/features/backup/BackupSection';
 import { ListItem } from '@/ui/ListItem';
 import { Screen } from '@/ui/Screen';
 
@@ -17,6 +18,7 @@ export default function SettingsScreen() {
       <Link href="/rooms" asChild>
         <ListItem title="Pièces" subtitle={summary} />
       </Link>
+      <BackupSection />
     </Screen>
   );
 }
