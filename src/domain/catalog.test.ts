@@ -135,6 +135,9 @@ describe('suggestSpecies', () => {
   it('ne propose rien avant deux lettres, et cinq résultats au plus', () => {
     expect(sampleNames('m')).toEqual([]);
     expect(names('ph').length).toBeLessThanOrEqual(5);
+    expect(names('spathi')[0]).toBe('Spathiphyllum');
+    expect(names('fleur de lune')).toContain('Spathiphyllum');
+    expect(names('peace lily')).toContain('Spathiphyllum');
   });
 
   it('trouve les espèces du vrai catalogue', () => {

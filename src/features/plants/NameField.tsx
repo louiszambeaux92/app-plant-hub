@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { suggestSpecies, type Species } from '@/domain/catalog';
+import { maxSuggestions, moreSuggestions, suggestSpecies, type Species } from '@/domain/catalog';
 import { normalize } from '@/domain/text';
 import { Field } from '@/ui/Field';
 import { TextField } from '@/ui/TextField';
@@ -19,10 +20,15 @@ interface Props {
 /** Nom d'une plante, avec des espèces du catalogue proposées pendant la saisie. */
 export function NameField({ name, speciesId, onChange, error }: Props) {
   const chosen = catalog.find((species) => species.id === speciesId);
-  const suggestions: Species[] = chosen ? [] : suggestSpecies(catalog, name);
+  const [showAll, setShowAll] = useState(false);
+  const matches: Species[] = chosen ? [] : suggestSpecies(catalog, name, moreSuggestions);
+  const suggestions = showAll ? matches : matches.slice(0, maxSuggestions);
+  const hidden = matches.length - suggestions.length;
   // « Monstera du salon » reste un Monstera ; un nom sans l'espèce l'oublie.
-  const type = (text: string) =>
+  const type = (text: string) => {
+    setShowAll(false);
     onChange(text, chosen && normalize(text).includes(normalize(chosen.name)) ? chosen.id : null);
+  };
   return (
     <Field label="Nom (obligatoire)" error={error}>
       <TextField
@@ -47,6 +53,15 @@ export function NameField({ name, speciesId, onChange, error }: Props) {
               <Text style={styles.latin}>{species.latin}</Text>
             </Pressable>
           ))}
+          {hidden > 0 && (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setShowAll(true)}
+              style={styles.item}
+            >
+              <Text style={styles.more}>Voir plus ({hidden})</Text>
+            </Pressable>
+          )}
         </View>
       )}
     </Field>
@@ -57,5 +72,6 @@ const styles = StyleSheet.create({
   list: { borderWidth: 2, borderColor: colors.soft, borderRadius: 16 },
   item: { minHeight: 44, paddingHorizontal: 16, paddingVertical: 8 },
   name: { fontSize: 16, fontWeight: '800', color: colors.text },
+  more: { fontSize: 15, fontWeight: '800', color: colors.primary },
   latin: { fontSize: 13, fontStyle: 'italic', color: colors.muted },
 });
