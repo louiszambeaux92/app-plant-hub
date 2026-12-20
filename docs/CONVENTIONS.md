@@ -27,6 +27,8 @@
 
 - Chaque règle métier a ses tests ; chaque bug corrigé reçoit un test qui le reproduit.
 - `npm run check` doit passer avant de pousser.
+- Vérifier que le bundle Android se construit : `npx expo export --platform android --output-dir <dossier temporaire>`.
+- Une itération n’est cochée qu’après validation de Louis sur son téléphone.
 
 ## Git
 
