@@ -592,200 +592,200 @@ V | Yucca aloifolia | Yucca aloifolia | Baïonnette espagnole | yucca-aloifolia
 
 ## Euphorbiaceae (44)
 
-? | Acalypha | Acalypha hispida | Queue de chat | acalypha-hispida
-? | Acalypha wilkesiana | Acalypha wilkesiana | | acalypha-wilkesiana
-? | Breynia | Breynia disticha | Arbuste neige | breynia-disticha
-? | Croton | Codiaeum variegatum | | codiaeum-variegatum
-? | Croton Excellent | Codiaeum variegatum 'Excellent' | | codiaeum-variegatum-excellent
-? | Croton Gold Star | Codiaeum variegatum 'Gold Star' | | codiaeum-variegatum-gold-star
-? | Croton Iceton | Codiaeum variegatum 'Iceton' | | codiaeum-variegatum-iceton
-? | Croton Mammy | Codiaeum variegatum 'Mammy' | | codiaeum-variegatum-mammy
-? | Croton Petra | Codiaeum variegatum 'Petra' | | codiaeum-variegatum-petra
-? | Épine du Christ | Euphorbia milii | Euphorbe de Mil | euphorbia-milii
-? | Euphorbe candélabre | Euphorbia ingens | | euphorbia-ingens
-? | Euphorbe trigone | Euphorbia trigona | Euphorbe candélabre africaine | euphorbia-trigona
-? | Euphorbia ammak Variegata | Euphorbia ammak 'Variegata' | | euphorbia-ammak-variegata
-? | Euphorbia bupleurifolia | Euphorbia bupleurifolia | | euphorbia-bupleurifolia
-? | Euphorbia clandestina | Euphorbia clandestina | | euphorbia-clandestina
-? | Euphorbia cylindrifolia | Euphorbia cylindrifolia | | euphorbia-cylindrifolia
-? | Euphorbia decaryi | Euphorbia decaryi | | euphorbia-decaryi
-? | Euphorbia enopla | Euphorbia enopla | | euphorbia-enopla
-? | Euphorbia flanaganii | Euphorbia flanaganii | Tête de méduse | euphorbia-flanaganii
-? | Euphorbia francoisii | Euphorbia francoisii | | euphorbia-francoisii
-? | Euphorbia grandicornis | Euphorbia grandicornis | | euphorbia-grandicornis
-? | Euphorbia heptagona | Euphorbia heptagona | | euphorbia-heptagona
-? | Euphorbia horrida | Euphorbia horrida | | euphorbia-horrida
-? | Euphorbia ingens Variegata | Euphorbia ingens 'Variegata' | | euphorbia-ingens-variegata
-? | Euphorbia lactea | Euphorbia lactea | | euphorbia-lactea
-? | Euphorbia lactea Cristata | Euphorbia lactea 'Cristata' | Euphorbe crête | euphorbia-lactea-cristata
-? | Euphorbia leuconeura | Euphorbia leuconeura | Euphorbe graine de Madagascar | euphorbia-leuconeura
-? | Euphorbia lophogona | Euphorbia lophogona | | euphorbia-lophogona
-? | Euphorbia mammillaris | Euphorbia mammillaris | Épi de maïs | euphorbia-mammillaris
-? | Euphorbia meloformis | Euphorbia meloformis | | euphorbia-meloformis
-? | Euphorbia obesa | Euphorbia obesa | Euphorbe obèse; Balle de baseball | euphorbia-obesa
-? | Euphorbia platyclada | Euphorbia platyclada | | euphorbia-platyclada
-? | Euphorbia pseudocactus | Euphorbia pseudocactus | | euphorbia-pseudocactus
-? | Euphorbia stellata | Euphorbia stellata | | euphorbia-stellata
-? | Euphorbia suzannae | Euphorbia suzannae | | euphorbia-suzannae
-? | Euphorbia tirucalli | Euphorbia tirucalli | Arbre crayon; Bâton de feu | euphorbia-tirucalli
-? | Euphorbia tithymaloides | Euphorbia tithymaloides | Cactus Redbird | euphorbia-tithymaloides
-? | Euphorbia tithymaloides Variegata | Euphorbia tithymaloides 'Variegata' | | euphorbia-tithymaloides-variegata
-? | Euphorbia trigona Rubra | Euphorbia trigona 'Rubra' | | euphorbia-trigona-rubra
-? | Euphorbia viguieri | Euphorbia viguieri | | euphorbia-viguieri
-? | Euphorbia xylophylloides | Euphorbia xylophylloides | | euphorbia-xylophylloides
-? | Jatropha | Jatropha podagrica | Jatropha bouteille | jatropha-podagrica
-? | Phyllanthus | Phyllanthus myrtifolius | | phyllanthus-myrtifolius
-? | Poinsettia | Euphorbia pulcherrima | Étoile de Noël | euphorbia-pulcherrima
+V | Acalypha | Acalypha hispida | Queue de chat | acalypha-hispida
+S | Acalypha wilkesiana | Acalypha wilkesiana | | acalypha-wilkesiana
+S | Breynia | Breynia disticha | Arbuste neige | breynia-disticha
+V | Croton | Codiaeum variegatum | | codiaeum-variegatum
+V | Croton Excellent | Codiaeum variegatum 'Excellent' | | codiaeum-variegatum-excellent
+V | Croton Gold Star | Codiaeum variegatum 'Gold Star' | | codiaeum-variegatum-gold-star
+V | Croton Iceton | Codiaeum variegatum 'Iceton' | | codiaeum-variegatum-iceton
+V | Croton Mammy | Codiaeum variegatum 'Mammy' | | codiaeum-variegatum-mammy
+V | Croton Petra | Codiaeum variegatum 'Petra' | | codiaeum-variegatum-petra
+V | Épine du Christ | Euphorbia milii | Euphorbe de Mil | euphorbia-milii
+S | Euphorbe candélabre | Euphorbia ingens | | euphorbia-ingens
+V | Euphorbe trigone | Euphorbia trigona | Euphorbe candélabre africaine | euphorbia-trigona
+V | Euphorbia ammak Variegata | Euphorbia ammak 'Variegata' | | euphorbia-ammak-variegata
+V | Euphorbia bupleurifolia | Euphorbia bupleurifolia | | euphorbia-bupleurifolia
+S | Euphorbia clandestina | Euphorbia clandestina | | euphorbia-clandestina
+V | Euphorbia cylindrifolia | Euphorbia cylindrifolia | | euphorbia-cylindrifolia
+V | Euphorbia decaryi | Euphorbia decaryi | | euphorbia-decaryi
+V | Euphorbia enopla | Euphorbia enopla | | euphorbia-enopla
+V | Euphorbia flanaganii | Euphorbia flanaganii | Tête de méduse | euphorbia-flanaganii
+V | Euphorbia francoisii | Euphorbia francoisii | | euphorbia-francoisii
+V | Euphorbia grandicornis | Euphorbia grandicornis | | euphorbia-grandicornis
+V | Euphorbia heptagona | Euphorbia heptagona | | euphorbia-heptagona
+V | Euphorbia horrida | Euphorbia horrida | | euphorbia-horrida
+V | Euphorbia ingens Variegata | Euphorbia ingens 'Variegata' | | euphorbia-ingens-variegata
+V | Euphorbia lactea | Euphorbia lactea | | euphorbia-lactea
+V | Euphorbia lactea Cristata | Euphorbia lactea 'Cristata' | Euphorbe crête | euphorbia-lactea-cristata
+S | Euphorbia leuconeura | Euphorbia leuconeura | Euphorbe graine de Madagascar | euphorbia-leuconeura
+S | Euphorbia lophogona | Euphorbia lophogona | | euphorbia-lophogona
+V | Euphorbia mammillaris | Euphorbia mammillaris | Épi de maïs | euphorbia-mammillaris
+V | Euphorbia meloformis | Euphorbia meloformis | | euphorbia-meloformis
+V | Euphorbia obesa | Euphorbia obesa | Euphorbe obèse; Balle de baseball | euphorbia-obesa
+V | Euphorbia platyclada | Euphorbia platyclada | | euphorbia-platyclada
+V | Euphorbia pseudocactus | Euphorbia pseudocactus | | euphorbia-pseudocactus
+V | Euphorbia stellata | Euphorbia stellata | | euphorbia-stellata
+V | Euphorbia suzannae | Euphorbia suzannae | | euphorbia-suzannae
+V | Euphorbia tirucalli | Euphorbia tirucalli | Arbre crayon; Bâton de feu | euphorbia-tirucalli
+S | Euphorbia tithymaloides | Euphorbia tithymaloides | Cactus Redbird | euphorbia-tithymaloides
+S | Euphorbia tithymaloides Variegata | Euphorbia tithymaloides 'Variegata' | | euphorbia-tithymaloides-variegata
+S | Euphorbia trigona Rubra | Euphorbia trigona 'Rubra' | | euphorbia-trigona-rubra
+V | Euphorbia viguieri | Euphorbia viguieri | | euphorbia-viguieri
+V | Euphorbia xylophylloides | Euphorbia xylophylloides | | euphorbia-xylophylloides
+V | Jatropha | Jatropha podagrica | Jatropha bouteille | jatropha-podagrica
+S | Phyllanthus | Phyllanthus myrtifolius | | phyllanthus-myrtifolius
+V | Poinsettia | Euphorbia pulcherrima | Étoile de Noël | euphorbia-pulcherrima
 
 ## Marantaceae (40)
 
-? | Calathea Beauty Star | Goeppertia ornata 'Beauty Star' | | goeppertia-ornata-beauty-star
-? | Calathea Compactastar | Goeppertia 'Compactastar' | | goeppertia-compactastar
-? | Calathea concinna | Goeppertia concinna | Calathea Freddie | goeppertia-concinna
-? | Calathea crocata | Goeppertia crocata | Calathea Eternal Flame | goeppertia-crocata
-? | Calathea Dottie | Goeppertia roseopicta 'Dottie' | | goeppertia-roseopicta-dottie
-? | Calathea elliptica | Goeppertia elliptica | | goeppertia-elliptica
-? | Calathea Fusion White | Goeppertia roseopicta 'Fusion White' | | goeppertia-roseopicta-fusion-white
-? | Calathea lancifolia | Goeppertia insignis | Plante serpent à sonnette | goeppertia-insignis
-? | Calathea leitzei | Goeppertia leitzei | | goeppertia-leitzei
-? | Calathea lutea | Goeppertia lutea | Calathea cigare | goeppertia-lutea
-? | Calathea majestica | Goeppertia majestica | | goeppertia-majestica
-? | Calathea makoyana | Goeppertia makoyana | Plante paon | goeppertia-makoyana
-? | Calathea Maui Queen | Goeppertia louisae 'Maui Queen' | | goeppertia-louisae-maui-queen
-? | Calathea Medallion | Goeppertia roseopicta 'Medallion' | | goeppertia-roseopicta-medallion
-? | Calathea Misto | Goeppertia 'Misto' | | goeppertia-misto
-? | Calathea musaica | Goeppertia musaica | Calathea Network | goeppertia-musaica
-? | Calathea orbifolia | Goeppertia orbifolia | | goeppertia-orbifolia
-? | Calathea ornata | Goeppertia ornata | | goeppertia-ornata
-? | Calathea picturata Argentea | Goeppertia picturata 'Argentea' | | goeppertia-picturata-argentea
-? | Calathea Pinstripe | Goeppertia ornata 'Pinstripe' | | goeppertia-ornata-pinstripe
-? | Calathea roseopicta | Goeppertia roseopicta | | goeppertia-roseopicta
-? | Calathea rufibarba | Goeppertia rufibarba | Calathea fourrure | goeppertia-rufibarba
-? | Calathea Sanderiana | Goeppertia ornata 'Sanderiana' | | goeppertia-ornata-sanderiana
-? | Calathea vittata | Goeppertia vittata | | goeppertia-vittata
-? | Calathea warscewiczii | Goeppertia warszewiczii | | goeppertia-warszewiczii
-? | Calathea White Fusion | Goeppertia 'White Fusion' | | goeppertia-white-fusion
-? | Calathea zebrina | Goeppertia zebrina | Plante zèbre | goeppertia-zebrina
-? | Ctenanthe burle-marxii | Ctenanthe burle-marxii | Ctenanthe Amagris | ctenanthe-burle-marxii
-? | Ctenanthe compressa | Ctenanthe compressa | | ctenanthe-compressa
-? | Ctenanthe Golden Mosaic | Ctenanthe lubbersiana 'Golden Mosaic' | | ctenanthe-lubbersiana-golden-mosaic
-? | Ctenanthe lubbersiana | Ctenanthe lubbersiana | | ctenanthe-lubbersiana
-? | Ctenanthe oppenheimiana | Ctenanthe oppenheimiana 'Tricolor' | Never never plant | ctenanthe-oppenheimiana-tricolor
-? | Ctenanthe setosa | Ctenanthe setosa | Ctenanthe Grey Star | ctenanthe-setosa
-? | Maranta | Maranta leuconeura | | maranta-leuconeura
-? | Maranta Erythroneura | Maranta leuconeura 'Erythroneura' | Maranta Fascinator | maranta-leuconeura-erythroneura
-? | Maranta Kerchoveana | Maranta leuconeura 'Kerchoveana' | Plante prière | maranta-leuconeura-kerchoveana
-? | Maranta Lemon Lime | Maranta leuconeura 'Lemon Lime' | | maranta-leuconeura-lemon-lime
-? | Maranta Tricolor | Maranta leuconeura 'Tricolor' | | maranta-leuconeura-tricolor
-? | Stromanthe thalia | Stromanthe thalia | | stromanthe-thalia
-? | Stromanthe Triostar | Stromanthe sanguinea 'Triostar' | Stromanthe tricolore | stromanthe-sanguinea-triostar
+V | Calathea Beauty Star | Goeppertia ornata 'Beauty Star' | | goeppertia-ornata-beauty-star
+V | Calathea Compactastar | Goeppertia 'Compactastar' | | goeppertia-compactastar
+V | Calathea concinna | Goeppertia concinna | Calathea Freddie | goeppertia-concinna
+V | Calathea crocata | Goeppertia crocata | Calathea Eternal Flame | goeppertia-crocata
+V | Calathea Dottie | Goeppertia roseopicta 'Dottie' | | goeppertia-roseopicta-dottie
+V | Calathea elliptica | Goeppertia elliptica | | goeppertia-elliptica
+V | Calathea Fusion White | Goeppertia roseopicta 'Fusion White' | | goeppertia-roseopicta-fusion-white
+V | Calathea lancifolia | Goeppertia insignis | Plante serpent à sonnette | goeppertia-insignis
+V | Calathea leitzei | Goeppertia leitzei | | goeppertia-leitzei
+V | Calathea lutea | Goeppertia lutea | Calathea cigare | goeppertia-lutea
+V | Calathea majestica | Goeppertia majestica | | goeppertia-majestica
+V | Calathea makoyana | Goeppertia makoyana | Plante paon | goeppertia-makoyana
+V | Calathea Maui Queen | Goeppertia louisae 'Maui Queen' | | goeppertia-louisae-maui-queen
+V | Calathea Medallion | Goeppertia roseopicta 'Medallion' | | goeppertia-roseopicta-medallion
+V | Calathea Misto | Goeppertia 'Misto' | | goeppertia-misto
+V | Calathea musaica | Goeppertia musaica | Calathea Network | goeppertia-musaica
+V | Calathea orbifolia | Goeppertia orbifolia | | goeppertia-orbifolia
+V | Calathea ornata | Goeppertia ornata | | goeppertia-ornata
+V | Calathea picturata Argentea | Goeppertia picturata 'Argentea' | | goeppertia-picturata-argentea
+V | Calathea Pinstripe | Goeppertia ornata 'Pinstripe' | | goeppertia-ornata-pinstripe
+V | Calathea roseopicta | Goeppertia roseopicta | | goeppertia-roseopicta
+V | Calathea rufibarba | Goeppertia rufibarba | Calathea fourrure | goeppertia-rufibarba
+V | Calathea Sanderiana | Goeppertia ornata 'Sanderiana' | | goeppertia-ornata-sanderiana
+V | Calathea vittata | Goeppertia vittata | | goeppertia-vittata
+V | Calathea warscewiczii | Goeppertia warszewiczii | | goeppertia-warszewiczii
+S | Calathea White Fusion | Goeppertia 'White Fusion' | | goeppertia-white-fusion
+V | Calathea zebrina | Goeppertia zebrina | Plante zèbre | goeppertia-zebrina
+V | Ctenanthe burle-marxii | Ctenanthe burle-marxii | Ctenanthe Amagris | ctenanthe-burle-marxii
+V | Ctenanthe compressa | Ctenanthe compressa | | ctenanthe-compressa
+V | Ctenanthe Golden Mosaic | Ctenanthe lubbersiana 'Golden Mosaic' | | ctenanthe-lubbersiana-golden-mosaic
+V | Ctenanthe lubbersiana | Ctenanthe lubbersiana | | ctenanthe-lubbersiana
+V | Ctenanthe oppenheimiana | Ctenanthe oppenheimiana 'Tricolor' | Never never plant | ctenanthe-oppenheimiana-tricolor
+V | Ctenanthe setosa | Ctenanthe setosa | Ctenanthe Grey Star | ctenanthe-setosa
+V | Maranta | Maranta leuconeura | | maranta-leuconeura
+V | Maranta Erythroneura | Maranta leuconeura 'Erythroneura' | Maranta Fascinator | maranta-leuconeura-erythroneura
+V | Maranta Kerchoveana | Maranta leuconeura 'Kerchoveana' | Plante prière | maranta-leuconeura-kerchoveana
+V | Maranta Lemon Lime | Maranta leuconeura 'Lemon Lime' | | maranta-leuconeura-lemon-lime
+S | Maranta Tricolor | Maranta leuconeura 'Tricolor' | | maranta-leuconeura-tricolor
+V | Stromanthe thalia | Stromanthe thalia | | stromanthe-thalia
+V | Stromanthe Triostar | Stromanthe sanguinea 'Triostar' | Stromanthe tricolore | stromanthe-sanguinea-triostar
 
 ## Moraceae (37)
 
-? | Banian | Ficus benghalensis | | ficus-benghalensis
-? | Caoutchouc | Ficus elastica | | ficus-elastica
-? | Caoutchouc Abidjan | Ficus elastica 'Abidjan' | | ficus-elastica-abidjan
-? | Caoutchouc Burgundy | Ficus elastica 'Burgundy' | | ficus-elastica-burgundy
-? | Caoutchouc Doescheri | Ficus elastica 'Doescheri' | | ficus-elastica-doescheri
-? | Caoutchouc Melany | Ficus elastica 'Melany' | | ficus-elastica-melany
-? | Caoutchouc Robusta | Ficus elastica 'Robusta' | | ficus-elastica-robusta
-? | Caoutchouc Ruby | Ficus elastica 'Ruby' | | ficus-elastica-ruby
-? | Caoutchouc Shivereana | Ficus elastica 'Shivereana' | | ficus-elastica-shivereana
-? | Caoutchouc Tineke | Ficus elastica 'Tineke' | | ficus-elastica-tineke
-? | Ficus Alii | Ficus binnendijkii 'Alii' | Figuier saule | ficus-binnendijkii-alii
-? | Ficus altissima | Ficus altissima | | ficus-altissima
-? | Ficus Amstel King | Ficus binnendijkii 'Amstel King' | | ficus-binnendijkii-amstel-king
-? | Ficus Audrey | Ficus benghalensis 'Audrey' | | ficus-benghalensis-audrey
-? | Ficus carica | Ficus carica | Figuier commun | ficus-carica
-? | Ficus deltoidea | Ficus deltoidea | Figuier à feuilles de monnaie | ficus-deltoidea
-? | Ficus ginseng | Ficus microcarpa | Ficus retusa | ficus-microcarpa
-? | Ficus Green Island | Ficus microcarpa 'Green Island' | | ficus-microcarpa-green-island
-? | Ficus macrophylla | Ficus macrophylla | | ficus-macrophylla
-? | Ficus Moclame | Ficus microcarpa 'Moclame' | | ficus-microcarpa-moclame
-? | Ficus Parcellii | Ficus aspera 'Parcellii' | | ficus-aspera-parcellii
-? | Ficus petiolaris | Ficus petiolaris | | ficus-petiolaris
-? | Ficus rubiginosa | Ficus rubiginosa | | ficus-rubiginosa
-? | Ficus sagittata | Ficus sagittata | | ficus-sagittata
-? | Ficus triangularis | Ficus triangularis | | ficus-triangularis
-? | Ficus Tricolor | Ficus elastica 'Tricolor' | | ficus-elastica-tricolor
-? | Ficus umbellata | Ficus umbellata | | ficus-umbellata
-? | Figuier lyre | Ficus lyrata | | ficus-lyrata
-? | Figuier lyre Bambino | Ficus lyrata 'Bambino' | | ficus-lyrata-bambino
-? | Figuier pleureur | Ficus benjamina | | ficus-benjamina
-? | Figuier pleureur Danielle | Ficus benjamina 'Danielle' | | ficus-benjamina-danielle
-? | Figuier pleureur Exotica | Ficus benjamina 'Exotica' | | ficus-benjamina-exotica
-? | Figuier pleureur Kinky | Ficus benjamina 'Kinky' | | ficus-benjamina-kinky
-? | Figuier pleureur Natasja | Ficus benjamina 'Natasja' | | ficus-benjamina-natasja
-? | Figuier pleureur Starlight | Ficus benjamina 'Starlight' | | ficus-benjamina-starlight
-? | Figuier rampant | Ficus pumila | Ficus grimpant | ficus-pumila
-? | Figuier sacré | Ficus religiosa | Arbre de la Bodhi | ficus-religiosa
+V | Banian | Ficus benghalensis | | ficus-benghalensis
+V | Caoutchouc | Ficus elastica | | ficus-elastica
+V | Caoutchouc Abidjan | Ficus elastica 'Abidjan' | | ficus-elastica-abidjan
+V | Caoutchouc Burgundy | Ficus elastica 'Burgundy' | | ficus-elastica-burgundy
+V | Caoutchouc Doescheri | Ficus elastica 'Doescheri' | | ficus-elastica-doescheri
+V | Caoutchouc Melany | Ficus elastica 'Melany' | | ficus-elastica-melany
+V | Caoutchouc Robusta | Ficus elastica 'Robusta' | | ficus-elastica-robusta
+V | Caoutchouc Ruby | Ficus elastica 'Ruby' | | ficus-elastica-ruby
+V | Caoutchouc Shivereana | Ficus elastica 'Shivereana' | | ficus-elastica-shivereana
+V | Caoutchouc Tineke | Ficus elastica 'Tineke' | | ficus-elastica-tineke
+V | Ficus Alii | Ficus binnendijkii 'Alii' | Figuier saule | ficus-binnendijkii-alii
+V | Ficus altissima | Ficus altissima | | ficus-altissima
+V | Ficus Amstel King | Ficus binnendijkii 'Amstel King' | | ficus-binnendijkii-amstel-king
+V | Ficus Audrey | Ficus benghalensis 'Audrey' | | ficus-benghalensis-audrey
+S | Ficus carica | Ficus carica | Figuier commun | ficus-carica
+V | Ficus deltoidea | Ficus deltoidea | Figuier à feuilles de monnaie | ficus-deltoidea
+V | Ficus ginseng | Ficus microcarpa | Ficus retusa | ficus-microcarpa
+S | Ficus Green Island | Ficus microcarpa 'Green Island' | | ficus-microcarpa-green-island
+S | Ficus macrophylla | Ficus macrophylla | | ficus-macrophylla
+V | Ficus Moclame | Ficus microcarpa 'Moclame' | | ficus-microcarpa-moclame
+S | Ficus Parcellii | Ficus aspera 'Parcellii' | | ficus-aspera-parcellii
+S | Ficus petiolaris | Ficus petiolaris | | ficus-petiolaris
+S | Ficus rubiginosa | Ficus rubiginosa | | ficus-rubiginosa
+V | Ficus sagittata | Ficus sagittata | | ficus-sagittata
+V | Ficus triangularis | Ficus triangularis | | ficus-triangularis
+V | Ficus Tricolor | Ficus elastica 'Tricolor' | | ficus-elastica-tricolor
+V | Ficus umbellata | Ficus umbellata | | ficus-umbellata
+V | Figuier lyre | Ficus lyrata | | ficus-lyrata
+V | Figuier lyre Bambino | Ficus lyrata 'Bambino' | | ficus-lyrata-bambino
+V | Figuier pleureur | Ficus benjamina | | ficus-benjamina
+V | Figuier pleureur Danielle | Ficus benjamina 'Danielle' | | ficus-benjamina-danielle
+V | Figuier pleureur Exotica | Ficus benjamina 'Exotica' | | ficus-benjamina-exotica
+V | Figuier pleureur Kinky | Ficus benjamina 'Kinky' | | ficus-benjamina-kinky
+V | Figuier pleureur Natasja | Ficus benjamina 'Natasja' | | ficus-benjamina-natasja
+V | Figuier pleureur Starlight | Ficus benjamina 'Starlight' | | ficus-benjamina-starlight
+V | Figuier rampant | Ficus pumila | Ficus grimpant | ficus-pumila
+S | Figuier sacré | Ficus religiosa | Arbre de la Bodhi | ficus-religiosa
 
 ## Piperaceae (34)
 
-? | Bétel | Piper betle | | piper-betle
-? | Peperomia | Peperomia obtusifolia | | peperomia-obtusifolia
-? | Peperomia argentée | Peperomia argyreia | | peperomia-argyreia
-? | Peperomia caperata | Peperomia caperata | Peperomia ridée | peperomia-caperata
-? | Peperomia clusiifolia | Peperomia clusiifolia | Peperomia Jelly | peperomia-clusiifolia
-? | Peperomia columella | Peperomia columella | | peperomia-columella
-? | Peperomia dolabriformis | Peperomia dolabriformis | Peperomia hache | peperomia-dolabriformis
-? | Peperomia ferreyrae | Peperomia ferreyrae | Peperomia haricot | peperomia-ferreyrae
-? | Peperomia Frost | Peperomia caperata 'Frost' | | peperomia-caperata-frost
-? | Peperomia Ginny | Peperomia clusiifolia 'Ginny' | | peperomia-clusiifolia-ginny
-? | Peperomia graveolens | Peperomia graveolens | Peperomia Ruby Glow | peperomia-graveolens
-? | Peperomia Hope | Peperomia 'Hope' | | peperomia-hope
-? | Peperomia incana | Peperomia incana | | peperomia-incana
-? | Peperomia magnoliifolia | Peperomia magnoliifolia | | peperomia-magnoliifolia
-? | Peperomia metallica | Peperomia metallica | | peperomia-metallica
-? | Peperomia Napoli Nights | Peperomia 'Napoli Nights' | | peperomia-napoli-nights
-? | Peperomia nivalis | Peperomia nivalis | | peperomia-nivalis
-? | Peperomia Pixie Lime | Peperomia orba 'Pixie Lime' | | peperomia-orba-pixie-lime
-? | Peperomia polybotrya | Peperomia polybotrya | Peperomia Raindrop | peperomia-polybotrya
-? | Peperomia prostrata | Peperomia prostrata | Collier de tortues | peperomia-prostrata
-? | Peperomia puteolata | Peperomia puteolata | | peperomia-puteolata
-? | Peperomia quadrangularis | Peperomia angulata | Peperomia scarabée | peperomia-angulata
-? | Peperomia Red Log | Peperomia 'Red Log' | | peperomia-red-log
-? | Peperomia Ripple | Peperomia caperata 'Ripple' | | peperomia-caperata-ripple
-? | Peperomia Rosso | Peperomia caperata 'Rosso' | | peperomia-caperata-rosso
-? | Peperomia rotundifolia | Peperomia rotundifolia | Peperomia rampante | peperomia-rotundifolia
-? | Peperomia scandens | Peperomia scandens | Peperomia cœur | peperomia-scandens
-? | Peperomia tetraphylla | Peperomia tetraphylla | | peperomia-tetraphylla
-? | Peperomia Tricolor | Peperomia clusiifolia 'Tricolor' | | peperomia-clusiifolia-tricolor
-? | Peperomia verticillata | Peperomia verticillata | | peperomia-verticillata
-? | Piper kadsura | Piper kadsura | | piper-kadsura
-? | Piper ornatum | Piper ornatum | Piper Celebes | piper-ornatum
-? | Poivrier | Piper nigrum | | piper-nigrum
-? | Poivrier ornemental | Piper crocatum | | piper-crocatum
+S | Bétel | Piper betle | | piper-betle
+V | Peperomia | Peperomia obtusifolia | | peperomia-obtusifolia
+M | Peperomia argentée | Peperomia argyreia | watermelon peperomia | peperomia-argyreia
+V | Peperomia caperata | Peperomia caperata | Peperomia ridée | peperomia-caperata
+V | Peperomia clusiifolia | Peperomia clusiifolia | Peperomia Jelly | peperomia-clusiifolia
+V | Peperomia columella | Peperomia columella | | peperomia-columella
+V | Peperomia dolabriformis | Peperomia dolabriformis | Peperomia hache | peperomia-dolabriformis
+V | Peperomia ferreyrae | Peperomia ferreyrae | Peperomia haricot | peperomia-ferreyrae
+V | Peperomia Frost | Peperomia caperata 'Frost' | | peperomia-caperata-frost
+V | Peperomia Ginny | Peperomia clusiifolia 'Ginny' | | peperomia-clusiifolia-ginny
+V | Peperomia graveolens | Peperomia graveolens | Peperomia Ruby Glow | peperomia-graveolens
+V | Peperomia Hope | Peperomia 'Hope' | | peperomia-hope
+V | Peperomia incana | Peperomia incana | | peperomia-incana
+V | Peperomia magnoliifolia | Peperomia magnoliifolia | | peperomia-magnoliifolia
+V | Peperomia metallica | Peperomia metallica | | peperomia-metallica
+V | Peperomia Napoli Nights | Peperomia 'Napoli Nights' | | peperomia-napoli-nights
+V | Peperomia nivalis | Peperomia nivalis | | peperomia-nivalis
+V | Peperomia Pixie Lime | Peperomia orba 'Pixie Lime' | | peperomia-orba-pixie-lime
+V | Peperomia polybotrya | Peperomia polybotrya | Peperomia Raindrop | peperomia-polybotrya
+V | Peperomia prostrata | Peperomia prostrata | Collier de tortues | peperomia-prostrata
+V | Peperomia puteolata | Peperomia puteolata | | peperomia-puteolata
+V | Peperomia quadrangularis | Peperomia angulata | Peperomia scarabée | peperomia-angulata
+V | Peperomia Red Log | Peperomia 'Red Log' | | peperomia-red-log
+V | Peperomia Ripple | Peperomia caperata 'Ripple' | | peperomia-caperata-ripple
+V | Peperomia Rosso | Peperomia caperata 'Rosso' | | peperomia-caperata-rosso
+V | Peperomia rotundifolia | Peperomia rotundifolia | Peperomia rampante | peperomia-rotundifolia
+V | Peperomia scandens | Peperomia scandens | Peperomia cœur | peperomia-scandens
+V | Peperomia tetraphylla | Peperomia tetraphylla | | peperomia-tetraphylla
+V | Peperomia Tricolor | Peperomia clusiifolia 'Tricolor' | | peperomia-clusiifolia-tricolor
+V | Peperomia verticillata | Peperomia verticillata | | peperomia-verticillata
+S | Piper kadsura | Piper kadsura | | piper-kadsura
+V | Piper ornatum | Piper ornatum | Piper Celebes | piper-ornatum
+S | Poivrier | Piper nigrum | | piper-nigrum
+V | Poivrier ornemental | Piper crocatum | | piper-crocatum
 
 ## Asphodelaceae (27)
 
-? | Aloe arborescens | Aloe arborescens | Aloès candélabre | aloe-arborescens
-? | Aloe aristata | Aloe aristata | Aloès barbu | aloe-aristata
-? | Aloe brevifolia | Aloe brevifolia | | aloe-brevifolia
-? | Aloe Christmas Carol | Aloe 'Christmas Carol' | | aloe-christmas-carol
-? | Aloe Doran Black | Aloe 'Doran Black' | | aloe-doran-black
-? | Aloe humilis | Aloe humilis | | aloe-humilis
-? | Aloe juvenna | Aloe juvenna | Aloès tapis | aloe-juvenna
-? | Aloe polyphylla | Aloe polyphylla | Aloès spirale | aloe-polyphylla
-? | Aloe striata | Aloe striata | | aloe-striata
-? | Aloe variegata | Aloe variegata | Aloès tigré | aloe-variegata
-? | Aloe vera | Aloe vera | | aloe-vera
-? | Gasteria bicolor | Gasteria bicolor | | gasteria-bicolor
-? | Gasteria carinata | Gasteria carinata var verrucosa | | gasteria-carinata-var-verrucosa
-? | Gasteria Little Warty | Gasteria 'Little Warty' | | gasteria-little-warty
-? | Haworthia | Haworthiopsis attenuata | | haworthiopsis-attenuata
-? | Haworthia attenuata Variegata | Haworthiopsis attenuata 'Variegata' | | haworthiopsis-attenuata-variegata
-? | Haworthia cooperi | Haworthia cooperi | | haworthia-cooperi
-? | Haworthia cymbiformis | Haworthia cymbiformis | | haworthia-cymbiformis
-? | Haworthia emelyae | Haworthia emelyae | | haworthia-emelyae
-? | Haworthia limifolia | Haworthiopsis limifolia | | haworthiopsis-limifolia
-? | Haworthia magnifica | Haworthia magnifica | | haworthia-magnifica
-? | Haworthia obtusa | Haworthia obtusa | | haworthia-obtusa
-? | Haworthia retusa | Haworthia retusa | | haworthia-retusa
-? | Haworthia retusa Geraldii | Haworthia retusa 'Geraldii' | | haworthia-retusa-geraldii
-? | Haworthia truncata | Haworthia truncata | | haworthia-truncata
-? | Haworthia turgida | Haworthia turgida | | haworthia-turgida
-? | Haworthia zébrée | Haworthiopsis fasciata | Haworthia fasciata | haworthiopsis-fasciata
+V | Aloe arborescens | Aloe arborescens | Aloès candélabre | aloe-arborescens
+V | Aloe aristata | Aloe aristata | Aloès barbu | aloe-aristata
+S | Aloe brevifolia | Aloe brevifolia | | aloe-brevifolia
+V | Aloe Christmas Carol | Aloe 'Christmas Carol' | | aloe-christmas-carol
+V | Aloe Doran Black | Aloe 'Doran Black' | | aloe-doran-black
+V | Aloe humilis | Aloe humilis | | aloe-humilis
+V | Aloe juvenna | Aloe juvenna | Aloès tapis | aloe-juvenna
+S | Aloe polyphylla | Aloe polyphylla | Aloès spirale | aloe-polyphylla
+S | Aloe striata | Aloe striata | | aloe-striata
+V | Aloe variegata | Aloe variegata | Aloès tigré | aloe-variegata
+V | Aloe vera | Aloe vera | | aloe-vera
+V | Gasteria bicolor | Gasteria bicolor | | gasteria-bicolor
+V | Gasteria carinata | Gasteria carinata var verrucosa | | gasteria-carinata-var-verrucosa
+V | Gasteria Little Warty | Gasteria 'Little Warty' | | gasteria-little-warty
+V | Haworthia | Haworthiopsis attenuata | | haworthiopsis-attenuata
+V | Haworthia attenuata Variegata | Haworthiopsis attenuata 'Variegata' | | haworthiopsis-attenuata-variegata
+V | Haworthia cooperi | Haworthia cooperi | | haworthia-cooperi
+V | Haworthia cymbiformis | Haworthia cymbiformis | | haworthia-cymbiformis
+V | Haworthia emelyae | Haworthia emelyae | | haworthia-emelyae
+V | Haworthia limifolia | Haworthiopsis limifolia | | haworthiopsis-limifolia
+V | Haworthia magnifica | Haworthia magnifica | | haworthia-magnifica
+V | Haworthia obtusa | Haworthia obtusa | | haworthia-obtusa
+V | Haworthia retusa | Haworthia retusa | | haworthia-retusa
+V | Haworthia retusa Geraldii | Haworthia retusa 'Geraldii' | | haworthia-retusa-geraldii
+V | Haworthia truncata | Haworthia truncata | | haworthia-truncata
+V | Haworthia turgida | Haworthia turgida | | haworthia-turgida
+V | Haworthia zébrée | Haworthiopsis fasciata | Haworthia fasciata | haworthiopsis-fasciata
 
 ## Commelinaceae (23)
 
