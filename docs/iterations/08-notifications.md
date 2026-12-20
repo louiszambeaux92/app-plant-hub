@@ -1,10 +1,10 @@
 # Itération 8 : notifications
 
-Cadrage proposé, à valider par Louis avant le code.
+Cadrage corrigé d'après les retours de Louis ; reste à valider les textes.
 
 ## Objectif
 
-Être prévenu, sans ouvrir l'application, qu'il y a des plantes à aller voir : **une notification par jour au plus** (US4), à l'heure choisie, sur le téléphone, sans serveur.
+Être prévenu, sans ouvrir l'application, qu'il y a des plantes à aller voir : **une notification par jour au plus** (US4), à l'heure choisie, sur le téléphone, sans serveur. Un appui sur la notification lance la tournée des plantes concernées.
 
 ## Ce que dit la doc d'Expo (SDK 58)
 
@@ -17,26 +17,43 @@ Cadrage proposé, à valider par Louis avant le code.
 
 ## Périmètre
 
-| #   | Fonction               | Détail                                                                                                                                  |
-| --- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Rappel quotidien (US4) | Une notification par jour où au moins une plante est à voir : « Coucou ! 3 plantes vous attendent ». Un appui ouvre l'écran Aujourd'hui |
-| 2   | Réglages               | Section « Rappels » : interrupteur, et heure du rappel parmi 8 h, 9 h, 12 h, 18 h, 20 h (9 h par défaut)                                |
-| 3   | Permission             | Demandée quand on active l'interrupteur, pas au premier lancement. Refusée : message clair et bouton vers les réglages Android          |
-| 4   | Planification à jour   | Les notifications sont recalculées à l'ouverture de l'application, et après chaque action qui change les échéances                      |
+| #   | Fonction                | Détail                                                                                                                                                              |
+| --- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Rappel quotidien (US4)  | Une notification les jours où au moins une plante est à voir. Elle nomme les pièces concernées. Un appui ouvre Aujourd'hui et **démarre la tournée** de ces plantes |
+| 2   | Réglages                | Section « Rappels » : interrupteur, heure parmi 9 h, 12 h, 18 h, 20 h (9 h par défaut) ou « Autre heure » avec un sélecteur                                         |
+| 3   | Permission              | Demandée quand on active l'interrupteur. Refusée : message clair et bouton vers les réglages Android                                                                |
+| 4   | Planification à jour    | Les notifications sont recalculées à l'ouverture de l'application, et après chaque action qui change les échéances                                                  |
+| 5   | Prévu pour l'onboarding | La section « Rappels » est un composant autonome (interrupteur, heure, permission), pour que l'onboarding du premier lancement puisse la reprendre (voir backlog)   |
 
-**Reporté :** heure libre (sélecteur d'heure natif), plusieurs rappels par jour, rappels par plante, rappels d'engrais et de nuisibles (itération 9, qui réutilisera le même mécanisme), notification qui dit quelles plantes précisément.
+**Reporté :** onboarding au premier lancement (backlog : il n'existe pas encore, et le choix du rappel y sera la première étape), plusieurs rappels par jour, rappels par plante, rappels d'engrais et de nuisibles (itération 9, qui réutilisera le même mécanisme).
 
 ## Règles
 
-1. **Une notification par jour au plus**, à l'heure choisie, et seulement si au moins une plante est à voir ce jour-là. Rien un jour sans plante à voir.
+1. **Une notification par jour au plus**, à l'heure choisie, et seulement si au moins une plante est à voir ce jour-là. Elle ne se déclenche donc que s'il y a des tâches dans une pièce, et elle dit lesquelles. Rien un jour sans plante à voir.
 2. **Plante à voir un jour D :** son échéance est au plus tard D (règle déjà codée, `isDue`). Une plante pas notée reste à voir les jours suivants, donc elle compte dans les notifications suivantes.
-3. **Horizon de 14 jours.** Comme le texte est figé, l'application planifie d'un coup les notifications des 14 prochains jours, avec le nombre de plantes de chacun, calculé sur les échéances actuelles. À chaque ouverture et après chaque action, tout est annulé puis replanifié. Si l'application reste fermée plus de 14 jours, les rappels s'arrêtent. Un dernier rappel au texte générique (« Vos plantes pensent à vous ») est planifié au 15e jour pour ne pas se taire sans prévenir.
+3. **Horizon de 14 jours.** Comme le texte est figé, l'application planifie d'un coup les notifications des 14 prochains jours, avec les pièces et les nombres de plantes de chacun, calculés sur les échéances actuelles. À chaque ouverture et après chaque action, tout est annulé puis replanifié. Si l'application reste fermée plus de 14 jours, les rappels s'arrêtent : un dernier rappel au texte générique est planifié au 15e jour pour ne pas se taire sans prévenir.
 4. **Aujourd'hui :** si l'heure du rappel est déjà passée, la notification d'aujourd'hui n'est pas envoyée.
-5. **Ton :** le même que l'écran Aujourd'hui, sans culpabiliser : jamais de « en retard » ni de compteur de jours. « Une plante vous attend » / « 3 plantes vous attendent ».
-6. **Réglages propres au téléphone :** interrupteur et heure ne sont ni exportés ni importés (même principe que la date du dernier export, un fichier local). Après un import ou une réinitialisation, les notifications sont replanifiées d'après la nouvelle collection.
-7. **Désactiver** annule toutes les notifications planifiées. Réactiver les replanifie.
-8. **Alarmes exactes :** non demandées. L'heure peut glisser de quelques minutes, ce qui suffit pour un rappel d'arrosage.
-9. **Canal Android** « Rappels des plantes », importance par défaut (son et bandeau, sans interruption).
+5. **Un appui sur la notification** ouvre l'application sur Aujourd'hui et démarre la tournée (« Faire la tournée »), comme le bouton. Si une tournée est déjà en cours, elle continue. Si, entre-temps, plus aucune plante n'est à voir, l'écran « Tout le monde est à jour » s'affiche.
+6. **Ton :** le même que l'écran Aujourd'hui, sans culpabiliser : jamais de « en retard » ni de compteur de jours.
+7. **Réglages propres au téléphone :** interrupteur et heure ne sont ni exportés ni importés (même principe que la date du dernier export, un fichier local). Après un import ou une réinitialisation, les notifications sont replanifiées d'après la nouvelle collection.
+8. **Désactiver** annule toutes les notifications planifiées. Réactiver les replanifie.
+9. **Alarmes exactes :** non demandées. L'heure peut glisser de quelques minutes, ce qui suffit pour un rappel d'arrosage.
+10. **Canal Android** « Rappels des plantes », importance par défaut (son et bandeau, sans interruption).
+
+## Textes proposés (à valider ou modifier)
+
+Titre : **Coucou, les plantes !** (le titre du bandeau de l'écran Aujourd'hui). Le corps dépend du cas :
+
+| Cas                          | Texte                                                                  |
+| ---------------------------- | ---------------------------------------------------------------------- |
+| Une plante, une pièce        | Une plante vous attend dans le Salon.                                  |
+| Plusieurs plantes, une pièce | 5 plantes vous attendent dans le Salon.                                |
+| Plusieurs pièces (jusqu'à 3) | 12 plantes vous attendent : Salon (8), Chambre (4).                    |
+| Plus de 3 pièces             | 20 plantes vous attendent : Salon (8), Chambre (4) et 2 autres pièces. |
+| Plantes sans pièce           | « Sans pièce » est nommé comme une pièce                               |
+| Rappel générique (15e jour)  | Vos plantes pensent à vous : ouvrez Canopals pour voir lesquelles.     |
+
+Section Réglages : « Rappels » · « Me prévenir quand des plantes m'attendent » · « À quelle heure ? » · « Autre heure… » · refus de permission : « Les notifications sont bloquées pour Canopals. Vous pouvez les autoriser dans les réglages d'Android. » avec le bouton « Ouvrir les réglages ».
 
 ## Découpage technique
 
@@ -58,13 +75,14 @@ Aucune modification du schéma ni du fichier d'export. L'appel à `expo-notifica
   - redémarrer le téléphone : les rappels reviennent.
 - `CLAUDE.md` est mis à jour.
 
-## Décisions à valider
+## Décisions (validées)
 
-1. **Heures proposées** (8 h, 9 h, 12 h, 18 h, 20 h) plutôt qu'un sélecteur libre. Alternative : sélecteur natif, une dépendance de plus.
-2. **Planifier 14 jours à l'avance** avec le nombre exact de plantes. Alternative : une notification quotidienne identique (« Des plantes vous attendent peut-être »), plus simple mais moins utile, et qui sonne aussi les jours sans rien à faire.
-3. **Build EAS :** l'itération 6 prévoyait de tester la restauration Android de la sauvegarde avec le build de l'itération 8. Un build installable (compte Expo gratuit) donnerait aussi la vraie icône de notification et testerait la fiabilité hors Expo Go. Proposition : le faire **en fin d'itération**, comme étape à part, sans bloquer le code. Alternative : le repousser à l'itération 9.
-4. **Textes** de la notification : à toi de les reformuler selon le ton voulu (voir « Ton des textes » au backlog).
+1. **Heures :** 9 h, 12 h, 18 h, 20 h, plus « Autre heure » avec un sélecteur. Le composant (sélecteur natif d'Expo ou deux boutons + et −) se choisit au codage, après lecture de la doc du SDK 58.
+2. **Notification liée aux pièces :** elle ne part que s'il y a des plantes à voir, nomme les pièces et lance la tournée. Toujours une seule par jour (US4), pas une par pièce.
+3. **Build EAS en fin d'itération**, comme étape à part (restauration Android de la sauvegarde, vraie icône de notification, fiabilité hors Expo Go).
+4. **Onboarding :** hors de cette itération, ajouté au backlog avec le choix du rappel en première étape.
+5. **Textes :** ceux de la section ci-dessus, en attente de ta validation.
 
 ## Estimation
 
-Environ 8 à 12 h, plus le build EAS s'il est fait ici (2 à 4 h la première fois), soit 2 à 3 semaines à raison de 7 h par semaine.
+Environ 9 à 13 h, plus le build EAS en fin d'itération (2 à 4 h la première fois), soit 2 à 3 semaines à raison de 7 h par semaine.
