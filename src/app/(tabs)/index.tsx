@@ -126,6 +126,12 @@ export default function TodayScreen() {
     }, [inRound, stop]),
   );
 
+  const addButton = (
+    <Link href="/plants/new" asChild>
+      <Button label="+ Ajouter" size="small" />
+    </Link>
+  );
+
   if (allPlants.length === 0) {
     return (
       <Screen title="Aujourd’hui">
@@ -144,7 +150,7 @@ export default function TodayScreen() {
   if (!inRound && dueCount === 0) {
     const next = nextUpcomingDue(allPlants, today);
     return (
-      <Screen title="Aujourd’hui">
+      <Screen title="Aujourd’hui" action={addButton}>
         <View style={styles.empty}>
           <Text style={styles.emptyTitle}>Tout le monde est à jour.</Text>
           <Text style={styles.emptyText}>
@@ -156,7 +162,7 @@ export default function TodayScreen() {
   }
 
   return (
-    <Screen title="Aujourd’hui">
+    <Screen title="Aujourd’hui" action={addButton}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.banner}>
           <Text style={styles.bannerTitle}>Coucou, les plantes !</Text>
