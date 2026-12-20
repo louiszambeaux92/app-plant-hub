@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { context, db } from '@/db/client';
-import { plants } from '@/db/schema';
+import { customSpecies, plants, rooms } from '@/db/schema';
 import { BackupError } from '@/domain/backup';
 import { toDay } from '@/domain/dates';
 import { ListItem } from '@/ui/ListItem';
@@ -12,16 +12,17 @@ import { useToday } from '@/ui/use-today';
 import { exportCollection } from './export-collection';
 import { importArchive, pickArchive } from './import-collection';
 import { readLastExport } from './last-export';
-import { formatLastExport, importWarning } from './messages';
+import { formatLastExport, importWarning, resetWarning } from './messages';
+import { resetCollection } from './reset-collection';
 
-function confirmReplace(message: string): Promise<boolean> {
+function confirm(title: string, message: string, action: string): Promise<boolean> {
   return new Promise((resolve) => {
     Alert.alert(
-      'Importer ces plantes ?',
+      title,
       message,
       [
         { text: 'Annuler', style: 'cancel', onPress: () => resolve(false) },
-        { text: 'Remplacer', style: 'destructive', onPress: () => resolve(true) },
+        { text: action, style: 'destructive', onPress: () => resolve(true) },
       ],
       { cancelable: true, onDismiss: () => resolve(false) },
     );
@@ -84,11 +85,27 @@ export function BackupSection() {
           current,
           toDay(new Date()),
         );
-        if (!(await confirmReplace(message))) return null;
+        if (!(await confirm('Importer ces plantes ?', message, 'Remplacer'))) return null;
         importArchive(db, context, archive);
         return 'Import terminé.';
       },
       'L’import a échoué. Vos plantes n’ont pas changé.',
+    );
+
+  const onReset = () =>
+    run(
+      'Vérification…',
+      async () => {
+        const message = resetWarning(
+          db.select().from(plants).all().length,
+          db.select().from(rooms).all().length,
+          db.select().from(customSpecies).all().length,
+        );
+        if (!(await confirm('Tout supprimer ?', message, 'Tout supprimer'))) return null;
+        resetCollection(db, context);
+        return 'La collection a été réinitialisée.';
+      },
+      'La réinitialisation a échoué. Vos plantes n’ont pas changé.',
     );
 
   return (
@@ -99,6 +116,12 @@ export function BackupSection() {
         onPress={onExport}
       />
       <ListItem title="Importer" subtitle="Remplace la collection actuelle" onPress={onImport} />
+      <ListItem
+        title="Réinitialiser la collection"
+        subtitle="Supprime toutes les plantes, pièces et photos"
+        tone="danger"
+        onPress={onReset}
+      />
       {status && (
         <Text
           accessibilityLiveRegion="polite"

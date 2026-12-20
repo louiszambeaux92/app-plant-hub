@@ -26,3 +26,19 @@ export function importWarning(
       : `Tout ce qui est sur ce téléphone sera remplacé (${plural(currentPlants, 'plante')} et l’historique), pièces comprises.`;
   return `${content}\n\n${loss}`;
 }
+
+/** Ce que la réinitialisation va supprimer, et le conseil d'exporter d'abord. */
+export function resetWarning(plantCount: number, roomCount: number, speciesCount = 0): string {
+  const content =
+    plantCount === 0 && roomCount === 0 && speciesCount === 0
+      ? 'Il n’y a rien à supprimer.'
+      : [
+          plural(plantCount, 'plante'),
+          plural(roomCount, 'pièce'),
+          ...(speciesCount > 0
+            ? [`${plural(speciesCount, 'espèce')} personnalisée${speciesCount > 1 ? 's' : ''}`]
+            : []),
+          'l’historique et les photos',
+        ].join(', ') + ' seront supprimés.';
+  return `${content}\n\nCette action est définitive. Pour pouvoir revenir en arrière, exportez d’abord vos plantes.`;
+}

@@ -1,10 +1,17 @@
-import { deletePhotoFile } from './photo-storage';
+import { deleteAllPhotoFiles, deletePhotoFile } from './photo-storage';
 
 const mockDelete = jest.fn();
+const mockDeleteFolder = jest.fn();
 let mockExists = true;
+let mockFolderExists = true;
 jest.mock('expo-file-system', () => ({
   Paths: { document: 'file:///document' },
-  Directory: jest.fn(),
+  Directory: jest.fn(() => ({
+    get exists() {
+      return mockFolderExists;
+    },
+    delete: mockDeleteFolder,
+  })),
   File: jest.fn(() => ({
     get exists() {
       return mockExists;
@@ -16,6 +23,7 @@ jest.mock('expo-file-system', () => ({
 beforeEach(() => {
   jest.clearAllMocks();
   mockExists = true;
+  mockFolderExists = true;
 });
 
 describe('deletePhotoFile', () => {
@@ -36,5 +44,23 @@ describe('deletePhotoFile', () => {
       throw new Error('verrouillé');
     });
     expect(() => deletePhotoFile('photos/a.jpg')).not.toThrow();
+  });
+});
+
+describe('deleteAllPhotoFiles', () => {
+  it('supprime le dossier des photos, orphelines comprises', () => {
+    deleteAllPhotoFiles();
+    expect(mockDeleteFolder).toHaveBeenCalled();
+  });
+
+  it('ne fait rien sans dossier, et ignore une erreur de suppression', () => {
+    mockFolderExists = false;
+    deleteAllPhotoFiles();
+    expect(mockDeleteFolder).not.toHaveBeenCalled();
+    mockFolderExists = true;
+    mockDeleteFolder.mockImplementationOnce(() => {
+      throw new Error('verrouillé');
+    });
+    expect(() => deleteAllPhotoFiles()).not.toThrow();
   });
 });
