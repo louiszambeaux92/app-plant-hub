@@ -10,6 +10,10 @@ Le catalogue est la liste d'espèces proposée dans l'application pendant la sai
 | `assets/catalog/species.json` | Le catalogue lui-même, une entrée par ligne, trié par famille puis par nom (hors Prettier) |
 | `src/domain/catalog.test.ts`  | Contrôle automatique : identifiants, noms latins, doublons de noms et d'alias, statuts     |
 
+## Périmètre
+
+Le catalogue ne contient que des plantes **cultivées en intérieur** (plantes d'appartement, de véranda, de terrarium, plantes carnivores demandées). Pas de plantes de jardin, de potager, d'aquarium ni d'arbres d'extérieur. Un cultivar n'y entre que s'il se vend sous son nom.
+
 ## Format d'une entrée (version 2)
 
 ```json
