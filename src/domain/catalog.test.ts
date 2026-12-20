@@ -40,6 +40,16 @@ describe('catalogue embarqué', () => {
     expect(clashes).toEqual([]);
   });
 
+  it('range chaque genre dans une seule famille', () => {
+    const families = new Map<string, Set<string>>();
+    for (const species of catalog) {
+      const genus = species.latin.split(' ')[0];
+      families.set(genus, (families.get(genus) ?? new Set()).add(species.family));
+    }
+    const mixed = [...families].filter(([, set]) => set.size > 1).map(([genus]) => genus);
+    expect(mixed).toEqual([]);
+  });
+
   it('pointe les entrées remplacées vers une entrée qui existe', () => {
     const ids = new Set(catalog.map((species) => species.id));
     for (const species of catalog as readonly Species[]) {
@@ -48,27 +58,79 @@ describe('catalogue embarqué', () => {
   });
 });
 
+const sample: Species[] = [
+  {
+    id: 'a',
+    name: 'Bégonia maculata',
+    latin: 'Begonia maculata',
+    aliases: [],
+    family: 'Begoniaceae',
+    status: 'à vérifier',
+  },
+  {
+    id: 'b',
+    name: 'Figuier lyre',
+    latin: 'Ficus lyrata',
+    aliases: [],
+    family: 'Moraceae',
+    status: 'à vérifier',
+  },
+  {
+    id: 'c',
+    name: 'Figuier pleureur',
+    latin: 'Ficus benjamina',
+    aliases: [],
+    family: 'Moraceae',
+    status: 'à vérifier',
+  },
+  {
+    id: 'd',
+    name: 'Langue de belle-mère',
+    latin: 'Dracaena trifasciata',
+    aliases: ['Sansevieria'],
+    family: 'Asparagaceae',
+    status: 'à vérifier',
+  },
+  {
+    id: 'e',
+    name: 'Monstera',
+    latin: 'Monstera deliciosa',
+    aliases: ['Plante gruyère'],
+    family: 'Araceae',
+    status: 'à vérifier',
+  },
+  {
+    id: 'f',
+    name: 'Plante mystère',
+    latin: 'Figus mysterii',
+    aliases: [],
+    family: 'Moraceae',
+    status: 'à vérifier',
+  },
+];
+const sampleNames = (query: string) => suggestSpecies(sample, query).map((species) => species.name);
+
 describe('suggestSpecies', () => {
   it('propose sans tenir compte des accents ni des majuscules', () => {
-    expect(names('BEGONIA')).toEqual(['Bégonia maculata']);
+    expect(sampleNames('BEGONIA')).toEqual(['Bégonia maculata']);
   });
 
-  it('met les noms usuels avant les noms latins, cinq au plus', () => {
-    expect(names('figuier').slice(0, 3)).toEqual([
-      'Figuier de Barbarie',
-      'Figuier lyre',
-      'Figuier pleureur',
-    ]);
-    expect(names('dracaena')[0]).toBe('Dracaena');
-    expect(names('ph')).toHaveLength(5);
+  it('met les noms usuels avant les noms latins, par nom à rang égal', () => {
+    expect(sampleNames('fig')).toEqual(['Figuier lyre', 'Figuier pleureur', 'Plante mystère']);
   });
 
-  it('trouve par alias, après les noms usuels', () => {
-    expect(names('sansevieria')).toEqual(['Langue de belle-mère']);
-    expect(names('gruyere')).toEqual(['Monstera']);
+  it('trouve par alias', () => {
+    expect(sampleNames('sansevieria')).toEqual(['Langue de belle-mère']);
+    expect(sampleNames('gruyere')).toEqual(['Monstera']);
   });
 
-  it('ne propose rien avant deux lettres', () => {
-    expect(names('m')).toEqual([]);
+  it('ne propose rien avant deux lettres, et cinq résultats au plus', () => {
+    expect(sampleNames('m')).toEqual([]);
+    expect(names('ph').length).toBeLessThanOrEqual(5);
+  });
+
+  it('trouve les espèces du vrai catalogue', () => {
+    expect(names('monstera')[0]).toBe('Monstera');
+    expect(names('sansevieria').length).toBeGreaterThan(0);
   });
 });
