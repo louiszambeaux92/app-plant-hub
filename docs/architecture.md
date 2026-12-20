@@ -33,7 +33,7 @@ l'échéance précédente, conservée dans l'événement, est alors restaurée.
 ## Itérations
 
 Voir la liste d'avancement dans `CLAUDE.md`. L'application devient utilisable après l'itération 5 ;
-l'export (6) vient avant de s'y fier. Estimation globale : 110 à 160 h.
+l'export (6) vient avant de s'y fier. Les espèces et le catalogue forment l'itération 7. Estimation globale : 110 à 160 h.
 
 ## Stratégie de test
 

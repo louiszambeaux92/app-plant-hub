@@ -29,8 +29,9 @@ Application mobile (Expo, Android d'abord, iOS ensuite) pour les collectionneurs
 - [x] 4. Tableau de bord et vérification (validé sur téléphone)
 - [x] 5. Ajout en série (photos et ajout de plusieurs plantes, validés sur téléphone)
 - [x] 6. Export, import et sauvegarde Android (export et import validés sur téléphone ; restauration Android à tester avec le build de l’itération 7)
-- [ ] **7. Notifications** (prochaine)
-- [ ] 8. Engrais et nuisibles
+- [ ] **7. Espèces et catalogue** (prochaine, cadrage validé)
+- [ ] 8. Notifications
+- [ ] 9. Engrais et nuisibles
 
 Mettre cette liste à jour à la fin de chaque itération.
 
@@ -39,5 +40,5 @@ Mettre cette liste à jour à la fin de chaque itération.
 - `npm audit` signale des vulnérabilités modérées à examiner. Ne pas lancer `npm audit fix --force`.
 - `better-sqlite3` reste en version 12 : la 13 tentait de se compiler sous Windows.
 - Icône et écran de démarrage encore ceux du modèle Expo ; icône à choisir, avatars à retravailler.
-- Catalogue d'espèces à constituer (`assets/catalog/`).
+- Catalogue d'espèces à étoffer et à vérifier (`assets/catalog/`) : itération 7.
 - Budget mensuel non fixé.
