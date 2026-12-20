@@ -4,6 +4,7 @@ import { replaceCollection } from '@/db/backup-repository';
 import type { Context, Database } from '@/db/types';
 import { BackupError } from '@/domain/backup';
 import { deletePhotoFile, photoPathFor, writePhoto } from '@/features/photos/photo-storage';
+import { clearSeries } from '@/features/series/series-store';
 
 import { maxArchiveSize, readArchive, tooLarge, type Archive } from './archive';
 import { notifyCollectionReplaced } from './collection-replaced';
@@ -42,5 +43,7 @@ export function importArchive(db: Database, context: Context, { data, photos }: 
     throw error;
   }
   oldPhotos.forEach(deletePhotoFile);
+  // La série en cours parle de plantes et de pièces qui n'existent plus.
+  clearSeries();
   notifyCollectionReplaced();
 }

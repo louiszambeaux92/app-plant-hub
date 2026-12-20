@@ -55,6 +55,11 @@ export function lastWateredDaysAgoOf(choice: LastWateredChoice): number | null |
   return days >= 1 && days <= maxIntervalDays ? days : undefined;
 }
 
+/** Vrai si une durée a été tapée : on peut alors dire qu'elle est invalide (vide, le champ se remplit). */
+export function hasTypedText(choice: IntervalChoice | LastWateredChoice): boolean {
+  return 'text' in choice && choice.text.trim() !== '';
+}
+
 /** Ce que l'ajout va planifier, à afficher sous le choix du dernier arrosage. */
 export function firstReminderHint(
   intervalDays: number | null | undefined,

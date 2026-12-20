@@ -9,6 +9,7 @@ import { events, plants, rooms, tasks } from '@/db/schema';
 import { useDatabaseQuery } from '@/db/use-database-query';
 import { PlantCard } from '@/features/plants/PlantCard';
 import { RoomFilterBar } from '@/features/plants/RoomFilterBar';
+import { resumeLabel, useSeriesInProgress } from '@/features/series/use-series-in-progress';
 import { Button } from '@/ui/Button';
 import { Screen } from '@/ui/Screen';
 import { SearchField } from '@/ui/SearchField';
@@ -21,6 +22,12 @@ export default function PlantsScreen() {
   const [search, setSearch] = useState('');
   const [selectedRoom, setSelectedRoom] = useState<RoomFilter>('all');
   const today = useToday();
+  const inProgress = useSeriesInProgress();
+  const resume = inProgress && (
+    <Link href="/plants/series" asChild>
+      <Button label={resumeLabel(inProgress)} icon="▶️" variant="secondary" />
+    </Link>
+  );
 
   // Revient à « Toutes » si la pièce choisie a disparu.
   const room =
@@ -42,6 +49,7 @@ export default function PlantsScreen() {
           <Link href="/plants/new" asChild>
             <Button label="Ajouter une plante" />
           </Link>
+          {resume}
         </View>
       </Screen>
     );
@@ -56,6 +64,7 @@ export default function PlantsScreen() {
         </Link>
       }
     >
+      {resume}
       <SearchField value={search} onChangeText={setSearch} placeholder="Rechercher une plante" />
       {allRooms.length > 0 && (
         <RoomFilterBar

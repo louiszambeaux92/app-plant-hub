@@ -33,8 +33,8 @@ describe('nextDueAfter', () => {
 describe('spreadFirstDueDates', () => {
   it('étale les rappels sur la durée du rythme', () => {
     const dates = spreadFirstDueDates(70, 14, '2027-01-01');
-    expect(dates[0]).toBe('2027-01-02');
-    expect(dates[69]).toBe('2027-01-15');
+    expect(dates[0]).toBe('2027-01-01');
+    expect(dates[69]).toBe('2027-01-14');
     const perDay = new Map<string, number>();
     dates.forEach((day) => perDay.set(day, (perDay.get(day) ?? 0) + 1));
     expect([...perDay.values()]).toEqual(Array(14).fill(5));

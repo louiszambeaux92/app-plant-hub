@@ -15,12 +15,13 @@ import { unchangedPhoto, type PhotoChoice } from '@/features/photos/photo-choice
 import { PhotoField } from '@/features/photos/PhotoField';
 import { IntervalPicker } from './IntervalPicker';
 import { LastWateredPicker } from './LastWateredPicker';
+import { NameField } from './NameField';
 import {
   firstReminderHint,
+  hasTypedText,
   intervalDaysOf,
   lastWateredDaysAgoOf,
   readPlantForm,
-  type PlantFormErrors,
   type PlantFormValues,
 } from './plant-form';
 import { RoomPicker } from './RoomPicker';
@@ -46,8 +47,8 @@ export function PlantForm({
 }: Props) {
   const allRooms = useDatabaseQuery(() => listRooms(db), [rooms]);
   const [values, setValues] = useState(initialValues);
-  const [errors, setErrors] = useState<PlantFormErrors>({});
   const [photo, setPhoto] = useState<PhotoChoice>(unchangedPhoto);
+  const [speciesId, setSpeciesId] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string>();
   // Un second appui pendant l'animation de fermeture enregistrerait la plante deux fois.
   const submitted = useRef(false);
@@ -58,17 +59,19 @@ export function PlantForm({
   // Une pièce supprimée entre-temps n'est plus proposée.
   const roomId = allRooms.some((room) => room.id === values.roomId) ? values.roomId : null;
 
+  // Le bouton reste désactivé tant qu'il manque le nom ou qu'une durée n'est pas valide.
+  const result = readPlantForm({ ...values, roomId });
+  const errors = {
+    interval: hasTypedText(values.interval) ? result.errors?.interval : undefined,
+    lastWatered: hasTypedText(values.lastWatered) ? result.errors?.lastWatered : undefined,
+  };
+
   const submit = async () => {
-    if (submitted.current) return;
-    const result = readPlantForm({ ...values, roomId });
-    if (result.errors) {
-      setErrors(result.errors);
-      return;
-    }
+    if (submitted.current || result.errors) return;
     submitted.current = true;
     setSaveError(undefined);
     try {
-      await onSubmit(result.plant, photo);
+      await onSubmit({ ...result.plant, ...(speciesId && { speciesId }) }, photo);
     } catch {
       // Déverrouillé pour pouvoir réessayer sans perdre la saisie.
       submitted.current = false;
@@ -85,17 +88,26 @@ export function PlantForm({
       <Field label="Photo">
         <PhotoField currentPath={currentPhotoPath} value={photo} onChange={setPhoto} />
       </Field>
-      <Field label="Nom" error={errors.name}>
-        <TextField
-          value={values.name}
-          onChangeText={(name) => update({ name })}
-          placeholder="Monstera du salon"
-          accessibilityLabel="Nom"
-          autoCapitalize="sentences"
-          returnKeyType="done"
-          invalid={Boolean(errors.name)}
+      {askLastWatered ? (
+        <NameField
+          name={values.name}
+          speciesId={speciesId}
+          onChange={(name, species) => {
+            update({ name });
+            setSpeciesId(species);
+          }}
         />
-      </Field>
+      ) : (
+        <Field label="Nom (obligatoire)">
+          <TextField
+            value={values.name}
+            onChangeText={(name) => update({ name })}
+            accessibilityLabel="Nom"
+            autoCapitalize="sentences"
+            returnKeyType="done"
+          />
+        </Field>
+      )}
       <Field label="Pièce">
         <RoomPicker rooms={allRooms} value={roomId} onChange={(id) => update({ roomId: id })} />
       </Field>
@@ -121,7 +133,7 @@ export function PlantForm({
           {saveError}
         </Text>
       )}
-      <Button label={submitLabel} onPress={submit} />
+      <Button label={submitLabel} disabled={Boolean(result.errors)} onPress={submit} />
     </ScrollView>
   );
 }

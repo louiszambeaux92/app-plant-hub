@@ -42,11 +42,11 @@ export function nextDueAfter(schedule: Schedule, action: Action, today: Day): Da
   return schedule.intervalDays === null ? null : addDays(today, schedule.intervalDays);
 }
 
-/** Répartit les premiers rappels de plusieurs plantes sur la durée du rythme, à partir de demain. */
+/** Répartit les premiers rappels de plusieurs plantes sur la durée du rythme, à partir d'aujourd'hui. */
 export function spreadFirstDueDates(count: number, intervalDays: number, today: Day): Day[] {
   assertPositiveDays(intervalDays);
   return Array.from({ length: count }, (_, index) =>
-    addDays(today, 1 + Math.floor((index * intervalDays) / count)),
+    addDays(today, Math.floor((index * intervalDays) / count)),
   );
 }
 
