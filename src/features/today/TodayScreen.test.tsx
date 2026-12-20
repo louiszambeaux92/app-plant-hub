@@ -62,6 +62,15 @@ it('invite à ajouter des plantes quand il n’y en a aucune', async () => {
   expect(screen.getByText('Ajouter une plante')).toBeTruthy();
 });
 
+it('propose d’ajouter une plante depuis l’accueil, avec ou sans plante à voir', async () => {
+  add({ name: 'Ficus', intervalDays: 3, lastWateredDaysAgo: 0 });
+  await renderScreen();
+  expect(screen.getByText('+ Ajouter')).toBeTruthy();
+  add({ name: 'Monstera', intervalDays: 3, lastWateredDaysAgo: 5 });
+  await renderScreen();
+  expect(screen.getAllByText('+ Ajouter').length).toBeGreaterThan(0);
+});
+
 it('annonce le prochain rappel quand tout est à jour', async () => {
   add({ name: 'Ficus', intervalDays: 3, lastWateredDaysAgo: 0 });
   add({ name: 'Cactus', intervalDays: null });

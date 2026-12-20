@@ -1,9 +1,10 @@
 export const colors = {
   background: '#FFFFFF',
-  text: '#17382A',
+  text: '#1F4A37',
   muted: '#557366',
   onPrimary: '#FFFFFF',
-  primary: '#1E7A50',
+  // 4,5:1 avec le texte blanc des boutons : ne pas éclaircir davantage.
+  primary: '#238658',
   // 3,3:1 sur fond blanc : au-dessus du seuil de 3:1 conseillé pour les bordures de champs.
   border: '#33A06C',
   soft: '#DDF6E6',
