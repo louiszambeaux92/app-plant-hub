@@ -57,3 +57,13 @@ export function writePhoto(bytes: Uint8Array, id: string): string {
   photoFile(path).write(bytes);
   return path;
 }
+
+/** Supprime toutes les photos, y compris celles qu'aucune plante ne référence plus. */
+export function deleteAllPhotoFiles(): void {
+  try {
+    const directory = new Directory(Paths.document, folder);
+    if (directory.exists) directory.delete();
+  } catch {
+    // Les fichiers restants sont des orphelins sans conséquence.
+  }
+}

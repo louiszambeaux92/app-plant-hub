@@ -58,7 +58,7 @@ Aucune modification du schéma.
 1. **Photos :** exclues de la sauvegarde cloud pour le moment, gardées dans le transfert d'un téléphone à l'autre à partir d’Android 12 (sur les versions plus anciennes, elles en sont exclues aussi).
 2. **Import :** remplacement complet, au plus simple.
 3. **Destination de l'export :** le menu de partage d'Android.
-4. **Build EAS :** pas prioritaire. Les règles de sauvegarde sont écrites maintenant ; la restauration se testera avec le build de l'itération 7.
+4. **Build EAS :** pas prioritaire. Les règles de sauvegarde sont écrites maintenant ; la restauration se testera avec le build de l’itération 8.
 
 ## Ordre avec l'itération 5
 

@@ -5,10 +5,12 @@ import { BackupError } from '@/domain/backup';
 
 import { BackupSection } from './BackupSection';
 import { importArchive, pickArchive } from './import-collection';
+import { resetCollection } from './reset-collection';
 
 jest.mock('@/db/client', () => jest.requireActual('@/db/test-database').createTestDatabase());
 jest.mock('./export-collection', () => ({ exportCollection: jest.fn() }));
 jest.mock('./import-collection', () => ({ importArchive: jest.fn(), pickArchive: jest.fn() }));
+jest.mock('./reset-collection', () => ({ resetCollection: jest.fn() }));
 jest.mock('./last-export', () => ({ readLastExport: () => null }));
 
 const archive = {
@@ -50,4 +52,28 @@ it('montre le détail technique d’une erreur imprévue', async () => {
   await render(<BackupSection />);
   await fireEvent.press(screen.getByText('Importer'));
   expect(await screen.findByText(/Détail technique : Missing READ permission/)).toBeTruthy();
+});
+
+it('ne réinitialise qu’après la confirmation', async () => {
+  const alert = answer('Annuler');
+  await render(<BackupSection />);
+  await fireEvent.press(screen.getByText('Réinitialiser la collection'));
+  expect(alert.mock.calls[0][0]).toBe('Tout supprimer ?');
+  expect(resetCollection).not.toHaveBeenCalled();
+
+  answer('Tout supprimer');
+  await fireEvent.press(screen.getByText('Réinitialiser la collection'));
+  expect(await screen.findByText('La collection a été réinitialisée.')).toBeTruthy();
+  expect(resetCollection).toHaveBeenCalledTimes(1);
+});
+
+it('garde la collection si la réinitialisation échoue', async () => {
+  jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  jest.mocked(resetCollection).mockImplementationOnce(() => {
+    throw new Error('verrouillée');
+  });
+  answer('Tout supprimer');
+  await render(<BackupSection />);
+  await fireEvent.press(screen.getByText('Réinitialiser la collection'));
+  expect(await screen.findByText(/La réinitialisation a échoué/)).toBeTruthy();
 });
