@@ -16,7 +16,7 @@ Ouvrir l'application, voir les plantes à aller voir, et noter en un geste ce qu
 | 6   | Fiche : hors rappel (US5) | Sur la fiche, bouton « Arrosée aujourd'hui », même quand la plante n'est pas à voir                                                                         |
 | 7   | Fiche : historique (US5)  | Liste des actions de la plante, la plus récente en tête (date et type), avec « Annuler » sur la dernière                                                    |
 
-**Reporté :** engrais et soins, leurs pastilles, leurs compteurs et la question « Dernier engrais » à l'ajout (itération 8) ; notifications (itération 7) ; photos (itération 5) ; test Maestro (voir décisions).
+**Reporté :** engrais et soins, leurs pastilles, leurs compteurs et la question « Dernier engrais » à l'ajout (itération 9) ; notifications (itération 8) ; photos (itération 5) ; test Maestro (voir décisions).
 
 ## Règles
 
