@@ -57,18 +57,18 @@ Section Réglages : « Rappels » · « Me prévenir quand des plantes m'attende
 
 ## Découpage technique
 
-| Couche      | Contenu                                                                                                                                                   |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `domain/`   | `reminders.ts` : fonction pure `planReminders(plantes, aujourd'hui, heure, maintenant)` qui renvoie la liste (jour, texte) ; messages ; avec leurs tests  |
-| `features/` | `reminders/` : réglages locaux (fichier), planification avec `expo-notifications`, déclenchement à l'ouverture et après les actions ; section « Rappels » |
-| `app/`      | Section dans Réglages ; gestionnaire d'appui sur la notification vers l'accueil                                                                           |
+| Couche      | Contenu                                                                                                                                                          |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `domain/`   | `reminders.ts` : fonction pure `planReminders(plantes, pièces, aujourd'hui, heure, maintenant)` qui renvoie la liste (jour, texte) ; messages ; avec leurs tests |
+| `features/` | `reminders/` : réglages locaux (fichier), planification avec `expo-notifications`, déclenchement à l'ouverture et après les actions ; section « Rappels »        |
+| `app/`      | Section dans Réglages ; l'accueil accepte un paramètre qui démarre la tournée, ouvert par l'appui sur la notification                                            |
 
 Aucune modification du schéma ni du fichier d'export. L'appel à `expo-notifications` est isolé dans un seul fichier, simulé dans les tests.
 
 ## Critères de fin
 
 - `npm run check` passe, avec les tests de `planReminders` (jours sans plante, plantes en retard comptées chaque jour, heure déjà passée, horizon, texte au singulier et au pluriel).
-- Sur le téléphone, avec Expo Go :
+- Sur le téléphone, avec Expo Go (l'appui sur la notification démarre la tournée) :
   - activer l'interrupteur : l'invite de permission s'affiche, puis un rappel arrive à l'heure choisie (essai avec une plante à voir) ;
   - noter toutes les plantes : plus de notification le lendemain ;
   - changer l'heure ; désactiver ; refuser la permission et voir le message ;
