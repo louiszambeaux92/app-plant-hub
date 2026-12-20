@@ -1,1346 +1,1115 @@
-# À relire : catalogue trié par degré de confiance
+# À relire : catalogue ligne par ligne
 
-Tri automatique et approximatif de `assets/catalog/species.json`, fait par Claude d'après des règles simples (pas d'après une vérification botanique). Il sert à décider dans quel ordre relire.
+Une ligne par entrée de `assets/catalog/species.json`, rangées par famille (les plus grosses d'abord). Remplace le `?` du début de chaque ligne :
 
-- **Courant** : une entrée d'origine, ou une espèce à nom français dans un genre peu fourni. À relire vite.
-- **Incertain** : cultivar, alias non sourcé, ou nom latin seul dans un genre moyen. C'est là qu'il y a le plus à corriger.
-- **Probablement à retirer** : espèce ou cultivar rare dans un genre déjà très fourni, sans nom usuel ni alias. À supprimer sauf si tu la connais.
+- `V` : on garde la ligne telle quelle.
+- `M` : la ligne est modifiée. Corrige directement le texte de la ligne (nom, nom latin, alias, séparés par `|`). Plusieurs alias se séparent par `;`.
+- `S` : on supprime l'entrée.
+- Une ligne laissée à `?` n'a pas encore été relue : je n'y touche pas.
+- Pour **ajouter** une plante, écris une nouvelle ligne `A | Nom | Nom latin | alias` (sans identifiant) dans la bonne famille.
 
-Pour agir : coche ou barre dans ce fichier, ou donne-moi une règle (« retire toute la colonne à retirer des Apocynaceae », « garde seulement les 10 cultivars de Philodendron les plus courants »).
+Les colonnes sont : `lettre | nom usuel | nom latin | alias | identifiant`. **Ne modifie pas l'identifiant** (dernière colonne) : il sert à retrouver l'entrée.
 
-Total : 106 courantes, 455 incertaines, 415 probablement à retirer.
-
-Ce fichier est un instantané : il n'est pas mis à jour quand le catalogue change.
+Quand tu as fini une famille (ou plusieurs), dis-le-moi : j'applique tes lettres au catalogue, je vérifie, et je te montre le résultat. Ce fichier est un instantané ; je le supprimerai à la fin de la relecture.
 
 ## Araceae (220)
 
-### Incertain (62)
-
-- [ ] Alocasia Black Velvet — _Alocasia reginula 'Black Velvet'_ — alias : Alocasia reginula
-- [ ] Alocasia cuprea — _Alocasia cuprea_ — alias : Alocasia Red Secret
-- [ ] Alocasia Frydek — _Alocasia micholitziana 'Frydek'_ — alias : Alocasia green velvet
-- [ ] Alocasia macrorrhizos — _Alocasia macrorrhizos_ — alias : Alocasia géante
-- [ ] Alocasia Maharani — _Alocasia micholitziana 'Maharani'_ — alias : Alocasia Grey Dragon
-- [ ] Alocasia sanderiana — _Alocasia sanderiana_ — alias : Alocasia Kris
-- [ ] Amydrium humile — _Amydrium humile_
-- [ ] Amydrium medium — _Amydrium medium_
-- [ ] Amydrium zippelianum — _Amydrium zippelianum_
-- [ ] Anthurium hookeri — _Anthurium hookeri_ — alias : Nid d'oiseau anthurium
-- [ ] Anthurium scherzerianum — _Anthurium scherzerianum_ — alias : Anthurium de Scherzer
-- [ ] Anthurium veitchii — _Anthurium veitchii_ — alias : Anthurium roi
-- [ ] Anthurium warocqueanum — _Anthurium warocqueanum_ — alias : Reine des anthuriums
-- [ ] Arum — _Zantedeschia aethiopica_ — alias : Calla, Arum d'Éthiopie
-- [ ] Caladium — _Caladium bicolor_ — alias : Cœur de Jésus
-- [ ] Caladium Candidum — _Caladium bicolor 'Candidum'_
-- [ ] Caladium Florida Sweetheart — _Caladium bicolor 'Florida Sweetheart'_
-- [ ] Caladium Freida Hemple — _Caladium bicolor 'Freida Hemple'_
-- [ ] Caladium Gingerland — _Caladium bicolor 'Gingerland'_
-- [ ] Caladium Miss Muffet — _Caladium bicolor 'Miss Muffet'_
-- [ ] Caladium Pink Beauty — _Caladium bicolor 'Pink Beauty'_
-- [ ] Caladium Red Flash — _Caladium bicolor 'Red Flash'_
-- [ ] Caladium White Christmas — _Caladium bicolor 'White Christmas'_
-- [ ] Colocasia — _Colocasia esculenta_ — alias : Taro, Oreille d'éléphant
-- [ ] Colocasia Black Magic — _Colocasia esculenta 'Black Magic'_
-- [ ] Colocasia Illustris — _Colocasia esculenta 'Illustris'_
-- [ ] Colocasia Mojito — _Colocasia esculenta 'Mojito'_
-- [ ] Colocasia Nancy's Revenge — _Colocasia esculenta 'Nancy Revenge'_
-- [ ] Dieffenbachia Bausei — _Dieffenbachia 'Bausei'_
-- [ ] Dieffenbachia Camille — _Dieffenbachia seguine 'Camille'_
-- [ ] Dieffenbachia Compacta — _Dieffenbachia seguine 'Compacta'_
-- [ ] Dieffenbachia Reflector — _Dieffenbachia 'Reflector'_
-- [ ] Dieffenbachia Tropic Marianne — _Dieffenbachia 'Tropic Marianne'_
-- [ ] Dieffenbachia Tropic Snow — _Dieffenbachia 'Tropic Snow'_
-- [ ] Epipremnum Cebu Blue — _Epipremnum pinnatum 'Cebu Blue'_ — alias : Pothos Cebu Blue
-- [ ] Homalomena Pink Diamond — _Homalomena 'Pink Diamond'_
-- [ ] Homalomena rubescens — _Homalomena rubescens_ — alias : Homalomena Maggy
-- [ ] Homalomena Selby — _Homalomena 'Selby'_
-- [ ] Monstera Albo — _Monstera deliciosa 'Albo Variegata'_ — alias : Monstera panachée
-- [ ] Monstera esqueleto — _Monstera epipremnoides_ — alias : Monstera épipremnoïde
-- [ ] Monstera Peru — _Monstera karstenianum_
-- [ ] Philodendron bipinnatifidum — _Thaumatophyllum bipinnatifidum_ — alias : Philodendron selloum
-- [ ] Philodendron Burle Marx — _Philodendron burle-marxii_
-- [ ] Philodendron mamei — _Philodendron mamei_ — alias : Philodendron Silver Cloud
-- [ ] Philodendron Silver Sword — _Philodendron hastatum_
-- [ ] Plante ZZ Chameleon — _Zamioculcas zamiifolia 'Chameleon'_
-- [ ] Plante ZZ Raven — _Zamioculcas zamiifolia 'Raven'_ — alias : ZZ noir
-- [ ] Plante ZZ Variegata — _Zamioculcas zamiifolia 'Variegata'_
-- [ ] Plante ZZ Zenzi — _Zamioculcas zamiifolia 'Zenzi'_
-- [ ] Rhaphidophora celatocaulis — _Rhaphidophora celatocaulis_ — alias : Shingle plant
-- [ ] Rhaphidophora decursiva — _Rhaphidophora decursiva_ — alias : Dragon tail
-- [ ] Rhaphidophora tetrasperma — _Rhaphidophora tetrasperma_ — alias : Mini monstera, Monstera minima
-- [ ] Rhaphidophora tetrasperma Variegata — _Rhaphidophora tetrasperma 'Variegata'_
-- [ ] Spathiphyllum Domino — _Spathiphyllum 'Domino'_
-- [ ] Spathiphyllum Mauna Loa — _Spathiphyllum 'Mauna Loa'_
-- [ ] Spathiphyllum Sensation — _Spathiphyllum 'Sensation'_
-- [ ] Spathiphyllum Sweet Chico — _Spathiphyllum 'Sweet Chico'_
-- [ ] Xanthosoma — _Xanthosoma sagittifolium_ — alias : Malanga
-- [ ] Xanthosoma atrovirens — _Xanthosoma atrovirens 'Albomarginatum'_
-- [ ] Xanthosoma lindenii — _Xanthosoma lindenii_
-- [ ] Xanthosoma violaceum — _Xanthosoma violaceum_ — alias : Malanga violette
-- [ ] Zamioculcas Dwarf — _Zamioculcas zamiifolia 'Dwarf'_
-
-### Probablement à retirer (140)
-
-- [ ] Aglaonema Cutlass — _Aglaonema 'Cutlass'_
-- [ ] Aglaonema Emerald Beauty — _Aglaonema 'Emerald Beauty'_
-- [ ] Aglaonema Key Lime — _Aglaonema 'Key Lime'_
-- [ ] Aglaonema Maria — _Aglaonema commutatum 'Maria'_
-- [ ] Aglaonema modestum — _Aglaonema modestum_
-- [ ] Aglaonema Pictum Tricolor — _Aglaonema pictum 'Tricolor'_
-- [ ] Aglaonema Pink Dalmatian — _Aglaonema 'Pink Dalmatian'_
-- [ ] Aglaonema Red Siam — _Aglaonema 'Red Siam'_
-- [ ] Aglaonema Siam Aurora — _Aglaonema 'Siam Aurora'_
-- [ ] Aglaonema Silver Bay — _Aglaonema 'Silver Bay'_
-- [ ] Aglaonema Silver Queen — _Aglaonema 'Silver Queen'_
-- [ ] Alocasia azlanii — _Alocasia azlanii_
-- [ ] Alocasia Bambino — _Alocasia × amazonica 'Bambino'_
-- [ ] Alocasia Dragon Scale — _Alocasia baginda 'Dragon Scale'_
-- [ ] Alocasia heterophylla — _Alocasia heterophylla_
-- [ ] Alocasia infernalis — _Alocasia infernalis_
-- [ ] Alocasia lauterbachiana — _Alocasia lauterbachiana_
-- [ ] Alocasia longiloba — _Alocasia longiloba_
-- [ ] Alocasia melo — _Alocasia melo_
-- [ ] Alocasia nycteris — _Alocasia nycteris_
-- [ ] Alocasia odora — _Alocasia odora_
-- [ ] Alocasia Polly — _Alocasia × amazonica 'Polly'_
-- [ ] Alocasia Purple Sword — _Alocasia princeps 'Purple Sword'_
-- [ ] Alocasia Silver Dragon — _Alocasia baginda 'Silver Dragon'_
-- [ ] Alocasia Stingray — _Alocasia macrorrhizos 'Stingray'_
-- [ ] Alocasia wentii — _Alocasia wentii_
-- [ ] Anthurium crystallinum — _Anthurium crystallinum_
-- [ ] Anthurium Dressleri — _Anthurium dressleri_
-- [ ] Anthurium faustomirandae — _Anthurium faustomirandae_
-- [ ] Anthurium forgetii — _Anthurium forgetii_
-- [ ] Anthurium luxurians — _Anthurium luxurians_
-- [ ] Anthurium magnificum — _Anthurium magnificum_
-- [ ] Anthurium pallidiflorum — _Anthurium pallidiflorum_
-- [ ] Anthurium papillilaminum — _Anthurium papillilaminum_
-- [ ] Anthurium Pistache — _Anthurium andraeanum 'Pistache'_
-- [ ] Anthurium plowmanii — _Anthurium plowmanii_
-- [ ] Anthurium podophyllum — _Anthurium podophyllum_
-- [ ] Anthurium polyschistum — _Anthurium polyschistum_
-- [ ] Anthurium regale — _Anthurium regale_
-- [ ] Anthurium superbum — _Anthurium superbum_
-- [ ] Anthurium vittarifolium — _Anthurium vittarifolium_
-- [ ] Dieffenbachia amoena — _Dieffenbachia amoena_
-- [ ] Epipremnum amplissimum — _Epipremnum amplissimum_
-- [ ] Epipremnum Marble Planet — _Epipremnum aureum 'Marble Planet'_
-- [ ] Epipremnum pinnatum — _Epipremnum pinnatum_
-- [ ] Epipremnum pinnatum Variegata — _Epipremnum pinnatum 'Variegata'_
-- [ ] Monstera acuminata — _Monstera acuminata_
-- [ ] Monstera adansonii variegata — _Monstera adansonii 'Variegata'_
-- [ ] Monstera Archipelago — _Monstera deliciosa 'Archipelago'_
-- [ ] Monstera Aurea — _Monstera deliciosa 'Aurea'_
-- [ ] Monstera Borsigiana — _Monstera deliciosa 'Borsigiana'_
-- [ ] Monstera dubia — _Monstera dubia_
-- [ ] Monstera lechleriana — _Monstera lechleriana_
-- [ ] Monstera Mint — _Monstera deliciosa 'Mint'_
-- [ ] Monstera obliqua — _Monstera obliqua_
-- [ ] Monstera pinnatipartita — _Monstera pinnatipartita_
-- [ ] Monstera siltepecana — _Monstera siltepecana_
-- [ ] Monstera spruceana — _Monstera spruceana_
-- [ ] Monstera standleyana — _Monstera standleyana_
-- [ ] Monstera standleyana Albo — _Monstera standleyana 'Albo Variegata'_
-- [ ] Monstera subpinnata — _Monstera subpinnata_
-- [ ] Monstera Thai Constellation — _Monstera deliciosa 'Thai Constellation'_
-- [ ] Monstera tuberculata — _Monstera tuberculata_
-- [ ] Philodendron atabapoense — _Philodendron atabapoense_
-- [ ] Philodendron billietiae — _Philodendron billietiae_
-- [ ] Philodendron Black Cardinal — _Philodendron 'Black Cardinal'_
-- [ ] Philodendron Bob Cee — _Philodendron 'Bob Cee'_
-- [ ] Philodendron Brandi — _Philodendron hederaceum 'Brandi'_
-- [ ] Philodendron brandtianum — _Philodendron brandtianum_
-- [ ] Philodendron camposportoanum — _Philodendron camposportoanum_
-- [ ] Philodendron Caramel Marble — _Philodendron 'Caramel Marble'_
-- [ ] Philodendron Cream Splash — _Philodendron hederaceum 'Cream Splash'_
-- [ ] Philodendron El Choco Red — _Philodendron 'El Choco Red'_
-- [ ] Philodendron Florida Ghost — _Philodendron 'Florida Ghost'_
-- [ ] Philodendron Florida Green — _Philodendron 'Florida Green'_
-- [ ] Philodendron Fuzzy Petiole — _Philodendron pastazanum 'Fuzzy Petiole'_
-- [ ] Philodendron Gigas — _Philodendron gigas_
-- [ ] Philodendron gloriosum — _Philodendron gloriosum_
-- [ ] Philodendron Imperial Green — _Philodendron 'Imperial Green'_
-- [ ] Philodendron Imperial Red — _Philodendron 'Imperial Red'_
-- [ ] Philodendron joepii — _Philodendron joepii_
-- [ ] Philodendron Lemon Lime — _Philodendron hederaceum 'Lemon Lime'_
-- [ ] Philodendron lupinum — _Philodendron lupinum_
-- [ ] Philodendron Majesty — _Philodendron 'Majesty'_
-- [ ] Philodendron melanochrysum — _Philodendron melanochrysum_
-- [ ] Philodendron Micans — _Philodendron hederaceum 'Micans'_
-- [ ] Philodendron Moonlight — _Philodendron 'Moonlight'_
-- [ ] Philodendron Orange Marmalade — _Philodendron 'Orange Marmalade'_
-- [ ] Philodendron Painted Lady — _Philodendron 'Painted Lady'_
-- [ ] Philodendron Paraiso Verde — _Philodendron 'Paraiso Verde'_
-- [ ] Philodendron pastazanum — _Philodendron pastazanum_
-- [ ] Philodendron Pink Congo — _Philodendron 'Pink Congo'_
-- [ ] Philodendron Prince of Orange — _Philodendron 'Prince of Orange'_
-- [ ] Philodendron Red Emerald — _Philodendron erubescens 'Red Emerald'_
-- [ ] Philodendron Ring of Fire — _Philodendron 'Ring of Fire'_
-- [ ] Philodendron Rojo Congo — _Philodendron 'Rojo Congo'_
-- [ ] Philodendron spiritus-sancti — _Philodendron spiritus-sancti_
-- [ ] Philodendron Splendid — _Philodendron 'Splendid'_
-- [ ] Philodendron squamiferum — _Philodendron squamiferum_
-- [ ] Philodendron Strawberry Shake — _Philodendron erubescens 'Strawberry Shake'_
-- [ ] Philodendron subhastatum — _Philodendron subhastatum_
-- [ ] Philodendron tortum — _Philodendron tortum_
-- [ ] Philodendron verrucosum — _Philodendron verrucosum_
-- [ ] Philodendron White Knight — _Philodendron erubescens 'White Knight'_
-- [ ] Philodendron White Princess — _Philodendron erubescens 'White Princess'_
-- [ ] Pothos Glacier — _Epipremnum aureum 'Glacier'_
-- [ ] Pothos Global Green — _Epipremnum aureum 'Global Green'_
-- [ ] Pothos Golden — _Epipremnum aureum 'Golden Pothos'_
-- [ ] Pothos Jessenia — _Epipremnum aureum 'Jessenia'_
-- [ ] Pothos Manjula — _Epipremnum aureum 'Manjula'_
-- [ ] Pothos Marble Queen — _Epipremnum aureum 'Marble Queen'_
-- [ ] Pothos N'Joy — _Epipremnum aureum 'NJoy'_
-- [ ] Pothos Neon — _Epipremnum aureum 'Neon'_
-- [ ] Pothos Pearls and Jade — _Epipremnum aureum 'Pearls and Jade'_
-- [ ] Pothos Snow Queen — _Epipremnum aureum 'Snow Queen'_
-- [ ] Rhaphidophora cryptantha — _Rhaphidophora cryptantha_
-- [ ] Rhaphidophora foraminifera — _Rhaphidophora foraminifera_
-- [ ] Rhaphidophora hayi — _Rhaphidophora hayi_
-- [ ] Rhaphidophora korthalsii — _Rhaphidophora korthalsii_
-- [ ] Scindapsus Argyraeus — _Scindapsus pictus 'Argyraeus'_
-- [ ] Scindapsus Dark Form — _Scindapsus treubii 'Dark Form'_
-- [ ] Scindapsus Exotica — _Scindapsus pictus 'Exotica'_
-- [ ] Scindapsus hederaceus — _Scindapsus hederaceus_
-- [ ] Scindapsus Jade Satin — _Scindapsus pictus 'Jade Satin'_
-- [ ] Scindapsus Moonlight — _Scindapsus treubii 'Moonlight'_
-- [ ] Scindapsus officinalis — _Scindapsus officinalis_
-- [ ] Scindapsus Silver Lady — _Scindapsus pictus 'Silver Lady'_
-- [ ] Scindapsus Silvery Ann — _Scindapsus pictus 'Silvery Ann'_
-- [ ] Scindapsus treubii — _Scindapsus treubii_
-- [ ] Syngonium Albo Variegatum — _Syngonium podophyllum 'Albo Variegatum'_
-- [ ] Syngonium chiapense — _Syngonium chiapense_
-- [ ] Syngonium Confetti — _Syngonium podophyllum 'Confetti'_
-- [ ] Syngonium Maria Allusion — _Syngonium podophyllum 'Maria Allusion'_
-- [ ] Syngonium Milk Confetti — _Syngonium podophyllum 'Milk Confetti'_
-- [ ] Syngonium Neon Pink — _Syngonium podophyllum 'Neon Pink'_
-- [ ] Syngonium Pink Splash — _Syngonium podophyllum 'Pink Splash'_
-- [ ] Syngonium Pixie — _Syngonium podophyllum 'Pixie'_
-- [ ] Syngonium Red Arrow — _Syngonium erythrophyllum 'Red Arrow'_
-- [ ] Syngonium Three Kings — _Syngonium podophyllum 'Three Kings'_
-- [ ] Syngonium wendlandii — _Syngonium wendlandii_
-
-### Courant (18)
-
-- [ ] Aglaonéma — _Aglaonema commutatum_
-- [ ] Alocasia — _Alocasia × amazonica_
-- [ ] Alocasia zebrina — _Alocasia zebrina_
-- [ ] Anthurium — _Anthurium andraeanum_
-- [ ] Anthurium clarinervium — _Anthurium clarinervium_
-- [ ] Dieffenbachia — _Dieffenbachia seguine_
-- [ ] Fleur de lune — _Spathiphyllum wallisii_
-- [ ] Monstera — _Monstera deliciosa_ — alias : Faux philodendron, Plante gruyère
-- [ ] Monstera adansonii — _Monstera adansonii_
-- [ ] Philodendron Birkin — _Philodendron 'Birkin'_
-- [ ] Philodendron Brasil — _Philodendron hederaceum 'Brasil'_
-- [ ] Philodendron grimpant — _Philodendron hederaceum_
-- [ ] Philodendron Pink Princess — _Philodendron erubescens 'Pink Princess'_
-- [ ] Philodendron Xanadu — _Thaumatophyllum xanadu_
-- [ ] Plante ZZ — _Zamioculcas zamiifolia_
-- [ ] Pothos — _Epipremnum aureum_ — alias : Lierre du diable
-- [ ] Scindapsus — _Scindapsus pictus_
-- [ ] Syngonium — _Syngonium podophyllum_
+? | Aglaonéma | Aglaonema commutatum | | aglaonema-commutatum
+? | Aglaonema Cutlass | Aglaonema 'Cutlass' | | aglaonema-cutlass
+? | Aglaonema Emerald Beauty | Aglaonema 'Emerald Beauty' | | aglaonema-emerald-beauty
+? | Aglaonema Key Lime | Aglaonema 'Key Lime' | | aglaonema-key-lime
+? | Aglaonema Maria | Aglaonema commutatum 'Maria' | | aglaonema-commutatum-maria
+? | Aglaonema modestum | Aglaonema modestum | | aglaonema-modestum
+? | Aglaonema Pictum Tricolor | Aglaonema pictum 'Tricolor' | | aglaonema-pictum-tricolor
+? | Aglaonema Pink Dalmatian | Aglaonema 'Pink Dalmatian' | | aglaonema-pink-dalmatian
+? | Aglaonema Red Siam | Aglaonema 'Red Siam' | | aglaonema-red-siam
+? | Aglaonema Siam Aurora | Aglaonema 'Siam Aurora' | | aglaonema-siam-aurora
+? | Aglaonema Silver Bay | Aglaonema 'Silver Bay' | | aglaonema-silver-bay
+? | Aglaonema Silver Queen | Aglaonema 'Silver Queen' | | aglaonema-silver-queen
+? | Alocasia | Alocasia × amazonica | | alocasia-amazonica
+? | Alocasia azlanii | Alocasia azlanii | | alocasia-azlanii
+? | Alocasia Bambino | Alocasia × amazonica 'Bambino' | | alocasia-amazonica-bambino
+? | Alocasia Black Velvet | Alocasia reginula 'Black Velvet' | Alocasia reginula | alocasia-reginula-black-velvet
+? | Alocasia cuprea | Alocasia cuprea | Alocasia Red Secret | alocasia-cuprea
+? | Alocasia Dragon Scale | Alocasia baginda 'Dragon Scale' | | alocasia-baginda-dragon-scale
+? | Alocasia Frydek | Alocasia micholitziana 'Frydek' | Alocasia green velvet | alocasia-micholitziana-frydek
+? | Alocasia heterophylla | Alocasia heterophylla | | alocasia-heterophylla
+? | Alocasia infernalis | Alocasia infernalis | | alocasia-infernalis
+? | Alocasia lauterbachiana | Alocasia lauterbachiana | | alocasia-lauterbachiana
+? | Alocasia longiloba | Alocasia longiloba | | alocasia-longiloba
+? | Alocasia macrorrhizos | Alocasia macrorrhizos | Alocasia géante | alocasia-macrorrhizos
+? | Alocasia Maharani | Alocasia micholitziana 'Maharani' | Alocasia Grey Dragon | alocasia-micholitziana-maharani
+? | Alocasia melo | Alocasia melo | | alocasia-melo
+? | Alocasia nycteris | Alocasia nycteris | | alocasia-nycteris
+? | Alocasia odora | Alocasia odora | | alocasia-odora
+? | Alocasia Polly | Alocasia × amazonica 'Polly' | | alocasia-amazonica-polly
+? | Alocasia Purple Sword | Alocasia princeps 'Purple Sword' | | alocasia-princeps-purple-sword
+? | Alocasia sanderiana | Alocasia sanderiana | Alocasia Kris | alocasia-sanderiana
+? | Alocasia Silver Dragon | Alocasia baginda 'Silver Dragon' | | alocasia-baginda-silver-dragon
+? | Alocasia Stingray | Alocasia macrorrhizos 'Stingray' | | alocasia-macrorrhizos-stingray
+? | Alocasia wentii | Alocasia wentii | | alocasia-wentii
+? | Alocasia zebrina | Alocasia zebrina | | alocasia-zebrina
+? | Amydrium humile | Amydrium humile | | amydrium-humile
+? | Amydrium medium | Amydrium medium | | amydrium-medium
+? | Amydrium zippelianum | Amydrium zippelianum | | amydrium-zippelianum
+? | Anthurium | Anthurium andraeanum | | anthurium-andraeanum
+? | Anthurium clarinervium | Anthurium clarinervium | | anthurium-clarinervium
+? | Anthurium crystallinum | Anthurium crystallinum | | anthurium-crystallinum
+? | Anthurium Dressleri | Anthurium dressleri | | anthurium-dressleri
+? | Anthurium faustomirandae | Anthurium faustomirandae | | anthurium-faustomirandae
+? | Anthurium forgetii | Anthurium forgetii | | anthurium-forgetii
+? | Anthurium hookeri | Anthurium hookeri | Nid d'oiseau anthurium | anthurium-hookeri
+? | Anthurium luxurians | Anthurium luxurians | | anthurium-luxurians
+? | Anthurium magnificum | Anthurium magnificum | | anthurium-magnificum
+? | Anthurium pallidiflorum | Anthurium pallidiflorum | | anthurium-pallidiflorum
+? | Anthurium papillilaminum | Anthurium papillilaminum | | anthurium-papillilaminum
+? | Anthurium Pistache | Anthurium andraeanum 'Pistache' | | anthurium-andraeanum-pistache
+? | Anthurium plowmanii | Anthurium plowmanii | | anthurium-plowmanii
+? | Anthurium podophyllum | Anthurium podophyllum | | anthurium-podophyllum
+? | Anthurium polyschistum | Anthurium polyschistum | | anthurium-polyschistum
+? | Anthurium regale | Anthurium regale | | anthurium-regale
+? | Anthurium scherzerianum | Anthurium scherzerianum | Anthurium de Scherzer | anthurium-scherzerianum
+? | Anthurium superbum | Anthurium superbum | | anthurium-superbum
+? | Anthurium veitchii | Anthurium veitchii | Anthurium roi | anthurium-veitchii
+? | Anthurium vittarifolium | Anthurium vittarifolium | | anthurium-vittarifolium
+? | Anthurium warocqueanum | Anthurium warocqueanum | Reine des anthuriums | anthurium-warocqueanum
+? | Arum | Zantedeschia aethiopica | Calla; Arum d'Éthiopie | zantedeschia-aethiopica
+? | Caladium | Caladium bicolor | Cœur de Jésus | caladium-bicolor
+? | Caladium Candidum | Caladium bicolor 'Candidum' | | caladium-bicolor-candidum
+? | Caladium Florida Sweetheart | Caladium bicolor 'Florida Sweetheart' | | caladium-bicolor-florida-sweetheart
+? | Caladium Freida Hemple | Caladium bicolor 'Freida Hemple' | | caladium-bicolor-freida-hemple
+? | Caladium Gingerland | Caladium bicolor 'Gingerland' | | caladium-bicolor-gingerland
+? | Caladium Miss Muffet | Caladium bicolor 'Miss Muffet' | | caladium-bicolor-miss-muffet
+? | Caladium Pink Beauty | Caladium bicolor 'Pink Beauty' | | caladium-bicolor-pink-beauty
+? | Caladium Red Flash | Caladium bicolor 'Red Flash' | | caladium-bicolor-red-flash
+? | Caladium White Christmas | Caladium bicolor 'White Christmas' | | caladium-bicolor-white-christmas
+? | Colocasia | Colocasia esculenta | Taro; Oreille d'éléphant | colocasia-esculenta
+? | Colocasia Black Magic | Colocasia esculenta 'Black Magic' | | colocasia-esculenta-black-magic
+? | Colocasia Illustris | Colocasia esculenta 'Illustris' | | colocasia-esculenta-illustris
+? | Colocasia Mojito | Colocasia esculenta 'Mojito' | | colocasia-esculenta-mojito
+? | Colocasia Nancy's Revenge | Colocasia esculenta 'Nancy Revenge' | | colocasia-esculenta-nancy-revenge
+? | Dieffenbachia | Dieffenbachia seguine | | dieffenbachia-seguine
+? | Dieffenbachia amoena | Dieffenbachia amoena | | dieffenbachia-amoena
+? | Dieffenbachia Bausei | Dieffenbachia 'Bausei' | | dieffenbachia-bausei
+? | Dieffenbachia Camille | Dieffenbachia seguine 'Camille' | | dieffenbachia-seguine-camille
+? | Dieffenbachia Compacta | Dieffenbachia seguine 'Compacta' | | dieffenbachia-seguine-compacta
+? | Dieffenbachia Reflector | Dieffenbachia 'Reflector' | | dieffenbachia-reflector
+? | Dieffenbachia Tropic Marianne | Dieffenbachia 'Tropic Marianne' | | dieffenbachia-tropic-marianne
+? | Dieffenbachia Tropic Snow | Dieffenbachia 'Tropic Snow' | | dieffenbachia-tropic-snow
+? | Epipremnum amplissimum | Epipremnum amplissimum | | epipremnum-amplissimum
+? | Epipremnum Cebu Blue | Epipremnum pinnatum 'Cebu Blue' | Pothos Cebu Blue | epipremnum-pinnatum-cebu-blue
+? | Epipremnum Marble Planet | Epipremnum aureum 'Marble Planet' | | epipremnum-aureum-marble-planet
+? | Epipremnum pinnatum | Epipremnum pinnatum | | epipremnum-pinnatum
+? | Epipremnum pinnatum Variegata | Epipremnum pinnatum 'Variegata' | | epipremnum-pinnatum-variegata
+? | Fleur de lune | Spathiphyllum wallisii | | spathiphyllum-wallisii
+? | Homalomena Pink Diamond | Homalomena 'Pink Diamond' | | homalomena-pink-diamond
+? | Homalomena rubescens | Homalomena rubescens | Homalomena Maggy | homalomena-rubescens
+? | Homalomena Selby | Homalomena 'Selby' | | homalomena-selby
+? | Monstera | Monstera deliciosa | Faux philodendron; Plante gruyère | monstera-deliciosa
+? | Monstera acuminata | Monstera acuminata | | monstera-acuminata
+? | Monstera adansonii | Monstera adansonii | | monstera-adansonii
+? | Monstera adansonii variegata | Monstera adansonii 'Variegata' | | monstera-adansonii-variegata
+? | Monstera Albo | Monstera deliciosa 'Albo Variegata' | Monstera panachée | monstera-deliciosa-albo-variegata
+? | Monstera Archipelago | Monstera deliciosa 'Archipelago' | | monstera-deliciosa-archipelago
+? | Monstera Aurea | Monstera deliciosa 'Aurea' | | monstera-deliciosa-aurea
+? | Monstera Borsigiana | Monstera deliciosa 'Borsigiana' | | monstera-deliciosa-borsigiana
+? | Monstera dubia | Monstera dubia | | monstera-dubia
+? | Monstera esqueleto | Monstera epipremnoides | Monstera épipremnoïde | monstera-epipremnoides
+? | Monstera lechleriana | Monstera lechleriana | | monstera-lechleriana
+? | Monstera Mint | Monstera deliciosa 'Mint' | | monstera-deliciosa-mint
+? | Monstera obliqua | Monstera obliqua | | monstera-obliqua
+? | Monstera Peru | Monstera karstenianum | | monstera-karstenianum
+? | Monstera pinnatipartita | Monstera pinnatipartita | | monstera-pinnatipartita
+? | Monstera siltepecana | Monstera siltepecana | | monstera-siltepecana
+? | Monstera spruceana | Monstera spruceana | | monstera-spruceana
+? | Monstera standleyana | Monstera standleyana | | monstera-standleyana
+? | Monstera standleyana Albo | Monstera standleyana 'Albo Variegata' | | monstera-standleyana-albo-variegata
+? | Monstera subpinnata | Monstera subpinnata | | monstera-subpinnata
+? | Monstera Thai Constellation | Monstera deliciosa 'Thai Constellation' | | monstera-deliciosa-thai-constellation
+? | Monstera tuberculata | Monstera tuberculata | | monstera-tuberculata
+? | Philodendron atabapoense | Philodendron atabapoense | | philodendron-atabapoense
+? | Philodendron billietiae | Philodendron billietiae | | philodendron-billietiae
+? | Philodendron bipinnatifidum | Thaumatophyllum bipinnatifidum | Philodendron selloum | thaumatophyllum-bipinnatifidum
+? | Philodendron Birkin | Philodendron 'Birkin' | | philodendron-birkin
+? | Philodendron Black Cardinal | Philodendron 'Black Cardinal' | | philodendron-black-cardinal
+? | Philodendron Bob Cee | Philodendron 'Bob Cee' | | philodendron-bob-cee
+? | Philodendron Brandi | Philodendron hederaceum 'Brandi' | | philodendron-hederaceum-brandi
+? | Philodendron brandtianum | Philodendron brandtianum | | philodendron-brandtianum
+? | Philodendron Brasil | Philodendron hederaceum 'Brasil' | | philodendron-hederaceum-brasil
+? | Philodendron Burle Marx | Philodendron burle-marxii | | philodendron-burle-marxii
+? | Philodendron camposportoanum | Philodendron camposportoanum | | philodendron-camposportoanum
+? | Philodendron Caramel Marble | Philodendron 'Caramel Marble' | | philodendron-caramel-marble
+? | Philodendron Cream Splash | Philodendron hederaceum 'Cream Splash' | | philodendron-hederaceum-cream-splash
+? | Philodendron El Choco Red | Philodendron 'El Choco Red' | | philodendron-el-choco-red
+? | Philodendron Florida Ghost | Philodendron 'Florida Ghost' | | philodendron-florida-ghost
+? | Philodendron Florida Green | Philodendron 'Florida Green' | | philodendron-florida-green
+? | Philodendron Fuzzy Petiole | Philodendron pastazanum 'Fuzzy Petiole' | | philodendron-pastazanum-fuzzy-petiole
+? | Philodendron Gigas | Philodendron gigas | | philodendron-gigas
+? | Philodendron gloriosum | Philodendron gloriosum | | philodendron-gloriosum
+? | Philodendron grimpant | Philodendron hederaceum | | philodendron-hederaceum
+? | Philodendron Imperial Green | Philodendron 'Imperial Green' | | philodendron-imperial-green
+? | Philodendron Imperial Red | Philodendron 'Imperial Red' | | philodendron-imperial-red
+? | Philodendron joepii | Philodendron joepii | | philodendron-joepii
+? | Philodendron Lemon Lime | Philodendron hederaceum 'Lemon Lime' | | philodendron-hederaceum-lemon-lime
+? | Philodendron lupinum | Philodendron lupinum | | philodendron-lupinum
+? | Philodendron Majesty | Philodendron 'Majesty' | | philodendron-majesty
+? | Philodendron mamei | Philodendron mamei | Philodendron Silver Cloud | philodendron-mamei
+? | Philodendron melanochrysum | Philodendron melanochrysum | | philodendron-melanochrysum
+? | Philodendron Micans | Philodendron hederaceum 'Micans' | | philodendron-hederaceum-micans
+? | Philodendron Moonlight | Philodendron 'Moonlight' | | philodendron-moonlight
+? | Philodendron Orange Marmalade | Philodendron 'Orange Marmalade' | | philodendron-orange-marmalade
+? | Philodendron Painted Lady | Philodendron 'Painted Lady' | | philodendron-painted-lady
+? | Philodendron Paraiso Verde | Philodendron 'Paraiso Verde' | | philodendron-paraiso-verde
+? | Philodendron pastazanum | Philodendron pastazanum | | philodendron-pastazanum
+? | Philodendron Pink Congo | Philodendron 'Pink Congo' | | philodendron-pink-congo
+? | Philodendron Pink Princess | Philodendron erubescens 'Pink Princess' | | philodendron-erubescens-pink-princess
+? | Philodendron Prince of Orange | Philodendron 'Prince of Orange' | | philodendron-prince-of-orange
+? | Philodendron Red Emerald | Philodendron erubescens 'Red Emerald' | | philodendron-erubescens-red-emerald
+? | Philodendron Ring of Fire | Philodendron 'Ring of Fire' | | philodendron-ring-of-fire
+? | Philodendron Rojo Congo | Philodendron 'Rojo Congo' | | philodendron-rojo-congo
+? | Philodendron Silver Sword | Philodendron hastatum | | philodendron-hastatum
+? | Philodendron spiritus-sancti | Philodendron spiritus-sancti | | philodendron-spiritus-sancti
+? | Philodendron Splendid | Philodendron 'Splendid' | | philodendron-splendid
+? | Philodendron squamiferum | Philodendron squamiferum | | philodendron-squamiferum
+? | Philodendron Strawberry Shake | Philodendron erubescens 'Strawberry Shake' | | philodendron-erubescens-strawberry-shake
+? | Philodendron subhastatum | Philodendron subhastatum | | philodendron-subhastatum
+? | Philodendron tortum | Philodendron tortum | | philodendron-tortum
+? | Philodendron verrucosum | Philodendron verrucosum | | philodendron-verrucosum
+? | Philodendron White Knight | Philodendron erubescens 'White Knight' | | philodendron-erubescens-white-knight
+? | Philodendron White Princess | Philodendron erubescens 'White Princess' | | philodendron-erubescens-white-princess
+? | Philodendron Xanadu | Thaumatophyllum xanadu | | thaumatophyllum-xanadu
+? | Plante ZZ | Zamioculcas zamiifolia | | zamioculcas-zamiifolia
+? | Plante ZZ Chameleon | Zamioculcas zamiifolia 'Chameleon' | | zamioculcas-zamiifolia-chameleon
+? | Plante ZZ Raven | Zamioculcas zamiifolia 'Raven' | ZZ noir | zamioculcas-zamiifolia-raven
+? | Plante ZZ Variegata | Zamioculcas zamiifolia 'Variegata' | | zamioculcas-zamiifolia-variegata
+? | Plante ZZ Zenzi | Zamioculcas zamiifolia 'Zenzi' | | zamioculcas-zamiifolia-zenzi
+? | Pothos | Epipremnum aureum | Lierre du diable | epipremnum-aureum
+? | Pothos Glacier | Epipremnum aureum 'Glacier' | | epipremnum-aureum-glacier
+? | Pothos Global Green | Epipremnum aureum 'Global Green' | | epipremnum-aureum-global-green
+? | Pothos Golden | Epipremnum aureum 'Golden Pothos' | | epipremnum-aureum-golden-pothos
+? | Pothos Jessenia | Epipremnum aureum 'Jessenia' | | epipremnum-aureum-jessenia
+? | Pothos Manjula | Epipremnum aureum 'Manjula' | | epipremnum-aureum-manjula
+? | Pothos Marble Queen | Epipremnum aureum 'Marble Queen' | | epipremnum-aureum-marble-queen
+? | Pothos N'Joy | Epipremnum aureum 'NJoy' | | epipremnum-aureum-njoy
+? | Pothos Neon | Epipremnum aureum 'Neon' | | epipremnum-aureum-neon
+? | Pothos Pearls and Jade | Epipremnum aureum 'Pearls and Jade' | | epipremnum-aureum-pearls-and-jade
+? | Pothos Snow Queen | Epipremnum aureum 'Snow Queen' | | epipremnum-aureum-snow-queen
+? | Rhaphidophora celatocaulis | Rhaphidophora celatocaulis | Shingle plant | rhaphidophora-celatocaulis
+? | Rhaphidophora cryptantha | Rhaphidophora cryptantha | | rhaphidophora-cryptantha
+? | Rhaphidophora decursiva | Rhaphidophora decursiva | Dragon tail | rhaphidophora-decursiva
+? | Rhaphidophora foraminifera | Rhaphidophora foraminifera | | rhaphidophora-foraminifera
+? | Rhaphidophora hayi | Rhaphidophora hayi | | rhaphidophora-hayi
+? | Rhaphidophora korthalsii | Rhaphidophora korthalsii | | rhaphidophora-korthalsii
+? | Rhaphidophora tetrasperma | Rhaphidophora tetrasperma | Mini monstera; Monstera minima | rhaphidophora-tetrasperma
+? | Rhaphidophora tetrasperma Variegata | Rhaphidophora tetrasperma 'Variegata' | | rhaphidophora-tetrasperma-variegata
+? | Scindapsus | Scindapsus pictus | | scindapsus-pictus
+? | Scindapsus Argyraeus | Scindapsus pictus 'Argyraeus' | | scindapsus-pictus-argyraeus
+? | Scindapsus Dark Form | Scindapsus treubii 'Dark Form' | | scindapsus-treubii-dark-form
+? | Scindapsus Exotica | Scindapsus pictus 'Exotica' | | scindapsus-pictus-exotica
+? | Scindapsus hederaceus | Scindapsus hederaceus | | scindapsus-hederaceus
+? | Scindapsus Jade Satin | Scindapsus pictus 'Jade Satin' | | scindapsus-pictus-jade-satin
+? | Scindapsus Moonlight | Scindapsus treubii 'Moonlight' | | scindapsus-treubii-moonlight
+? | Scindapsus officinalis | Scindapsus officinalis | | scindapsus-officinalis
+? | Scindapsus Silver Lady | Scindapsus pictus 'Silver Lady' | | scindapsus-pictus-silver-lady
+? | Scindapsus Silvery Ann | Scindapsus pictus 'Silvery Ann' | | scindapsus-pictus-silvery-ann
+? | Scindapsus treubii | Scindapsus treubii | | scindapsus-treubii
+? | Spathiphyllum Domino | Spathiphyllum 'Domino' | | spathiphyllum-domino
+? | Spathiphyllum Mauna Loa | Spathiphyllum 'Mauna Loa' | | spathiphyllum-mauna-loa
+? | Spathiphyllum Sensation | Spathiphyllum 'Sensation' | | spathiphyllum-sensation
+? | Spathiphyllum Sweet Chico | Spathiphyllum 'Sweet Chico' | | spathiphyllum-sweet-chico
+? | Syngonium | Syngonium podophyllum | | syngonium-podophyllum
+? | Syngonium Albo Variegatum | Syngonium podophyllum 'Albo Variegatum' | | syngonium-podophyllum-albo-variegatum
+? | Syngonium chiapense | Syngonium chiapense | | syngonium-chiapense
+? | Syngonium Confetti | Syngonium podophyllum 'Confetti' | | syngonium-podophyllum-confetti
+? | Syngonium Maria Allusion | Syngonium podophyllum 'Maria Allusion' | | syngonium-podophyllum-maria-allusion
+? | Syngonium Milk Confetti | Syngonium podophyllum 'Milk Confetti' | | syngonium-podophyllum-milk-confetti
+? | Syngonium Neon Pink | Syngonium podophyllum 'Neon Pink' | | syngonium-podophyllum-neon-pink
+? | Syngonium Pink Splash | Syngonium podophyllum 'Pink Splash' | | syngonium-podophyllum-pink-splash
+? | Syngonium Pixie | Syngonium podophyllum 'Pixie' | | syngonium-podophyllum-pixie
+? | Syngonium Red Arrow | Syngonium erythrophyllum 'Red Arrow' | | syngonium-erythrophyllum-red-arrow
+? | Syngonium Three Kings | Syngonium podophyllum 'Three Kings' | | syngonium-podophyllum-three-kings
+? | Syngonium wendlandii | Syngonium wendlandii | | syngonium-wendlandii
+? | Xanthosoma | Xanthosoma sagittifolium | Malanga | xanthosoma-sagittifolium
+? | Xanthosoma atrovirens | Xanthosoma atrovirens 'Albomarginatum' | | xanthosoma-atrovirens-albomarginatum
+? | Xanthosoma lindenii | Xanthosoma lindenii | | xanthosoma-lindenii
+? | Xanthosoma violaceum | Xanthosoma violaceum | Malanga violette | xanthosoma-violaceum
+? | Zamioculcas Dwarf | Zamioculcas zamiifolia 'Dwarf' | | zamioculcas-zamiifolia-dwarf
 
 ## Apocynaceae (76)
 
-### Incertain (19)
-
-- [ ] Ceropegia Pink Heart — _Ceropegia woodii 'Pink Heart'_
-- [ ] Collier de cœurs — _Ceropegia woodii_ — alias : Chaîne de cœurs, String of hearts
-- [ ] Collier de cœurs panaché — _Ceropegia woodii 'Variegata'_
-- [ ] Dischidia nummularia — _Dischidia nummularia_ — alias : Collier de pièces
-- [ ] Dischidia ovata — _Dischidia ovata_ — alias : Dischidia pastèque
-- [ ] Dischidia ruscifolia — _Dischidia ruscifolia_ — alias : Million de cœurs
-- [ ] Hoya bella — _Hoya lanceolata subsp bella_
-- [ ] Hoya Compacta — _Hoya carnosa 'Compacta'_ — alias : Hoya Hindu rope
-- [ ] Hoya kerrii Variegata — _Hoya kerrii 'Variegata'_ — alias : Hoya cœur panaché
-- [ ] Hoya Krimson Queen — _Hoya carnosa 'Krimson Queen'_ — alias : Hoya Tricolor
-- [ ] Hoya multiflora — _Hoya multiflora_ — alias : Hoya étoile filante
-- [ ] Hoya polyneura — _Hoya polyneura_ — alias : Hoya poisson
-- [ ] Huernia — _Huernia zebrina_ — alias : Fleur citron
-- [ ] Mandevilla boliviensis — _Mandevilla boliviensis_
-- [ ] Pachypodium brevicaule — _Pachypodium brevicaule_
-- [ ] Pachypodium geayi — _Pachypodium geayi_
-- [ ] Pachypodium lamerei — _Pachypodium lamerei_ — alias : Palmier de Madagascar
-- [ ] Stapelia — _Stapelia grandiflora_ — alias : Fleur étoile
-- [ ] Stephanotis — _Stephanotis floribunda_ — alias : Jasmin de Madagascar
-
-### Probablement à retirer (52)
-
-- [ ] Ceropegia africana — _Ceropegia africana_
-- [ ] Ceropegia debilis — _Ceropegia debilis_
-- [ ] Ceropegia fusca — _Ceropegia fusca_
-- [ ] Ceropegia linearis — _Ceropegia linearis_
-- [ ] Ceropegia rupicola — _Ceropegia rupicola_
-- [ ] Dischidia hirsuta — _Dischidia hirsuta_
-- [ ] Dischidia imbricata — _Dischidia imbricata_
-- [ ] Dischidia oiantha — _Dischidia oiantha_
-- [ ] Dischidia pectinoides — _Dischidia pectinoides_
-- [ ] Dischidia platyphylla — _Dischidia platyphylla_
-- [ ] Dischidia Ruscifolia Variegata — _Dischidia ruscifolia 'Variegata'_
-- [ ] Dischidia vidalii — _Dischidia vidalii_
-- [ ] Hoya australis — _Hoya australis_
-- [ ] Hoya burtoniae — _Hoya burtoniae_
-- [ ] Hoya carnosa Variegata — _Hoya carnosa 'Variegata'_
-- [ ] Hoya caudata — _Hoya caudata_
-- [ ] Hoya Chelsea — _Hoya carnosa 'Chelsea'_
-- [ ] Hoya crassicaulis — _Hoya crassicaulis_
-- [ ] Hoya cumingiana — _Hoya cumingiana_
-- [ ] Hoya curtisii — _Hoya curtisii_
-- [ ] Hoya finlaysonii — _Hoya finlaysonii_
-- [ ] Hoya fungii — _Hoya fungii_
-- [ ] Hoya heuschkeliana — _Hoya heuschkeliana_
-- [ ] Hoya imperialis — _Hoya imperialis_
-- [ ] Hoya kentiana — _Hoya kentiana_
-- [ ] Hoya kerrii Splash — _Hoya kerrii 'Splash'_
-- [ ] Hoya Krimson Princess — _Hoya carnosa 'Krimson Princess'_
-- [ ] Hoya lacunosa — _Hoya lacunosa_
-- [ ] Hoya latifolia — _Hoya latifolia_
-- [ ] Hoya lauterbachii — _Hoya lauterbachii_
-- [ ] Hoya linearis — _Hoya linearis_
-- [ ] Hoya Lisa — _Hoya 'Lisa'_
-- [ ] Hoya macrophylla — _Hoya macrophylla_
-- [ ] Hoya Mathilde — _Hoya 'Mathilde'_
-- [ ] Hoya meliflua — _Hoya meliflua_
-- [ ] Hoya Memoria — _Hoya 'Memoria'_
-- [ ] Hoya mindorensis — _Hoya mindorensis_
-- [ ] Hoya obovata — _Hoya obovata_
-- [ ] Hoya pachyclada — _Hoya pachyclada_
-- [ ] Hoya parasitica — _Hoya parasitica_
-- [ ] Hoya Pot of Gold — _Hoya 'Pot of Gold'_
-- [ ] Hoya pubicalyx — _Hoya pubicalyx_
-- [ ] Hoya Red Buttons — _Hoya pubicalyx 'Red Buttons'_
-- [ ] Hoya retusa — _Hoya retusa_
-- [ ] Hoya Rosita — _Hoya 'Rosita'_
-- [ ] Hoya serpens — _Hoya serpens_
-- [ ] Hoya sigillatis — _Hoya sigillatis_
-- [ ] Hoya Silver Pink — _Hoya pubicalyx 'Silver Pink'_
-- [ ] Hoya Sunrise — _Hoya 'Sunrise'_
-- [ ] Hoya Sweetheart — _Hoya kerrii 'Sweetheart'_
-- [ ] Hoya verticillata — _Hoya verticillata_
-- [ ] Hoya wayetii — _Hoya wayetii_
-
-### Courant (5)
-
-- [ ] Hoya carnosa — _Hoya carnosa_
-- [ ] Hoya kerrii — _Hoya kerrii_
-- [ ] Mandevilla amabilis — _Mandevilla × amabilis_
-- [ ] Orbea — _Orbea variegata_
-- [ ] Rose du désert — _Adenium obesum_
+? | Ceropegia africana | Ceropegia africana | | ceropegia-africana
+? | Ceropegia debilis | Ceropegia debilis | | ceropegia-debilis
+? | Ceropegia fusca | Ceropegia fusca | | ceropegia-fusca
+? | Ceropegia linearis | Ceropegia linearis | | ceropegia-linearis
+? | Ceropegia Pink Heart | Ceropegia woodii 'Pink Heart' | | ceropegia-woodii-pink-heart
+? | Ceropegia rupicola | Ceropegia rupicola | | ceropegia-rupicola
+? | Collier de cœurs | Ceropegia woodii | Chaîne de cœurs; String of hearts | ceropegia-woodii
+? | Collier de cœurs panaché | Ceropegia woodii 'Variegata' | | ceropegia-woodii-variegata
+? | Dischidia hirsuta | Dischidia hirsuta | | dischidia-hirsuta
+? | Dischidia imbricata | Dischidia imbricata | | dischidia-imbricata
+? | Dischidia nummularia | Dischidia nummularia | Collier de pièces | dischidia-nummularia
+? | Dischidia oiantha | Dischidia oiantha | | dischidia-oiantha
+? | Dischidia ovata | Dischidia ovata | Dischidia pastèque | dischidia-ovata
+? | Dischidia pectinoides | Dischidia pectinoides | | dischidia-pectinoides
+? | Dischidia platyphylla | Dischidia platyphylla | | dischidia-platyphylla
+? | Dischidia ruscifolia | Dischidia ruscifolia | Million de cœurs | dischidia-ruscifolia
+? | Dischidia Ruscifolia Variegata | Dischidia ruscifolia 'Variegata' | | dischidia-ruscifolia-variegata
+? | Dischidia vidalii | Dischidia vidalii | | dischidia-vidalii
+? | Hoya australis | Hoya australis | | hoya-australis
+? | Hoya bella | Hoya lanceolata subsp bella | | hoya-lanceolata-subsp-bella
+? | Hoya burtoniae | Hoya burtoniae | | hoya-burtoniae
+? | Hoya carnosa | Hoya carnosa | | hoya-carnosa
+? | Hoya carnosa Variegata | Hoya carnosa 'Variegata' | | hoya-carnosa-variegata
+? | Hoya caudata | Hoya caudata | | hoya-caudata
+? | Hoya Chelsea | Hoya carnosa 'Chelsea' | | hoya-carnosa-chelsea
+? | Hoya Compacta | Hoya carnosa 'Compacta' | Hoya Hindu rope | hoya-carnosa-compacta
+? | Hoya crassicaulis | Hoya crassicaulis | | hoya-crassicaulis
+? | Hoya cumingiana | Hoya cumingiana | | hoya-cumingiana
+? | Hoya curtisii | Hoya curtisii | | hoya-curtisii
+? | Hoya finlaysonii | Hoya finlaysonii | | hoya-finlaysonii
+? | Hoya fungii | Hoya fungii | | hoya-fungii
+? | Hoya heuschkeliana | Hoya heuschkeliana | | hoya-heuschkeliana
+? | Hoya imperialis | Hoya imperialis | | hoya-imperialis
+? | Hoya kentiana | Hoya kentiana | | hoya-kentiana
+? | Hoya kerrii | Hoya kerrii | | hoya-kerrii
+? | Hoya kerrii Splash | Hoya kerrii 'Splash' | | hoya-kerrii-splash
+? | Hoya kerrii Variegata | Hoya kerrii 'Variegata' | Hoya cœur panaché | hoya-kerrii-variegata
+? | Hoya Krimson Princess | Hoya carnosa 'Krimson Princess' | | hoya-carnosa-krimson-princess
+? | Hoya Krimson Queen | Hoya carnosa 'Krimson Queen' | Hoya Tricolor | hoya-carnosa-krimson-queen
+? | Hoya lacunosa | Hoya lacunosa | | hoya-lacunosa
+? | Hoya latifolia | Hoya latifolia | | hoya-latifolia
+? | Hoya lauterbachii | Hoya lauterbachii | | hoya-lauterbachii
+? | Hoya linearis | Hoya linearis | | hoya-linearis
+? | Hoya Lisa | Hoya 'Lisa' | | hoya-lisa
+? | Hoya macrophylla | Hoya macrophylla | | hoya-macrophylla
+? | Hoya Mathilde | Hoya 'Mathilde' | | hoya-mathilde
+? | Hoya meliflua | Hoya meliflua | | hoya-meliflua
+? | Hoya Memoria | Hoya 'Memoria' | | hoya-memoria
+? | Hoya mindorensis | Hoya mindorensis | | hoya-mindorensis
+? | Hoya multiflora | Hoya multiflora | Hoya étoile filante | hoya-multiflora
+? | Hoya obovata | Hoya obovata | | hoya-obovata
+? | Hoya pachyclada | Hoya pachyclada | | hoya-pachyclada
+? | Hoya parasitica | Hoya parasitica | | hoya-parasitica
+? | Hoya polyneura | Hoya polyneura | Hoya poisson | hoya-polyneura
+? | Hoya Pot of Gold | Hoya 'Pot of Gold' | | hoya-pot-of-gold
+? | Hoya pubicalyx | Hoya pubicalyx | | hoya-pubicalyx
+? | Hoya Red Buttons | Hoya pubicalyx 'Red Buttons' | | hoya-pubicalyx-red-buttons
+? | Hoya retusa | Hoya retusa | | hoya-retusa
+? | Hoya Rosita | Hoya 'Rosita' | | hoya-rosita
+? | Hoya serpens | Hoya serpens | | hoya-serpens
+? | Hoya sigillatis | Hoya sigillatis | | hoya-sigillatis
+? | Hoya Silver Pink | Hoya pubicalyx 'Silver Pink' | | hoya-pubicalyx-silver-pink
+? | Hoya Sunrise | Hoya 'Sunrise' | | hoya-sunrise
+? | Hoya Sweetheart | Hoya kerrii 'Sweetheart' | | hoya-kerrii-sweetheart
+? | Hoya verticillata | Hoya verticillata | | hoya-verticillata
+? | Hoya wayetii | Hoya wayetii | | hoya-wayetii
+? | Huernia | Huernia zebrina | Fleur citron | huernia-zebrina
+? | Mandevilla amabilis | Mandevilla × amabilis | | mandevilla-amabilis
+? | Mandevilla boliviensis | Mandevilla boliviensis | | mandevilla-boliviensis
+? | Orbea | Orbea variegata | | orbea-variegata
+? | Pachypodium brevicaule | Pachypodium brevicaule | | pachypodium-brevicaule
+? | Pachypodium geayi | Pachypodium geayi | | pachypodium-geayi
+? | Pachypodium lamerei | Pachypodium lamerei | Palmier de Madagascar | pachypodium-lamerei
+? | Rose du désert | Adenium obesum | | adenium-obesum
+? | Stapelia | Stapelia grandiflora | Fleur étoile | stapelia-grandiflora
+? | Stephanotis | Stephanotis floribunda | Jasmin de Madagascar | stephanotis-floribunda
 
 ## Crassulaceae (71)
 
-### Incertain (33)
-
-- [ ] Aeonium Kiwi — _Aeonium 'Kiwi'_
-- [ ] Aeonium Mint Saucer — _Aeonium 'Mint Saucer'_
-- [ ] Aeonium soucoupe — _Aeonium tabuliforme_ — alias : Aeonium plat
-- [ ] Aeonium Sunburst — _Aeonium arboreum 'Sunburst'_
-- [ ] Aeonium Zwartkop — _Aeonium arboreum 'Zwartkop'_
-- [ ] Arbre de jade Gollum — _Crassula ovata 'Gollum'_ — alias : Doigts de Shrek
-- [ ] Crassula arborescens — _Crassula arborescens_ — alias : Arbre d'argent
-- [ ] Crassula muscosa — _Crassula muscosa_ — alias : Crassula fermeture éclair
-- [ ] Crassula perforata — _Crassula perforata_ — alias : Collier de boutons
-- [ ] Crassula rupestris — _Crassula rupestris_ — alias : Chapelet de perles
-- [ ] Echeveria agavoides — _Echeveria agavoides_ — alias : Echeveria agave
-- [ ] Echeveria pulvinata — _Echeveria pulvinata_ — alias : Echeveria chenille
-- [ ] Graptopetalum Moonglow — _Graptopetalum 'Moonglow'_
-- [ ] Graptopetalum paraguayense — _Graptopetalum paraguayense_ — alias : Plante fantôme
-- [ ] Graptoveria Fred Ives — _Graptoveria 'Fred Ives'_
-- [ ] Graptoveria Opalina — _Graptoveria 'Opalina'_
-- [ ] Kalanchoé — _Kalanchoe blossfeldiana_
-- [ ] Kalanchoe delagoensis — _Kalanchoe delagoensis_ — alias : Kalanchoé tubuleux
-- [ ] Kalanchoé feuille de vie — _Kalanchoe pinnata_ — alias : Bryophyllum pinnatum
-- [ ] Kalanchoé feutre — _Kalanchoe beharensis_ — alias : Oreilles d'éléphant feutrées
-- [ ] Kalanchoe marmorata — _Kalanchoe marmorata_ — alias : Kalanchoe marbré
-- [ ] Kalanchoé mère de milliers — _Kalanchoe daigremontiana_ — alias : Mère de milliers
-- [ ] Kalanchoe orgyalis — _Kalanchoe orgyalis_ — alias : Kalanchoé cuivré
-- [ ] Kalanchoé raquette — _Kalanchoe luciae_ — alias : Kalanchoe thyrsiflora
-- [ ] Kalanchoé tomenteux — _Kalanchoe tomentosa_ — alias : Plante panda
-- [ ] Pachyphytum compactum — _Pachyphytum compactum_
-- [ ] Pachyphytum oviferum — _Pachyphytum oviferum_ — alias : Pierre de lune
-- [ ] Queue d'âne — _Sedum morganianum_ — alias : Queue de burro
-- [ ] Sedum adolphi — _Sedum adolphi_ — alias : Sedum feuilles dorées
-- [ ] Sedum Angelina — _Sedum rupestre 'Angelina'_
-- [ ] Sedum Burrito — _Sedum morganianum 'Burrito'_
-- [ ] Sedum pachyphyllum — _Sedum pachyphyllum_ — alias : Sedum doigts de jade
-- [ ] Sedum rubrotinctum — _Sedum rubrotinctum_ — alias : Haricots de gelée
-
-### Probablement à retirer (35)
-
-- [ ] Aeonium arboreum — _Aeonium arboreum_
-- [ ] Aeonium canariense — _Aeonium canariense_
-- [ ] Aeonium decorum — _Aeonium decorum_
-- [ ] Aeonium haworthii — _Aeonium haworthii_
-- [ ] Arbre de jade Hobbit — _Crassula ovata 'Hobbit'_
-- [ ] Arbre de jade Sunset — _Crassula ovata 'Hummels Sunset'_
-- [ ] Crassula Buddha's Temple — _Crassula 'Buddhas Temple'_
-- [ ] Crassula Calico Kitten — _Crassula pellucida 'Variegata'_
-- [ ] Crassula capitella — _Crassula capitella 'Campfire'_
-- [ ] Crassula Ivory Pagoda — _Crassula 'Ivory Pagoda'_
-- [ ] Crassula Springtime — _Crassula 'Springtime'_
-- [ ] Crassula tetragona — _Crassula tetragona_
-- [ ] Echeveria Afterglow — _Echeveria 'Afterglow'_
-- [ ] Echeveria Black Knight — _Echeveria 'Black Knight'_
-- [ ] Echeveria Black Prince — _Echeveria 'Black Prince'_
-- [ ] Echeveria Blue Sky — _Echeveria 'Blue Sky'_
-- [ ] Echeveria colorata — _Echeveria colorata_
-- [ ] Echeveria derenbergii — _Echeveria derenbergii_
-- [ ] Echeveria Doris Taylor — _Echeveria 'Doris Taylor'_
-- [ ] Echeveria laui — _Echeveria laui_
-- [ ] Echeveria lilacina — _Echeveria lilacina_
-- [ ] Echeveria Lola — _Echeveria 'Lola'_
-- [ ] Echeveria peacockii — _Echeveria peacockii_
-- [ ] Echeveria Perle von Nürnberg — _Echeveria 'Perle von Nürnberg'_
-- [ ] Echeveria Pink Frills — _Echeveria shaviana 'Pink Frills'_
-- [ ] Echeveria purpusorum — _Echeveria purpusorum_
-- [ ] Echeveria secunda — _Echeveria secunda_
-- [ ] Echeveria setosa — _Echeveria setosa_
-- [ ] Echeveria Topsy Turvy — _Echeveria runyonii 'Topsy Turvy'_
-- [ ] Echeveria Violet Queen — _Echeveria 'Violet Queen'_
-- [ ] Kalanchoe Calandiva — _Kalanchoe blossfeldiana 'Calandiva'_
-- [ ] Kalanchoe fedtschenkoi — _Kalanchoe fedtschenkoi_
-- [ ] Kalanchoe humilis — _Kalanchoe humilis_
-- [ ] Kalanchoe laetivirens — _Kalanchoe laetivirens_
-- [ ] Kalanchoe manginii — _Kalanchoe manginii_
-
-### Courant (3)
-
-- [ ] Arbre de jade — _Crassula ovata_
-- [ ] Echeveria — _Echeveria elegans_
-- [ ] Pachyveria — _Pachyveria glauca_
+? | Aeonium arboreum | Aeonium arboreum | | aeonium-arboreum
+? | Aeonium canariense | Aeonium canariense | | aeonium-canariense
+? | Aeonium decorum | Aeonium decorum | | aeonium-decorum
+? | Aeonium haworthii | Aeonium haworthii | | aeonium-haworthii
+? | Aeonium Kiwi | Aeonium 'Kiwi' | | aeonium-kiwi
+? | Aeonium Mint Saucer | Aeonium 'Mint Saucer' | | aeonium-mint-saucer
+? | Aeonium soucoupe | Aeonium tabuliforme | Aeonium plat | aeonium-tabuliforme
+? | Aeonium Sunburst | Aeonium arboreum 'Sunburst' | | aeonium-arboreum-sunburst
+? | Aeonium Zwartkop | Aeonium arboreum 'Zwartkop' | | aeonium-arboreum-zwartkop
+? | Arbre de jade | Crassula ovata | | crassula-ovata
+? | Arbre de jade Gollum | Crassula ovata 'Gollum' | Doigts de Shrek | crassula-ovata-gollum
+? | Arbre de jade Hobbit | Crassula ovata 'Hobbit' | | crassula-ovata-hobbit
+? | Arbre de jade Sunset | Crassula ovata 'Hummels Sunset' | | crassula-ovata-hummels-sunset
+? | Crassula arborescens | Crassula arborescens | Arbre d'argent | crassula-arborescens
+? | Crassula Buddha's Temple | Crassula 'Buddhas Temple' | | crassula-buddhas-temple
+? | Crassula Calico Kitten | Crassula pellucida 'Variegata' | | crassula-pellucida-variegata
+? | Crassula capitella | Crassula capitella 'Campfire' | | crassula-capitella-campfire
+? | Crassula Ivory Pagoda | Crassula 'Ivory Pagoda' | | crassula-ivory-pagoda
+? | Crassula muscosa | Crassula muscosa | Crassula fermeture éclair | crassula-muscosa
+? | Crassula perforata | Crassula perforata | Collier de boutons | crassula-perforata
+? | Crassula rupestris | Crassula rupestris | Chapelet de perles | crassula-rupestris
+? | Crassula Springtime | Crassula 'Springtime' | | crassula-springtime
+? | Crassula tetragona | Crassula tetragona | | crassula-tetragona
+? | Echeveria | Echeveria elegans | | echeveria-elegans
+? | Echeveria Afterglow | Echeveria 'Afterglow' | | echeveria-afterglow
+? | Echeveria agavoides | Echeveria agavoides | Echeveria agave | echeveria-agavoides
+? | Echeveria Black Knight | Echeveria 'Black Knight' | | echeveria-black-knight
+? | Echeveria Black Prince | Echeveria 'Black Prince' | | echeveria-black-prince
+? | Echeveria Blue Sky | Echeveria 'Blue Sky' | | echeveria-blue-sky
+? | Echeveria colorata | Echeveria colorata | | echeveria-colorata
+? | Echeveria derenbergii | Echeveria derenbergii | | echeveria-derenbergii
+? | Echeveria Doris Taylor | Echeveria 'Doris Taylor' | | echeveria-doris-taylor
+? | Echeveria laui | Echeveria laui | | echeveria-laui
+? | Echeveria lilacina | Echeveria lilacina | | echeveria-lilacina
+? | Echeveria Lola | Echeveria 'Lola' | | echeveria-lola
+? | Echeveria peacockii | Echeveria peacockii | | echeveria-peacockii
+? | Echeveria Perle von Nürnberg | Echeveria 'Perle von Nürnberg' | | echeveria-perle-von-nurnberg
+? | Echeveria Pink Frills | Echeveria shaviana 'Pink Frills' | | echeveria-shaviana-pink-frills
+? | Echeveria pulvinata | Echeveria pulvinata | Echeveria chenille | echeveria-pulvinata
+? | Echeveria purpusorum | Echeveria purpusorum | | echeveria-purpusorum
+? | Echeveria secunda | Echeveria secunda | | echeveria-secunda
+? | Echeveria setosa | Echeveria setosa | | echeveria-setosa
+? | Echeveria Topsy Turvy | Echeveria runyonii 'Topsy Turvy' | | echeveria-runyonii-topsy-turvy
+? | Echeveria Violet Queen | Echeveria 'Violet Queen' | | echeveria-violet-queen
+? | Graptopetalum Moonglow | Graptopetalum 'Moonglow' | | graptopetalum-moonglow
+? | Graptopetalum paraguayense | Graptopetalum paraguayense | Plante fantôme | graptopetalum-paraguayense
+? | Graptoveria Fred Ives | Graptoveria 'Fred Ives' | | graptoveria-fred-ives
+? | Graptoveria Opalina | Graptoveria 'Opalina' | | graptoveria-opalina
+? | Kalanchoé | Kalanchoe blossfeldiana | | kalanchoe-blossfeldiana
+? | Kalanchoe Calandiva | Kalanchoe blossfeldiana 'Calandiva' | | kalanchoe-blossfeldiana-calandiva
+? | Kalanchoe delagoensis | Kalanchoe delagoensis | Kalanchoé tubuleux | kalanchoe-delagoensis
+? | Kalanchoe fedtschenkoi | Kalanchoe fedtschenkoi | | kalanchoe-fedtschenkoi
+? | Kalanchoé feuille de vie | Kalanchoe pinnata | Bryophyllum pinnatum | kalanchoe-pinnata
+? | Kalanchoé feutre | Kalanchoe beharensis | Oreilles d'éléphant feutrées | kalanchoe-beharensis
+? | Kalanchoe humilis | Kalanchoe humilis | | kalanchoe-humilis
+? | Kalanchoe laetivirens | Kalanchoe laetivirens | | kalanchoe-laetivirens
+? | Kalanchoe manginii | Kalanchoe manginii | | kalanchoe-manginii
+? | Kalanchoe marmorata | Kalanchoe marmorata | Kalanchoe marbré | kalanchoe-marmorata
+? | Kalanchoé mère de milliers | Kalanchoe daigremontiana | Mère de milliers | kalanchoe-daigremontiana
+? | Kalanchoe orgyalis | Kalanchoe orgyalis | Kalanchoé cuivré | kalanchoe-orgyalis
+? | Kalanchoé raquette | Kalanchoe luciae | Kalanchoe thyrsiflora | kalanchoe-luciae
+? | Kalanchoé tomenteux | Kalanchoe tomentosa | Plante panda | kalanchoe-tomentosa
+? | Pachyphytum compactum | Pachyphytum compactum | | pachyphytum-compactum
+? | Pachyphytum oviferum | Pachyphytum oviferum | Pierre de lune | pachyphytum-oviferum
+? | Pachyveria | Pachyveria glauca | | pachyveria-glauca
+? | Queue d'âne | Sedum morganianum | Queue de burro | sedum-morganianum
+? | Sedum adolphi | Sedum adolphi | Sedum feuilles dorées | sedum-adolphi
+? | Sedum Angelina | Sedum rupestre 'Angelina' | | sedum-rupestre-angelina
+? | Sedum Burrito | Sedum morganianum 'Burrito' | | sedum-morganianum-burrito
+? | Sedum pachyphyllum | Sedum pachyphyllum | Sedum doigts de jade | sedum-pachyphyllum
+? | Sedum rubrotinctum | Sedum rubrotinctum | Haricots de gelée | sedum-rubrotinctum
 
 ## Cactaceae (68)
 
-### Incertain (28)
-
-- [ ] Astrophytum asterias — _Astrophytum asterias_ — alias : Cactus oursin de mer
-- [ ] Astrophytum capricorne — _Astrophytum capricorne_
-- [ ] Astrophytum ornatum — _Astrophytum ornatum_
-- [ ] Cactus arête de poisson — _Disocactus anguliger_ — alias : Épiphyllum arête de poisson
-- [ ] Cactus coussin de belle-mère — _Echinocactus grusonii_ — alias : Siège de belle-mère
-- [ ] Cactus de Pâques — _Hatiora gaertneri_ — alias : Rhipsalidopsis
-- [ ] Cactus lune — _Gymnocalycium mihanovichii 'Hibotan'_ — alias : Moon cactus
-- [ ] Cactus os de danseur — _Hatiora salicornioides_ — alias : Dancing bones
-- [ ] Cactus rat queue — _Aporocactus flagelliformis_ — alias : Queue de rat
-- [ ] Cactus vieillard — _Cephalocereus senilis_ — alias : Tête de vieillard
-- [ ] Cereus Monstruosus — _Cereus peruvianus 'Monstruosus'_
-- [ ] Cierge spiralé — _Cereus forbesii 'Spiralis'_
-- [ ] Disocactus ackermannii — _Disocactus ackermannii_ — alias : Cactus orchidée
-- [ ] Épiphyllum — _Epiphyllum oxypetalum_ — alias : Reine de la nuit
-- [ ] Gymnocalycium damsii — _Gymnocalycium damsii_
-- [ ] Mammillaria bocasana — _Mammillaria bocasana_ — alias : Cactus pelote
-- [ ] Mammillaria elongata — _Mammillaria elongata_ — alias : Cactus doigt de dame
-- [ ] Mammillaria hahniana — _Mammillaria hahniana_ — alias : Cactus vieille femme
-- [ ] Mammillaria plumosa — _Mammillaria plumosa_ — alias : Mammillaria plumeux
-- [ ] Opuntia ficus-indica — _Opuntia ficus-indica_ — alias : Nopal, Figue de Barbarie
-- [ ] Parodia leninghausii — _Parodia leninghausii_ — alias : Coussin de belle-mère jaune
-- [ ] Parodia magnifica — _Parodia magnifica_ — alias : Cactus boule bleue
-- [ ] Pitaya — _Selenicereus undatus_ — alias : Fruit du dragon
-- [ ] Rebutia pygmaea — _Rebutia pygmaea_
-- [ ] Rhipsalis baccifera — _Rhipsalis baccifera_ — alias : Cactus gui
-- [ ] Rhipsalis cereuscula — _Rhipsalis cereuscula_ — alias : Cactus corail
-- [ ] Rhipsalis paradoxa — _Rhipsalis paradoxa_ — alias : Cactus chaîne
-- [ ] Selenicereus grandiflorus — _Selenicereus grandiflorus_ — alias : Cierge à grandes fleurs
-
-### Probablement à retirer (25)
-
-- [ ] Mammillaria prolifera — _Mammillaria prolifera_
-- [ ] Mammillaria spinosissima — _Mammillaria spinosissima_
-- [ ] Rhipsalis burchellii — _Rhipsalis burchellii_
-- [ ] Rhipsalis campos-portoana — _Rhipsalis campos-portoana_
-- [ ] Rhipsalis capilliformis — _Rhipsalis capilliformis_
-- [ ] Rhipsalis cassutha — _Rhipsalis cassutha_
-- [ ] Rhipsalis clavata — _Rhipsalis clavata_
-- [ ] Rhipsalis crispata — _Rhipsalis crispata_
-- [ ] Rhipsalis dissimilis — _Rhipsalis dissimilis_
-- [ ] Rhipsalis elliptica — _Rhipsalis elliptica_
-- [ ] Rhipsalis ewaldiana — _Rhipsalis ewaldiana_
-- [ ] Rhipsalis goebeliana — _Rhipsalis goebeliana_
-- [ ] Rhipsalis grandiflora — _Rhipsalis grandiflora_
-- [ ] Rhipsalis heteroclada — _Rhipsalis heteroclada_
-- [ ] Rhipsalis lindbergiana — _Rhipsalis lindbergiana_
-- [ ] Rhipsalis mesembryanthemoides — _Rhipsalis mesembryanthemoides_
-- [ ] Rhipsalis micrantha — _Rhipsalis micrantha_
-- [ ] Rhipsalis monacantha — _Rhipsalis monacantha_
-- [ ] Rhipsalis neves-armondii — _Rhipsalis neves-armondii_
-- [ ] Rhipsalis oblonga — _Rhipsalis oblonga_
-- [ ] Rhipsalis pilocarpa — _Rhipsalis pilocarpa_
-- [ ] Rhipsalis ramulosa — _Rhipsalis ramulosa_
-- [ ] Rhipsalis russellii — _Rhipsalis russellii_
-- [ ] Rhipsalis teres — _Rhipsalis teres_
-- [ ] Rhipsalis trigona — _Rhipsalis trigona_
-
-### Courant (15)
-
-- [ ] Bonnet d'évêque — _Astrophytum myriostigma_
-- [ ] Cactus de Noël — _Schlumbergera truncata_
-- [ ] Cactus de Noël Buckleyi — _Schlumbergera × buckleyi_
-- [ ] Cactus torche d'argent — _Cleistocactus strausii_
-- [ ] Cierge du Pérou — _Cereus peruvianus_
-- [ ] Echinopsis — _Echinopsis oxygona_
-- [ ] Épiphyllum hybride — _Epiphyllum × hybridum_
-- [ ] Ferocactus — _Ferocactus latispinus_
-- [ ] Gymnocalycium — _Gymnocalycium baldianum_
-- [ ] Lobivia — _Lobivia arachnacantha_
-- [ ] Oreilles de lapin — _Opuntia microdasys_ — alias : Cactus oreilles de lapin
-- [ ] Parodia — _Parodia penicillata_
-- [ ] Pilosocereus — _Pilosocereus pachycladus_
-- [ ] Rebutia — _Rebutia minuscula_
-- [ ] Rhipsalis houlletiana — _Lepismium houlletianum_
+? | Astrophytum asterias | Astrophytum asterias | Cactus oursin de mer | astrophytum-asterias
+? | Astrophytum capricorne | Astrophytum capricorne | | astrophytum-capricorne
+? | Astrophytum ornatum | Astrophytum ornatum | | astrophytum-ornatum
+? | Bonnet d'évêque | Astrophytum myriostigma | | astrophytum-myriostigma
+? | Cactus arête de poisson | Disocactus anguliger | Épiphyllum arête de poisson | disocactus-anguliger
+? | Cactus coussin de belle-mère | Echinocactus grusonii | Siège de belle-mère | echinocactus-grusonii
+? | Cactus de Noël | Schlumbergera truncata | | schlumbergera-truncata
+? | Cactus de Noël Buckleyi | Schlumbergera × buckleyi | | schlumbergera-buckleyi
+? | Cactus de Pâques | Hatiora gaertneri | Rhipsalidopsis | hatiora-gaertneri
+? | Cactus lune | Gymnocalycium mihanovichii 'Hibotan' | Moon cactus | gymnocalycium-mihanovichii-hibotan
+? | Cactus os de danseur | Hatiora salicornioides | Dancing bones | hatiora-salicornioides
+? | Cactus rat queue | Aporocactus flagelliformis | Queue de rat | aporocactus-flagelliformis
+? | Cactus torche d'argent | Cleistocactus strausii | | cleistocactus-strausii
+? | Cactus vieillard | Cephalocereus senilis | Tête de vieillard | cephalocereus-senilis
+? | Cereus Monstruosus | Cereus peruvianus 'Monstruosus' | | cereus-peruvianus-monstruosus
+? | Cierge du Pérou | Cereus peruvianus | | cereus-peruvianus
+? | Cierge spiralé | Cereus forbesii 'Spiralis' | | cereus-forbesii-spiralis
+? | Disocactus ackermannii | Disocactus ackermannii | Cactus orchidée | disocactus-ackermannii
+? | Echinopsis | Echinopsis oxygona | | echinopsis-oxygona
+? | Épiphyllum | Epiphyllum oxypetalum | Reine de la nuit | epiphyllum-oxypetalum
+? | Épiphyllum hybride | Epiphyllum × hybridum | | epiphyllum-hybridum
+? | Ferocactus | Ferocactus latispinus | | ferocactus-latispinus
+? | Gymnocalycium | Gymnocalycium baldianum | | gymnocalycium-baldianum
+? | Gymnocalycium damsii | Gymnocalycium damsii | | gymnocalycium-damsii
+? | Lobivia | Lobivia arachnacantha | | lobivia-arachnacantha
+? | Mammillaria bocasana | Mammillaria bocasana | Cactus pelote | mammillaria-bocasana
+? | Mammillaria elongata | Mammillaria elongata | Cactus doigt de dame | mammillaria-elongata
+? | Mammillaria hahniana | Mammillaria hahniana | Cactus vieille femme | mammillaria-hahniana
+? | Mammillaria plumosa | Mammillaria plumosa | Mammillaria plumeux | mammillaria-plumosa
+? | Mammillaria prolifera | Mammillaria prolifera | | mammillaria-prolifera
+? | Mammillaria spinosissima | Mammillaria spinosissima | | mammillaria-spinosissima
+? | Opuntia ficus-indica | Opuntia ficus-indica | Nopal; Figue de Barbarie | opuntia-ficus-indica
+? | Oreilles de lapin | Opuntia microdasys | Cactus oreilles de lapin | opuntia-microdasys
+? | Parodia | Parodia penicillata | | parodia-penicillata
+? | Parodia leninghausii | Parodia leninghausii | Coussin de belle-mère jaune | parodia-leninghausii
+? | Parodia magnifica | Parodia magnifica | Cactus boule bleue | parodia-magnifica
+? | Pilosocereus | Pilosocereus pachycladus | | pilosocereus-pachycladus
+? | Pitaya | Selenicereus undatus | Fruit du dragon | selenicereus-undatus
+? | Rebutia | Rebutia minuscula | | rebutia-minuscula
+? | Rebutia pygmaea | Rebutia pygmaea | | rebutia-pygmaea
+? | Rhipsalis baccifera | Rhipsalis baccifera | Cactus gui | rhipsalis-baccifera
+? | Rhipsalis burchellii | Rhipsalis burchellii | | rhipsalis-burchellii
+? | Rhipsalis campos-portoana | Rhipsalis campos-portoana | | rhipsalis-campos-portoana
+? | Rhipsalis capilliformis | Rhipsalis capilliformis | | rhipsalis-capilliformis
+? | Rhipsalis cassutha | Rhipsalis cassutha | | rhipsalis-cassutha
+? | Rhipsalis cereuscula | Rhipsalis cereuscula | Cactus corail | rhipsalis-cereuscula
+? | Rhipsalis clavata | Rhipsalis clavata | | rhipsalis-clavata
+? | Rhipsalis crispata | Rhipsalis crispata | | rhipsalis-crispata
+? | Rhipsalis dissimilis | Rhipsalis dissimilis | | rhipsalis-dissimilis
+? | Rhipsalis elliptica | Rhipsalis elliptica | | rhipsalis-elliptica
+? | Rhipsalis ewaldiana | Rhipsalis ewaldiana | | rhipsalis-ewaldiana
+? | Rhipsalis goebeliana | Rhipsalis goebeliana | | rhipsalis-goebeliana
+? | Rhipsalis grandiflora | Rhipsalis grandiflora | | rhipsalis-grandiflora
+? | Rhipsalis heteroclada | Rhipsalis heteroclada | | rhipsalis-heteroclada
+? | Rhipsalis houlletiana | Lepismium houlletianum | | lepismium-houlletianum
+? | Rhipsalis lindbergiana | Rhipsalis lindbergiana | | rhipsalis-lindbergiana
+? | Rhipsalis mesembryanthemoides | Rhipsalis mesembryanthemoides | | rhipsalis-mesembryanthemoides
+? | Rhipsalis micrantha | Rhipsalis micrantha | | rhipsalis-micrantha
+? | Rhipsalis monacantha | Rhipsalis monacantha | | rhipsalis-monacantha
+? | Rhipsalis neves-armondii | Rhipsalis neves-armondii | | rhipsalis-neves-armondii
+? | Rhipsalis oblonga | Rhipsalis oblonga | | rhipsalis-oblonga
+? | Rhipsalis paradoxa | Rhipsalis paradoxa | Cactus chaîne | rhipsalis-paradoxa
+? | Rhipsalis pilocarpa | Rhipsalis pilocarpa | | rhipsalis-pilocarpa
+? | Rhipsalis ramulosa | Rhipsalis ramulosa | | rhipsalis-ramulosa
+? | Rhipsalis russellii | Rhipsalis russellii | | rhipsalis-russellii
+? | Rhipsalis teres | Rhipsalis teres | | rhipsalis-teres
+? | Rhipsalis trigona | Rhipsalis trigona | | rhipsalis-trigona
+? | Selenicereus grandiflorus | Selenicereus grandiflorus | Cierge à grandes fleurs | selenicereus-grandiflorus
 
 ## Orchidaceae (48)
 
-### Incertain (27)
-
-- [ ] Angraecum — _Angraecum sesquipedale_ — alias : Étoile de Bethléem
-- [ ] Angraecum eburneum — _Angraecum eburneum_
-- [ ] Brassavola — _Brassavola nodosa_ — alias : Dame de la nuit
-- [ ] Brassia — _Brassia verrucosa_ — alias : Orchidée araignée
-- [ ] Cattleya — _Cattleya labiata_ — alias : Orchidée corsage
-- [ ] Cattleya aclandiae — _Cattleya aclandiae_
-- [ ] Cattleya intermedia — _Cattleya intermedia_
-- [ ] Cattleya trianae — _Cattleya trianae_
-- [ ] Cattleya walkeriana — _Cattleya walkeriana_
-- [ ] Coelogyne — _Coelogyne cristata_ — alias : Orchidée neige
-- [ ] Cymbidium — _Cymbidium hybride_ — alias : Orchidée bateau
-- [ ] Dendrobium Berry Oda — _Dendrobium 'Berry Oda'_
-- [ ] Epidendrum — _Epidendrum radicans_ — alias : Orchidée réséda
-- [ ] Goodyera — _Goodyera pubescens_ — alias : Orchidée feuilles de dentelle
-- [ ] Ludisia discolor — _Ludisia discolor_ — alias : Orchidée bijou
-- [ ] Macodes petola — _Macodes petola_ — alias : Orchidée bijou dorée
-- [ ] Miltoniopsis — _Miltoniopsis vexillaria_ — alias : Orchidée pensée
-- [ ] Oncidium — _Oncidium sphacelatum_ — alias : Orchidée danseuse
-- [ ] Oncidium Sharry Baby — _Oncidium 'Sharry Baby'_ — alias : Orchidée chocolat
-- [ ] Paphiopedilum — _Paphiopedilum insigne_ — alias : Sabot de Vénus
-- [ ] Paphiopedilum Delenatii — _Paphiopedilum delenatii_
-- [ ] Paphiopedilum maudiae — _Paphiopedilum maudiae_
-- [ ] Paphiopedilum rothschildianum — _Paphiopedilum rothschildianum_
-- [ ] Rhynchostylis — _Rhynchostylis gigantea_ — alias : Queue de renard
-- [ ] Vanda — _Vanda coerulea_ — alias : Orchidée bleue
-- [ ] Vanda Sanderiana — _Vanda sanderiana_
-- [ ] Vanda tricolor — _Vanda tricolor_
-
-### Probablement à retirer (14)
-
-- [ ] Dendrobium anosmum — _Dendrobium anosmum_
-- [ ] Dendrobium bigibbum — _Dendrobium bigibbum_
-- [ ] Dendrobium cuthbertsonii — _Dendrobium cuthbertsonii_
-- [ ] Dendrobium kingianum — _Dendrobium kingianum_
-- [ ] Dendrobium nobile — _Dendrobium nobile_
-- [ ] Dendrobium phalaenopsis — _Dendrobium phalaenopsis_
-- [ ] Phalaenopsis amabilis — _Phalaenopsis amabilis_
-- [ ] Phalaenopsis bellina — _Phalaenopsis bellina_
-- [ ] Phalaenopsis cornu-cervi — _Phalaenopsis cornu-cervi_
-- [ ] Phalaenopsis equestris — _Phalaenopsis equestris_
-- [ ] Phalaenopsis gigantea — _Phalaenopsis gigantea_
-- [ ] Phalaenopsis lueddemanniana — _Phalaenopsis lueddemanniana_
-- [ ] Phalaenopsis schilleriana — _Phalaenopsis schilleriana_
-- [ ] Phalaenopsis violacea — _Phalaenopsis violacea_
-
-### Courant (7)
-
-- [ ] Anoectochilus — _Anoectochilus roxburghii_
-- [ ] Lycaste — _Lycaste skinneri_
-- [ ] Masdevallia — _Masdevallia coccinea_
-- [ ] Orchidée papillon — _Phalaenopsis_
-- [ ] Phragmipedium — _Phragmipedium besseae_
-- [ ] Vanillier — _Vanilla planifolia_
-- [ ] Zygopetalum — _Zygopetalum maculatum_
+? | Angraecum | Angraecum sesquipedale | Étoile de Bethléem | angraecum-sesquipedale
+? | Angraecum eburneum | Angraecum eburneum | | angraecum-eburneum
+? | Anoectochilus | Anoectochilus roxburghii | | anoectochilus-roxburghii
+? | Brassavola | Brassavola nodosa | Dame de la nuit | brassavola-nodosa
+? | Brassia | Brassia verrucosa | Orchidée araignée | brassia-verrucosa
+? | Cattleya | Cattleya labiata | Orchidée corsage | cattleya-labiata
+? | Cattleya aclandiae | Cattleya aclandiae | | cattleya-aclandiae
+? | Cattleya intermedia | Cattleya intermedia | | cattleya-intermedia
+? | Cattleya trianae | Cattleya trianae | | cattleya-trianae
+? | Cattleya walkeriana | Cattleya walkeriana | | cattleya-walkeriana
+? | Coelogyne | Coelogyne cristata | Orchidée neige | coelogyne-cristata
+? | Cymbidium | Cymbidium hybride | Orchidée bateau | cymbidium-hybride
+? | Dendrobium anosmum | Dendrobium anosmum | | dendrobium-anosmum
+? | Dendrobium Berry Oda | Dendrobium 'Berry Oda' | | dendrobium-berry-oda
+? | Dendrobium bigibbum | Dendrobium bigibbum | | dendrobium-bigibbum
+? | Dendrobium cuthbertsonii | Dendrobium cuthbertsonii | | dendrobium-cuthbertsonii
+? | Dendrobium kingianum | Dendrobium kingianum | | dendrobium-kingianum
+? | Dendrobium nobile | Dendrobium nobile | | dendrobium-nobile
+? | Dendrobium phalaenopsis | Dendrobium phalaenopsis | | dendrobium-phalaenopsis
+? | Epidendrum | Epidendrum radicans | Orchidée réséda | epidendrum-radicans
+? | Goodyera | Goodyera pubescens | Orchidée feuilles de dentelle | goodyera-pubescens
+? | Ludisia discolor | Ludisia discolor | Orchidée bijou | ludisia-discolor
+? | Lycaste | Lycaste skinneri | | lycaste-skinneri
+? | Macodes petola | Macodes petola | Orchidée bijou dorée | macodes-petola
+? | Masdevallia | Masdevallia coccinea | | masdevallia-coccinea
+? | Miltoniopsis | Miltoniopsis vexillaria | Orchidée pensée | miltoniopsis-vexillaria
+? | Oncidium | Oncidium sphacelatum | Orchidée danseuse | oncidium-sphacelatum
+? | Oncidium Sharry Baby | Oncidium 'Sharry Baby' | Orchidée chocolat | oncidium-sharry-baby
+? | Orchidée papillon | Phalaenopsis | | phalaenopsis
+? | Paphiopedilum | Paphiopedilum insigne | Sabot de Vénus | paphiopedilum-insigne
+? | Paphiopedilum Delenatii | Paphiopedilum delenatii | | paphiopedilum-delenatii
+? | Paphiopedilum maudiae | Paphiopedilum maudiae | | paphiopedilum-maudiae
+? | Paphiopedilum rothschildianum | Paphiopedilum rothschildianum | | paphiopedilum-rothschildianum
+? | Phalaenopsis amabilis | Phalaenopsis amabilis | | phalaenopsis-amabilis
+? | Phalaenopsis bellina | Phalaenopsis bellina | | phalaenopsis-bellina
+? | Phalaenopsis cornu-cervi | Phalaenopsis cornu-cervi | | phalaenopsis-cornu-cervi
+? | Phalaenopsis equestris | Phalaenopsis equestris | | phalaenopsis-equestris
+? | Phalaenopsis gigantea | Phalaenopsis gigantea | | phalaenopsis-gigantea
+? | Phalaenopsis lueddemanniana | Phalaenopsis lueddemanniana | | phalaenopsis-lueddemanniana
+? | Phalaenopsis schilleriana | Phalaenopsis schilleriana | | phalaenopsis-schilleriana
+? | Phalaenopsis violacea | Phalaenopsis violacea | | phalaenopsis-violacea
+? | Phragmipedium | Phragmipedium besseae | | phragmipedium-besseae
+? | Rhynchostylis | Rhynchostylis gigantea | Queue de renard | rhynchostylis-gigantea
+? | Vanda | Vanda coerulea | Orchidée bleue | vanda-coerulea
+? | Vanda Sanderiana | Vanda sanderiana | | vanda-sanderiana
+? | Vanda tricolor | Vanda tricolor | | vanda-tricolor
+? | Vanillier | Vanilla planifolia | | vanilla-planifolia
+? | Zygopetalum | Zygopetalum maculatum | | zygopetalum-maculatum
 
 ## Asparagaceae (44)
 
-### Incertain (24)
-
-- [ ] Asparagus densiflorus — _Asparagus densiflorus 'Sprengeri'_ — alias : Asperge ornementale
-- [ ] Asparagus Myers — _Asparagus densiflorus 'Myers'_ — alias : Queue de renard asperge
-- [ ] Asparagus setaceus — _Asparagus setaceus_ — alias : Asperge plumeuse
-- [ ] Aspidistra — _Aspidistra elatior_ — alias : Plante de fonte
-- [ ] Aspidistra Milky Way — _Aspidistra elatior 'Milky Way'_
-- [ ] Aspidistra Variegata — _Aspidistra elatior 'Variegata'_
-- [ ] Bambou porte-bonheur — _Dracaena sanderiana_ — alias : Lucky bamboo
-- [ ] Beaucarnea — _Beaucarnea recurvata_ — alias : Pied d'éléphant, Nolina
-- [ ] Chlorophytum Bonnie — _Chlorophytum comosum 'Bonnie'_ — alias : Plante araignée frisée
-- [ ] Chlorophytum Fire Flash — _Chlorophytum amaniense 'Fire Flash'_ — alias : Chlorophytum orchidastrum
-- [ ] Chlorophytum Variegatum — _Chlorophytum comosum 'Variegatum'_
-- [ ] Chlorophytum Vittatum — _Chlorophytum comosum 'Vittatum'_
-- [ ] Dracaena cinnabari — _Dracaena cinnabari_ — alias : Arbre sang-de-dragon
-- [ ] Dracaena Massangeana — _Dracaena fragrans 'Massangeana'_ — alias : Tronc du Brésil
-- [ ] Dracaena reflexa — _Dracaena reflexa_ — alias : Dracaena de Madagascar à feuilles larges
-- [ ] Dracaena surculosa — _Dracaena surculosa_ — alias : Dracaena à pois
-- [ ] Dragonnier des Canaries — _Dracaena draco_
-- [ ] Sansevieria cylindrica — _Dracaena angolensis_ — alias : Sansevieria cylindrique
-- [ ] Sansevieria ehrenbergii — _Dracaena ehrenbergii_
-- [ ] Sansevieria kirkii — _Dracaena kirkii_
-- [ ] Sansevieria masoniana — _Dracaena masoniana_ — alias : Baleine
-- [ ] Sansevieria pinguicula — _Dracaena pinguicula_
-- [ ] Sansevieria zeylanica — _Dracaena zeylanica_
-- [ ] Yucca aloifolia — _Yucca aloifolia_ — alias : Baïonnette espagnole
-
-### Probablement à retirer (15)
-
-- [ ] Chlorophytum laxum — _Chlorophytum laxum_
-- [ ] Dracaena Janet Craig — _Dracaena fragrans 'Janet Craig'_
-- [ ] Dracaena Lemon Lime — _Dracaena fragrans 'Lemon Lime'_
-- [ ] Dracaena Lisa — _Dracaena fragrans 'Lisa'_
-- [ ] Dracaena Song of India — _Dracaena reflexa 'Song of India'_
-- [ ] Dracaena Warneckii — _Dracaena fragrans 'Warneckii'_
-- [ ] Sansevieria Bantel's Sensation — _Dracaena trifasciata 'Bantels Sensation'_
-- [ ] Sansevieria Black Gold — _Dracaena trifasciata 'Black Gold'_
-- [ ] Sansevieria Futura Superba — _Dracaena trifasciata 'Futura Superba'_
-- [ ] Sansevieria Golden Hahnii — _Dracaena trifasciata 'Golden Hahnii'_
-- [ ] Sansevieria Hahnii — _Dracaena trifasciata 'Hahnii'_
-- [ ] Sansevieria Laurentii — _Dracaena trifasciata 'Laurentii'_
-- [ ] Sansevieria Moonshine — _Dracaena trifasciata 'Moonshine'_
-- [ ] Sansevieria Twisted Sister — _Dracaena trifasciata 'Twisted Sister'_
-- [ ] Sansevieria Whitney — _Dracaena trifasciata 'Whitney'_
-
-### Courant (5)
-
-- [ ] Dracaena — _Dracaena fragrans_
-- [ ] Dragonnier de Madagascar — _Dracaena marginata_
-- [ ] Langue de belle-mère — _Dracaena trifasciata_ — alias : Sansevieria
-- [ ] Plante araignée — _Chlorophytum comosum_
-- [ ] Yucca — _Yucca gigantea_
+? | Asparagus densiflorus | Asparagus densiflorus 'Sprengeri' | Asperge ornementale | asparagus-densiflorus-sprengeri
+? | Asparagus Myers | Asparagus densiflorus 'Myers' | Queue de renard asperge | asparagus-densiflorus-myers
+? | Asparagus setaceus | Asparagus setaceus | Asperge plumeuse | asparagus-setaceus
+? | Aspidistra | Aspidistra elatior | Plante de fonte | aspidistra-elatior
+? | Aspidistra Milky Way | Aspidistra elatior 'Milky Way' | | aspidistra-elatior-milky-way
+? | Aspidistra Variegata | Aspidistra elatior 'Variegata' | | aspidistra-elatior-variegata
+? | Bambou porte-bonheur | Dracaena sanderiana | Lucky bamboo | dracaena-sanderiana
+? | Beaucarnea | Beaucarnea recurvata | Pied d'éléphant; Nolina | beaucarnea-recurvata
+? | Chlorophytum Bonnie | Chlorophytum comosum 'Bonnie' | Plante araignée frisée | chlorophytum-comosum-bonnie
+? | Chlorophytum Fire Flash | Chlorophytum amaniense 'Fire Flash' | Chlorophytum orchidastrum | chlorophytum-amaniense-fire-flash
+? | Chlorophytum laxum | Chlorophytum laxum | | chlorophytum-laxum
+? | Chlorophytum Variegatum | Chlorophytum comosum 'Variegatum' | | chlorophytum-comosum-variegatum
+? | Chlorophytum Vittatum | Chlorophytum comosum 'Vittatum' | | chlorophytum-comosum-vittatum
+? | Dracaena | Dracaena fragrans | | dracaena-fragrans
+? | Dracaena cinnabari | Dracaena cinnabari | Arbre sang-de-dragon | dracaena-cinnabari
+? | Dracaena Janet Craig | Dracaena fragrans 'Janet Craig' | | dracaena-fragrans-janet-craig
+? | Dracaena Lemon Lime | Dracaena fragrans 'Lemon Lime' | | dracaena-fragrans-lemon-lime
+? | Dracaena Lisa | Dracaena fragrans 'Lisa' | | dracaena-fragrans-lisa
+? | Dracaena Massangeana | Dracaena fragrans 'Massangeana' | Tronc du Brésil | dracaena-fragrans-massangeana
+? | Dracaena reflexa | Dracaena reflexa | Dracaena de Madagascar à feuilles larges | dracaena-reflexa
+? | Dracaena Song of India | Dracaena reflexa 'Song of India' | | dracaena-reflexa-song-of-india
+? | Dracaena surculosa | Dracaena surculosa | Dracaena à pois | dracaena-surculosa
+? | Dracaena Warneckii | Dracaena fragrans 'Warneckii' | | dracaena-fragrans-warneckii
+? | Dragonnier de Madagascar | Dracaena marginata | | dracaena-marginata
+? | Dragonnier des Canaries | Dracaena draco | | dracaena-draco
+? | Langue de belle-mère | Dracaena trifasciata | Sansevieria | dracaena-trifasciata
+? | Plante araignée | Chlorophytum comosum | | chlorophytum-comosum
+? | Sansevieria Bantel's Sensation | Dracaena trifasciata 'Bantels Sensation' | | dracaena-trifasciata-bantels-sensation
+? | Sansevieria Black Gold | Dracaena trifasciata 'Black Gold' | | dracaena-trifasciata-black-gold
+? | Sansevieria cylindrica | Dracaena angolensis | Sansevieria cylindrique | dracaena-angolensis
+? | Sansevieria ehrenbergii | Dracaena ehrenbergii | | dracaena-ehrenbergii
+? | Sansevieria Futura Superba | Dracaena trifasciata 'Futura Superba' | | dracaena-trifasciata-futura-superba
+? | Sansevieria Golden Hahnii | Dracaena trifasciata 'Golden Hahnii' | | dracaena-trifasciata-golden-hahnii
+? | Sansevieria Hahnii | Dracaena trifasciata 'Hahnii' | | dracaena-trifasciata-hahnii
+? | Sansevieria kirkii | Dracaena kirkii | | dracaena-kirkii
+? | Sansevieria Laurentii | Dracaena trifasciata 'Laurentii' | | dracaena-trifasciata-laurentii
+? | Sansevieria masoniana | Dracaena masoniana | Baleine | dracaena-masoniana
+? | Sansevieria Moonshine | Dracaena trifasciata 'Moonshine' | | dracaena-trifasciata-moonshine
+? | Sansevieria pinguicula | Dracaena pinguicula | | dracaena-pinguicula
+? | Sansevieria Twisted Sister | Dracaena trifasciata 'Twisted Sister' | | dracaena-trifasciata-twisted-sister
+? | Sansevieria Whitney | Dracaena trifasciata 'Whitney' | | dracaena-trifasciata-whitney
+? | Sansevieria zeylanica | Dracaena zeylanica | | dracaena-zeylanica
+? | Yucca | Yucca gigantea | | yucca-gigantea
+? | Yucca aloifolia | Yucca aloifolia | Baïonnette espagnole | yucca-aloifolia
 
 ## Euphorbiaceae (44)
 
-### Incertain (20)
-
-- [ ] Acalypha — _Acalypha hispida_ — alias : Queue de chat
-- [ ] Acalypha wilkesiana — _Acalypha wilkesiana_
-- [ ] Breynia — _Breynia disticha_ — alias : Arbuste neige
-- [ ] Croton Excellent — _Codiaeum variegatum 'Excellent'_
-- [ ] Croton Gold Star — _Codiaeum variegatum 'Gold Star'_
-- [ ] Croton Iceton — _Codiaeum variegatum 'Iceton'_
-- [ ] Croton Mammy — _Codiaeum variegatum 'Mammy'_
-- [ ] Croton Petra — _Codiaeum variegatum 'Petra'_
-- [ ] Épine du Christ — _Euphorbia milii_ — alias : Euphorbe de Mil
-- [ ] Euphorbe candélabre — _Euphorbia ingens_
-- [ ] Euphorbe trigone — _Euphorbia trigona_ — alias : Euphorbe candélabre africaine
-- [ ] Euphorbia flanaganii — _Euphorbia flanaganii_ — alias : Tête de méduse
-- [ ] Euphorbia lactea Cristata — _Euphorbia lactea 'Cristata'_ — alias : Euphorbe crête
-- [ ] Euphorbia leuconeura — _Euphorbia leuconeura_ — alias : Euphorbe graine de Madagascar
-- [ ] Euphorbia mammillaris — _Euphorbia mammillaris_ — alias : Épi de maïs
-- [ ] Euphorbia obesa — _Euphorbia obesa_ — alias : Euphorbe obèse, Balle de baseball
-- [ ] Euphorbia tirucalli — _Euphorbia tirucalli_ — alias : Arbre crayon, Bâton de feu
-- [ ] Euphorbia tithymaloides — _Euphorbia tithymaloides_ — alias : Cactus Redbird
-- [ ] Jatropha — _Jatropha podagrica_ — alias : Jatropha bouteille
-- [ ] Poinsettia — _Euphorbia pulcherrima_ — alias : Étoile de Noël
-
-### Probablement à retirer (22)
-
-- [ ] Euphorbia ammak Variegata — _Euphorbia ammak 'Variegata'_
-- [ ] Euphorbia bupleurifolia — _Euphorbia bupleurifolia_
-- [ ] Euphorbia clandestina — _Euphorbia clandestina_
-- [ ] Euphorbia cylindrifolia — _Euphorbia cylindrifolia_
-- [ ] Euphorbia decaryi — _Euphorbia decaryi_
-- [ ] Euphorbia enopla — _Euphorbia enopla_
-- [ ] Euphorbia francoisii — _Euphorbia francoisii_
-- [ ] Euphorbia grandicornis — _Euphorbia grandicornis_
-- [ ] Euphorbia heptagona — _Euphorbia heptagona_
-- [ ] Euphorbia horrida — _Euphorbia horrida_
-- [ ] Euphorbia ingens Variegata — _Euphorbia ingens 'Variegata'_
-- [ ] Euphorbia lactea — _Euphorbia lactea_
-- [ ] Euphorbia lophogona — _Euphorbia lophogona_
-- [ ] Euphorbia meloformis — _Euphorbia meloformis_
-- [ ] Euphorbia platyclada — _Euphorbia platyclada_
-- [ ] Euphorbia pseudocactus — _Euphorbia pseudocactus_
-- [ ] Euphorbia stellata — _Euphorbia stellata_
-- [ ] Euphorbia suzannae — _Euphorbia suzannae_
-- [ ] Euphorbia tithymaloides Variegata — _Euphorbia tithymaloides 'Variegata'_
-- [ ] Euphorbia trigona Rubra — _Euphorbia trigona 'Rubra'_
-- [ ] Euphorbia viguieri — _Euphorbia viguieri_
-- [ ] Euphorbia xylophylloides — _Euphorbia xylophylloides_
-
-### Courant (2)
-
-- [ ] Croton — _Codiaeum variegatum_
-- [ ] Phyllanthus — _Phyllanthus myrtifolius_
+? | Acalypha | Acalypha hispida | Queue de chat | acalypha-hispida
+? | Acalypha wilkesiana | Acalypha wilkesiana | | acalypha-wilkesiana
+? | Breynia | Breynia disticha | Arbuste neige | breynia-disticha
+? | Croton | Codiaeum variegatum | | codiaeum-variegatum
+? | Croton Excellent | Codiaeum variegatum 'Excellent' | | codiaeum-variegatum-excellent
+? | Croton Gold Star | Codiaeum variegatum 'Gold Star' | | codiaeum-variegatum-gold-star
+? | Croton Iceton | Codiaeum variegatum 'Iceton' | | codiaeum-variegatum-iceton
+? | Croton Mammy | Codiaeum variegatum 'Mammy' | | codiaeum-variegatum-mammy
+? | Croton Petra | Codiaeum variegatum 'Petra' | | codiaeum-variegatum-petra
+? | Épine du Christ | Euphorbia milii | Euphorbe de Mil | euphorbia-milii
+? | Euphorbe candélabre | Euphorbia ingens | | euphorbia-ingens
+? | Euphorbe trigone | Euphorbia trigona | Euphorbe candélabre africaine | euphorbia-trigona
+? | Euphorbia ammak Variegata | Euphorbia ammak 'Variegata' | | euphorbia-ammak-variegata
+? | Euphorbia bupleurifolia | Euphorbia bupleurifolia | | euphorbia-bupleurifolia
+? | Euphorbia clandestina | Euphorbia clandestina | | euphorbia-clandestina
+? | Euphorbia cylindrifolia | Euphorbia cylindrifolia | | euphorbia-cylindrifolia
+? | Euphorbia decaryi | Euphorbia decaryi | | euphorbia-decaryi
+? | Euphorbia enopla | Euphorbia enopla | | euphorbia-enopla
+? | Euphorbia flanaganii | Euphorbia flanaganii | Tête de méduse | euphorbia-flanaganii
+? | Euphorbia francoisii | Euphorbia francoisii | | euphorbia-francoisii
+? | Euphorbia grandicornis | Euphorbia grandicornis | | euphorbia-grandicornis
+? | Euphorbia heptagona | Euphorbia heptagona | | euphorbia-heptagona
+? | Euphorbia horrida | Euphorbia horrida | | euphorbia-horrida
+? | Euphorbia ingens Variegata | Euphorbia ingens 'Variegata' | | euphorbia-ingens-variegata
+? | Euphorbia lactea | Euphorbia lactea | | euphorbia-lactea
+? | Euphorbia lactea Cristata | Euphorbia lactea 'Cristata' | Euphorbe crête | euphorbia-lactea-cristata
+? | Euphorbia leuconeura | Euphorbia leuconeura | Euphorbe graine de Madagascar | euphorbia-leuconeura
+? | Euphorbia lophogona | Euphorbia lophogona | | euphorbia-lophogona
+? | Euphorbia mammillaris | Euphorbia mammillaris | Épi de maïs | euphorbia-mammillaris
+? | Euphorbia meloformis | Euphorbia meloformis | | euphorbia-meloformis
+? | Euphorbia obesa | Euphorbia obesa | Euphorbe obèse; Balle de baseball | euphorbia-obesa
+? | Euphorbia platyclada | Euphorbia platyclada | | euphorbia-platyclada
+? | Euphorbia pseudocactus | Euphorbia pseudocactus | | euphorbia-pseudocactus
+? | Euphorbia stellata | Euphorbia stellata | | euphorbia-stellata
+? | Euphorbia suzannae | Euphorbia suzannae | | euphorbia-suzannae
+? | Euphorbia tirucalli | Euphorbia tirucalli | Arbre crayon; Bâton de feu | euphorbia-tirucalli
+? | Euphorbia tithymaloides | Euphorbia tithymaloides | Cactus Redbird | euphorbia-tithymaloides
+? | Euphorbia tithymaloides Variegata | Euphorbia tithymaloides 'Variegata' | | euphorbia-tithymaloides-variegata
+? | Euphorbia trigona Rubra | Euphorbia trigona 'Rubra' | | euphorbia-trigona-rubra
+? | Euphorbia viguieri | Euphorbia viguieri | | euphorbia-viguieri
+? | Euphorbia xylophylloides | Euphorbia xylophylloides | | euphorbia-xylophylloides
+? | Jatropha | Jatropha podagrica | Jatropha bouteille | jatropha-podagrica
+? | Phyllanthus | Phyllanthus myrtifolius | | phyllanthus-myrtifolius
+? | Poinsettia | Euphorbia pulcherrima | Étoile de Noël | euphorbia-pulcherrima
 
 ## Marantaceae (40)
 
-### Incertain (25)
-
-- [ ] Calathea concinna — _Goeppertia concinna_ — alias : Calathea Freddie
-- [ ] Calathea crocata — _Goeppertia crocata_ — alias : Calathea Eternal Flame
-- [ ] Calathea elliptica — _Goeppertia elliptica_
-- [ ] Calathea lancifolia — _Goeppertia insignis_ — alias : Plante serpent à sonnette
-- [ ] Calathea leitzei — _Goeppertia leitzei_
-- [ ] Calathea lutea — _Goeppertia lutea_ — alias : Calathea cigare
-- [ ] Calathea majestica — _Goeppertia majestica_
-- [ ] Calathea makoyana — _Goeppertia makoyana_ — alias : Plante paon
-- [ ] Calathea musaica — _Goeppertia musaica_ — alias : Calathea Network
-- [ ] Calathea ornata — _Goeppertia ornata_
-- [ ] Calathea roseopicta — _Goeppertia roseopicta_
-- [ ] Calathea rufibarba — _Goeppertia rufibarba_ — alias : Calathea fourrure
-- [ ] Calathea vittata — _Goeppertia vittata_
-- [ ] Calathea warscewiczii — _Goeppertia warszewiczii_
-- [ ] Calathea zebrina — _Goeppertia zebrina_ — alias : Plante zèbre
-- [ ] Ctenanthe burle-marxii — _Ctenanthe burle-marxii_ — alias : Ctenanthe Amagris
-- [ ] Ctenanthe Golden Mosaic — _Ctenanthe lubbersiana 'Golden Mosaic'_
-- [ ] Ctenanthe oppenheimiana — _Ctenanthe oppenheimiana 'Tricolor'_ — alias : Never never plant
-- [ ] Ctenanthe setosa — _Ctenanthe setosa_ — alias : Ctenanthe Grey Star
-- [ ] Maranta Erythroneura — _Maranta leuconeura 'Erythroneura'_ — alias : Maranta Fascinator
-- [ ] Maranta Kerchoveana — _Maranta leuconeura 'Kerchoveana'_ — alias : Plante prière
-- [ ] Maranta Lemon Lime — _Maranta leuconeura 'Lemon Lime'_
-- [ ] Maranta Tricolor — _Maranta leuconeura 'Tricolor'_
-- [ ] Stromanthe thalia — _Stromanthe thalia_
-- [ ] Stromanthe Triostar — _Stromanthe sanguinea 'Triostar'_ — alias : Stromanthe tricolore
-
-### Probablement à retirer (13)
-
-- [ ] Calathea Beauty Star — _Goeppertia ornata 'Beauty Star'_
-- [ ] Calathea Compactastar — _Goeppertia 'Compactastar'_
-- [ ] Calathea Dottie — _Goeppertia roseopicta 'Dottie'_
-- [ ] Calathea Fusion White — _Goeppertia roseopicta 'Fusion White'_
-- [ ] Calathea Maui Queen — _Goeppertia louisae 'Maui Queen'_
-- [ ] Calathea Medallion — _Goeppertia roseopicta 'Medallion'_
-- [ ] Calathea Misto — _Goeppertia 'Misto'_
-- [ ] Calathea picturata Argentea — _Goeppertia picturata 'Argentea'_
-- [ ] Calathea Pinstripe — _Goeppertia ornata 'Pinstripe'_
-- [ ] Calathea Sanderiana — _Goeppertia ornata 'Sanderiana'_
-- [ ] Calathea White Fusion — _Goeppertia 'White Fusion'_
-- [ ] Ctenanthe compressa — _Ctenanthe compressa_
-- [ ] Ctenanthe lubbersiana — _Ctenanthe lubbersiana_
-
-### Courant (2)
-
-- [ ] Calathea orbifolia — _Goeppertia orbifolia_
-- [ ] Maranta — _Maranta leuconeura_
+? | Calathea Beauty Star | Goeppertia ornata 'Beauty Star' | | goeppertia-ornata-beauty-star
+? | Calathea Compactastar | Goeppertia 'Compactastar' | | goeppertia-compactastar
+? | Calathea concinna | Goeppertia concinna | Calathea Freddie | goeppertia-concinna
+? | Calathea crocata | Goeppertia crocata | Calathea Eternal Flame | goeppertia-crocata
+? | Calathea Dottie | Goeppertia roseopicta 'Dottie' | | goeppertia-roseopicta-dottie
+? | Calathea elliptica | Goeppertia elliptica | | goeppertia-elliptica
+? | Calathea Fusion White | Goeppertia roseopicta 'Fusion White' | | goeppertia-roseopicta-fusion-white
+? | Calathea lancifolia | Goeppertia insignis | Plante serpent à sonnette | goeppertia-insignis
+? | Calathea leitzei | Goeppertia leitzei | | goeppertia-leitzei
+? | Calathea lutea | Goeppertia lutea | Calathea cigare | goeppertia-lutea
+? | Calathea majestica | Goeppertia majestica | | goeppertia-majestica
+? | Calathea makoyana | Goeppertia makoyana | Plante paon | goeppertia-makoyana
+? | Calathea Maui Queen | Goeppertia louisae 'Maui Queen' | | goeppertia-louisae-maui-queen
+? | Calathea Medallion | Goeppertia roseopicta 'Medallion' | | goeppertia-roseopicta-medallion
+? | Calathea Misto | Goeppertia 'Misto' | | goeppertia-misto
+? | Calathea musaica | Goeppertia musaica | Calathea Network | goeppertia-musaica
+? | Calathea orbifolia | Goeppertia orbifolia | | goeppertia-orbifolia
+? | Calathea ornata | Goeppertia ornata | | goeppertia-ornata
+? | Calathea picturata Argentea | Goeppertia picturata 'Argentea' | | goeppertia-picturata-argentea
+? | Calathea Pinstripe | Goeppertia ornata 'Pinstripe' | | goeppertia-ornata-pinstripe
+? | Calathea roseopicta | Goeppertia roseopicta | | goeppertia-roseopicta
+? | Calathea rufibarba | Goeppertia rufibarba | Calathea fourrure | goeppertia-rufibarba
+? | Calathea Sanderiana | Goeppertia ornata 'Sanderiana' | | goeppertia-ornata-sanderiana
+? | Calathea vittata | Goeppertia vittata | | goeppertia-vittata
+? | Calathea warscewiczii | Goeppertia warszewiczii | | goeppertia-warszewiczii
+? | Calathea White Fusion | Goeppertia 'White Fusion' | | goeppertia-white-fusion
+? | Calathea zebrina | Goeppertia zebrina | Plante zèbre | goeppertia-zebrina
+? | Ctenanthe burle-marxii | Ctenanthe burle-marxii | Ctenanthe Amagris | ctenanthe-burle-marxii
+? | Ctenanthe compressa | Ctenanthe compressa | | ctenanthe-compressa
+? | Ctenanthe Golden Mosaic | Ctenanthe lubbersiana 'Golden Mosaic' | | ctenanthe-lubbersiana-golden-mosaic
+? | Ctenanthe lubbersiana | Ctenanthe lubbersiana | | ctenanthe-lubbersiana
+? | Ctenanthe oppenheimiana | Ctenanthe oppenheimiana 'Tricolor' | Never never plant | ctenanthe-oppenheimiana-tricolor
+? | Ctenanthe setosa | Ctenanthe setosa | Ctenanthe Grey Star | ctenanthe-setosa
+? | Maranta | Maranta leuconeura | | maranta-leuconeura
+? | Maranta Erythroneura | Maranta leuconeura 'Erythroneura' | Maranta Fascinator | maranta-leuconeura-erythroneura
+? | Maranta Kerchoveana | Maranta leuconeura 'Kerchoveana' | Plante prière | maranta-leuconeura-kerchoveana
+? | Maranta Lemon Lime | Maranta leuconeura 'Lemon Lime' | | maranta-leuconeura-lemon-lime
+? | Maranta Tricolor | Maranta leuconeura 'Tricolor' | | maranta-leuconeura-tricolor
+? | Stromanthe thalia | Stromanthe thalia | | stromanthe-thalia
+? | Stromanthe Triostar | Stromanthe sanguinea 'Triostar' | Stromanthe tricolore | stromanthe-sanguinea-triostar
 
 ## Moraceae (37)
 
-### Incertain (7)
-
-- [ ] Banian — _Ficus benghalensis_
-- [ ] Ficus Alii — _Ficus binnendijkii 'Alii'_ — alias : Figuier saule
-- [ ] Ficus carica — _Ficus carica_ — alias : Figuier commun
-- [ ] Ficus deltoidea — _Ficus deltoidea_ — alias : Figuier à feuilles de monnaie
-- [ ] Ficus ginseng — _Ficus microcarpa_ — alias : Ficus retusa
-- [ ] Figuier rampant — _Ficus pumila_ — alias : Ficus grimpant
-- [ ] Figuier sacré — _Ficus religiosa_ — alias : Arbre de la Bodhi
-
-### Probablement à retirer (27)
-
-- [ ] Caoutchouc Abidjan — _Ficus elastica 'Abidjan'_
-- [ ] Caoutchouc Burgundy — _Ficus elastica 'Burgundy'_
-- [ ] Caoutchouc Doescheri — _Ficus elastica 'Doescheri'_
-- [ ] Caoutchouc Melany — _Ficus elastica 'Melany'_
-- [ ] Caoutchouc Robusta — _Ficus elastica 'Robusta'_
-- [ ] Caoutchouc Ruby — _Ficus elastica 'Ruby'_
-- [ ] Caoutchouc Shivereana — _Ficus elastica 'Shivereana'_
-- [ ] Caoutchouc Tineke — _Ficus elastica 'Tineke'_
-- [ ] Ficus altissima — _Ficus altissima_
-- [ ] Ficus Amstel King — _Ficus binnendijkii 'Amstel King'_
-- [ ] Ficus Audrey — _Ficus benghalensis 'Audrey'_
-- [ ] Ficus Green Island — _Ficus microcarpa 'Green Island'_
-- [ ] Ficus macrophylla — _Ficus macrophylla_
-- [ ] Ficus Moclame — _Ficus microcarpa 'Moclame'_
-- [ ] Ficus Parcellii — _Ficus aspera 'Parcellii'_
-- [ ] Ficus petiolaris — _Ficus petiolaris_
-- [ ] Ficus rubiginosa — _Ficus rubiginosa_
-- [ ] Ficus sagittata — _Ficus sagittata_
-- [ ] Ficus triangularis — _Ficus triangularis_
-- [ ] Ficus Tricolor — _Ficus elastica 'Tricolor'_
-- [ ] Ficus umbellata — _Ficus umbellata_
-- [ ] Figuier lyre Bambino — _Ficus lyrata 'Bambino'_
-- [ ] Figuier pleureur Danielle — _Ficus benjamina 'Danielle'_
-- [ ] Figuier pleureur Exotica — _Ficus benjamina 'Exotica'_
-- [ ] Figuier pleureur Kinky — _Ficus benjamina 'Kinky'_
-- [ ] Figuier pleureur Natasja — _Ficus benjamina 'Natasja'_
-- [ ] Figuier pleureur Starlight — _Ficus benjamina 'Starlight'_
-
-### Courant (3)
-
-- [ ] Caoutchouc — _Ficus elastica_
-- [ ] Figuier lyre — _Ficus lyrata_
-- [ ] Figuier pleureur — _Ficus benjamina_
+? | Banian | Ficus benghalensis | | ficus-benghalensis
+? | Caoutchouc | Ficus elastica | | ficus-elastica
+? | Caoutchouc Abidjan | Ficus elastica 'Abidjan' | | ficus-elastica-abidjan
+? | Caoutchouc Burgundy | Ficus elastica 'Burgundy' | | ficus-elastica-burgundy
+? | Caoutchouc Doescheri | Ficus elastica 'Doescheri' | | ficus-elastica-doescheri
+? | Caoutchouc Melany | Ficus elastica 'Melany' | | ficus-elastica-melany
+? | Caoutchouc Robusta | Ficus elastica 'Robusta' | | ficus-elastica-robusta
+? | Caoutchouc Ruby | Ficus elastica 'Ruby' | | ficus-elastica-ruby
+? | Caoutchouc Shivereana | Ficus elastica 'Shivereana' | | ficus-elastica-shivereana
+? | Caoutchouc Tineke | Ficus elastica 'Tineke' | | ficus-elastica-tineke
+? | Ficus Alii | Ficus binnendijkii 'Alii' | Figuier saule | ficus-binnendijkii-alii
+? | Ficus altissima | Ficus altissima | | ficus-altissima
+? | Ficus Amstel King | Ficus binnendijkii 'Amstel King' | | ficus-binnendijkii-amstel-king
+? | Ficus Audrey | Ficus benghalensis 'Audrey' | | ficus-benghalensis-audrey
+? | Ficus carica | Ficus carica | Figuier commun | ficus-carica
+? | Ficus deltoidea | Ficus deltoidea | Figuier à feuilles de monnaie | ficus-deltoidea
+? | Ficus ginseng | Ficus microcarpa | Ficus retusa | ficus-microcarpa
+? | Ficus Green Island | Ficus microcarpa 'Green Island' | | ficus-microcarpa-green-island
+? | Ficus macrophylla | Ficus macrophylla | | ficus-macrophylla
+? | Ficus Moclame | Ficus microcarpa 'Moclame' | | ficus-microcarpa-moclame
+? | Ficus Parcellii | Ficus aspera 'Parcellii' | | ficus-aspera-parcellii
+? | Ficus petiolaris | Ficus petiolaris | | ficus-petiolaris
+? | Ficus rubiginosa | Ficus rubiginosa | | ficus-rubiginosa
+? | Ficus sagittata | Ficus sagittata | | ficus-sagittata
+? | Ficus triangularis | Ficus triangularis | | ficus-triangularis
+? | Ficus Tricolor | Ficus elastica 'Tricolor' | | ficus-elastica-tricolor
+? | Ficus umbellata | Ficus umbellata | | ficus-umbellata
+? | Figuier lyre | Ficus lyrata | | ficus-lyrata
+? | Figuier lyre Bambino | Ficus lyrata 'Bambino' | | ficus-lyrata-bambino
+? | Figuier pleureur | Ficus benjamina | | ficus-benjamina
+? | Figuier pleureur Danielle | Ficus benjamina 'Danielle' | | ficus-benjamina-danielle
+? | Figuier pleureur Exotica | Ficus benjamina 'Exotica' | | ficus-benjamina-exotica
+? | Figuier pleureur Kinky | Ficus benjamina 'Kinky' | | ficus-benjamina-kinky
+? | Figuier pleureur Natasja | Ficus benjamina 'Natasja' | | ficus-benjamina-natasja
+? | Figuier pleureur Starlight | Ficus benjamina 'Starlight' | | ficus-benjamina-starlight
+? | Figuier rampant | Ficus pumila | Ficus grimpant | ficus-pumila
+? | Figuier sacré | Ficus religiosa | Arbre de la Bodhi | ficus-religiosa
 
 ## Piperaceae (34)
 
-### Incertain (12)
-
-- [ ] Peperomia caperata — _Peperomia caperata_ — alias : Peperomia ridée
-- [ ] Peperomia clusiifolia — _Peperomia clusiifolia_ — alias : Peperomia Jelly
-- [ ] Peperomia dolabriformis — _Peperomia dolabriformis_ — alias : Peperomia hache
-- [ ] Peperomia ferreyrae — _Peperomia ferreyrae_ — alias : Peperomia haricot
-- [ ] Peperomia graveolens — _Peperomia graveolens_ — alias : Peperomia Ruby Glow
-- [ ] Peperomia polybotrya — _Peperomia polybotrya_ — alias : Peperomia Raindrop
-- [ ] Peperomia prostrata — _Peperomia prostrata_ — alias : Collier de tortues
-- [ ] Peperomia quadrangularis — _Peperomia angulata_ — alias : Peperomia scarabée
-- [ ] Peperomia rotundifolia — _Peperomia rotundifolia_ — alias : Peperomia rampante
-- [ ] Peperomia scandens — _Peperomia scandens_ — alias : Peperomia cœur
-- [ ] Piper kadsura — _Piper kadsura_
-- [ ] Piper ornatum — _Piper ornatum_ — alias : Piper Celebes
-
-### Probablement à retirer (17)
-
-- [ ] Peperomia columella — _Peperomia columella_
-- [ ] Peperomia Frost — _Peperomia caperata 'Frost'_
-- [ ] Peperomia Ginny — _Peperomia clusiifolia 'Ginny'_
-- [ ] Peperomia Hope — _Peperomia 'Hope'_
-- [ ] Peperomia incana — _Peperomia incana_
-- [ ] Peperomia magnoliifolia — _Peperomia magnoliifolia_
-- [ ] Peperomia metallica — _Peperomia metallica_
-- [ ] Peperomia Napoli Nights — _Peperomia 'Napoli Nights'_
-- [ ] Peperomia nivalis — _Peperomia nivalis_
-- [ ] Peperomia Pixie Lime — _Peperomia orba 'Pixie Lime'_
-- [ ] Peperomia puteolata — _Peperomia puteolata_
-- [ ] Peperomia Red Log — _Peperomia 'Red Log'_
-- [ ] Peperomia Ripple — _Peperomia caperata 'Ripple'_
-- [ ] Peperomia Rosso — _Peperomia caperata 'Rosso'_
-- [ ] Peperomia tetraphylla — _Peperomia tetraphylla_
-- [ ] Peperomia Tricolor — _Peperomia clusiifolia 'Tricolor'_
-- [ ] Peperomia verticillata — _Peperomia verticillata_
-
-### Courant (5)
-
-- [ ] Bétel — _Piper betle_
-- [ ] Peperomia — _Peperomia obtusifolia_
-- [ ] Peperomia argentée — _Peperomia argyreia_
-- [ ] Poivrier — _Piper nigrum_
-- [ ] Poivrier ornemental — _Piper crocatum_
+? | Bétel | Piper betle | | piper-betle
+? | Peperomia | Peperomia obtusifolia | | peperomia-obtusifolia
+? | Peperomia argentée | Peperomia argyreia | | peperomia-argyreia
+? | Peperomia caperata | Peperomia caperata | Peperomia ridée | peperomia-caperata
+? | Peperomia clusiifolia | Peperomia clusiifolia | Peperomia Jelly | peperomia-clusiifolia
+? | Peperomia columella | Peperomia columella | | peperomia-columella
+? | Peperomia dolabriformis | Peperomia dolabriformis | Peperomia hache | peperomia-dolabriformis
+? | Peperomia ferreyrae | Peperomia ferreyrae | Peperomia haricot | peperomia-ferreyrae
+? | Peperomia Frost | Peperomia caperata 'Frost' | | peperomia-caperata-frost
+? | Peperomia Ginny | Peperomia clusiifolia 'Ginny' | | peperomia-clusiifolia-ginny
+? | Peperomia graveolens | Peperomia graveolens | Peperomia Ruby Glow | peperomia-graveolens
+? | Peperomia Hope | Peperomia 'Hope' | | peperomia-hope
+? | Peperomia incana | Peperomia incana | | peperomia-incana
+? | Peperomia magnoliifolia | Peperomia magnoliifolia | | peperomia-magnoliifolia
+? | Peperomia metallica | Peperomia metallica | | peperomia-metallica
+? | Peperomia Napoli Nights | Peperomia 'Napoli Nights' | | peperomia-napoli-nights
+? | Peperomia nivalis | Peperomia nivalis | | peperomia-nivalis
+? | Peperomia Pixie Lime | Peperomia orba 'Pixie Lime' | | peperomia-orba-pixie-lime
+? | Peperomia polybotrya | Peperomia polybotrya | Peperomia Raindrop | peperomia-polybotrya
+? | Peperomia prostrata | Peperomia prostrata | Collier de tortues | peperomia-prostrata
+? | Peperomia puteolata | Peperomia puteolata | | peperomia-puteolata
+? | Peperomia quadrangularis | Peperomia angulata | Peperomia scarabée | peperomia-angulata
+? | Peperomia Red Log | Peperomia 'Red Log' | | peperomia-red-log
+? | Peperomia Ripple | Peperomia caperata 'Ripple' | | peperomia-caperata-ripple
+? | Peperomia Rosso | Peperomia caperata 'Rosso' | | peperomia-caperata-rosso
+? | Peperomia rotundifolia | Peperomia rotundifolia | Peperomia rampante | peperomia-rotundifolia
+? | Peperomia scandens | Peperomia scandens | Peperomia cœur | peperomia-scandens
+? | Peperomia tetraphylla | Peperomia tetraphylla | | peperomia-tetraphylla
+? | Peperomia Tricolor | Peperomia clusiifolia 'Tricolor' | | peperomia-clusiifolia-tricolor
+? | Peperomia verticillata | Peperomia verticillata | | peperomia-verticillata
+? | Piper kadsura | Piper kadsura | | piper-kadsura
+? | Piper ornatum | Piper ornatum | Piper Celebes | piper-ornatum
+? | Poivrier | Piper nigrum | | piper-nigrum
+? | Poivrier ornemental | Piper crocatum | | piper-crocatum
 
 ## Asphodelaceae (27)
 
-### Incertain (10)
-
-- [ ] Aloe arborescens — _Aloe arborescens_ — alias : Aloès candélabre
-- [ ] Aloe aristata — _Aloe aristata_ — alias : Aloès barbu
-- [ ] Aloe juvenna — _Aloe juvenna_ — alias : Aloès tapis
-- [ ] Aloe polyphylla — _Aloe polyphylla_ — alias : Aloès spirale
-- [ ] Aloe variegata — _Aloe variegata_ — alias : Aloès tigré
-- [ ] Gasteria bicolor — _Gasteria bicolor_
-- [ ] Gasteria Little Warty — _Gasteria 'Little Warty'_
-- [ ] Haworthia attenuata Variegata — _Haworthiopsis attenuata 'Variegata'_
-- [ ] Haworthia retusa Geraldii — _Haworthia retusa 'Geraldii'_
-- [ ] Haworthia zébrée — _Haworthiopsis fasciata_ — alias : Haworthia fasciata
-
-### Probablement à retirer (13)
-
-- [ ] Aloe brevifolia — _Aloe brevifolia_
-- [ ] Aloe Christmas Carol — _Aloe 'Christmas Carol'_
-- [ ] Aloe Doran Black — _Aloe 'Doran Black'_
-- [ ] Aloe humilis — _Aloe humilis_
-- [ ] Aloe striata — _Aloe striata_
-- [ ] Haworthia cooperi — _Haworthia cooperi_
-- [ ] Haworthia cymbiformis — _Haworthia cymbiformis_
-- [ ] Haworthia emelyae — _Haworthia emelyae_
-- [ ] Haworthia magnifica — _Haworthia magnifica_
-- [ ] Haworthia obtusa — _Haworthia obtusa_
-- [ ] Haworthia retusa — _Haworthia retusa_
-- [ ] Haworthia truncata — _Haworthia truncata_
-- [ ] Haworthia turgida — _Haworthia turgida_
-
-### Courant (4)
-
-- [ ] Aloe vera — _Aloe vera_
-- [ ] Gasteria carinata — _Gasteria carinata var verrucosa_
-- [ ] Haworthia — _Haworthiopsis attenuata_
-- [ ] Haworthia limifolia — _Haworthiopsis limifolia_
+? | Aloe arborescens | Aloe arborescens | Aloès candélabre | aloe-arborescens
+? | Aloe aristata | Aloe aristata | Aloès barbu | aloe-aristata
+? | Aloe brevifolia | Aloe brevifolia | | aloe-brevifolia
+? | Aloe Christmas Carol | Aloe 'Christmas Carol' | | aloe-christmas-carol
+? | Aloe Doran Black | Aloe 'Doran Black' | | aloe-doran-black
+? | Aloe humilis | Aloe humilis | | aloe-humilis
+? | Aloe juvenna | Aloe juvenna | Aloès tapis | aloe-juvenna
+? | Aloe polyphylla | Aloe polyphylla | Aloès spirale | aloe-polyphylla
+? | Aloe striata | Aloe striata | | aloe-striata
+? | Aloe variegata | Aloe variegata | Aloès tigré | aloe-variegata
+? | Aloe vera | Aloe vera | | aloe-vera
+? | Gasteria bicolor | Gasteria bicolor | | gasteria-bicolor
+? | Gasteria carinata | Gasteria carinata var verrucosa | | gasteria-carinata-var-verrucosa
+? | Gasteria Little Warty | Gasteria 'Little Warty' | | gasteria-little-warty
+? | Haworthia | Haworthiopsis attenuata | | haworthiopsis-attenuata
+? | Haworthia attenuata Variegata | Haworthiopsis attenuata 'Variegata' | | haworthiopsis-attenuata-variegata
+? | Haworthia cooperi | Haworthia cooperi | | haworthia-cooperi
+? | Haworthia cymbiformis | Haworthia cymbiformis | | haworthia-cymbiformis
+? | Haworthia emelyae | Haworthia emelyae | | haworthia-emelyae
+? | Haworthia limifolia | Haworthiopsis limifolia | | haworthiopsis-limifolia
+? | Haworthia magnifica | Haworthia magnifica | | haworthia-magnifica
+? | Haworthia obtusa | Haworthia obtusa | | haworthia-obtusa
+? | Haworthia retusa | Haworthia retusa | | haworthia-retusa
+? | Haworthia retusa Geraldii | Haworthia retusa 'Geraldii' | | haworthia-retusa-geraldii
+? | Haworthia truncata | Haworthia truncata | | haworthia-truncata
+? | Haworthia turgida | Haworthia turgida | | haworthia-turgida
+? | Haworthia zébrée | Haworthiopsis fasciata | Haworthia fasciata | haworthiopsis-fasciata
 
 ## Commelinaceae (23)
 
-### Incertain (12)
-
-- [ ] Callisia fragrans — _Callisia fragrans_ — alias : Moustache dorée
-- [ ] Callisia repens — _Callisia repens_ — alias : Plante tortue, Turtle vine
-- [ ] Cyanotis kewensis — _Cyanotis kewensis_ — alias : Plante teddy bear
-- [ ] Cyanotis somaliensis — _Cyanotis somaliensis_ — alias : Oreilles de chaton
-- [ ] Dichorisandra — _Dichorisandra thyrsiflora_ — alias : Gingembre bleu
-- [ ] Geogenanthus — _Geogenanthus poeppigii_ — alias : Plante gaufrée
-- [ ] Gibasis geniculata — _Gibasis geniculata_ — alias : Voile de mariée
-- [ ] Misère argentée — _Tradescantia sillamontana_ — alias : Misère poilue
-- [ ] Misère pourpre — _Tradescantia pallida 'Purpurea'_ — alias : Tradescantia pallida
-- [ ] Misère verte — _Tradescantia fluminensis_ — alias : Misère blanche
-- [ ] Rhoeo — _Tradescantia spathacea_ — alias : Moïse dans son berceau
-- [ ] Siderasis — _Siderasis fuscata_ — alias : Plante brune
-
-### Probablement à retirer (7)
-
-- [ ] Misère Quadricolor — _Tradescantia zebrina 'Quadricolor'_
-- [ ] Misère Tricolor — _Tradescantia fluminensis 'Tricolor'_
-- [ ] Tradescantia Blossfeldiana — _Tradescantia blossfeldiana_
-- [ ] Tradescantia Burgundy — _Tradescantia 'Burgundy'_
-- [ ] Tradescantia cerinthoides — _Tradescantia cerinthoides_
-- [ ] Tradescantia Nanouk — _Tradescantia albiflora 'Nanouk'_
-- [ ] Tradescantia Purple Heart — _Tradescantia pallida 'Purple Heart'_
-
-### Courant (4)
-
-- [ ] Misère — _Tradescantia zebrina_
-- [ ] Palisota — _Palisota barteri_
-- [ ] Tripogandra — _Tripogandra multiflora_
-- [ ] Weldenia — _Weldenia candida_
+? | Callisia fragrans | Callisia fragrans | Moustache dorée | callisia-fragrans
+? | Callisia repens | Callisia repens | Plante tortue; Turtle vine | callisia-repens
+? | Cyanotis kewensis | Cyanotis kewensis | Plante teddy bear | cyanotis-kewensis
+? | Cyanotis somaliensis | Cyanotis somaliensis | Oreilles de chaton | cyanotis-somaliensis
+? | Dichorisandra | Dichorisandra thyrsiflora | Gingembre bleu | dichorisandra-thyrsiflora
+? | Geogenanthus | Geogenanthus poeppigii | Plante gaufrée | geogenanthus-poeppigii
+? | Gibasis geniculata | Gibasis geniculata | Voile de mariée | gibasis-geniculata
+? | Misère | Tradescantia zebrina | | tradescantia-zebrina
+? | Misère argentée | Tradescantia sillamontana | Misère poilue | tradescantia-sillamontana
+? | Misère pourpre | Tradescantia pallida 'Purpurea' | Tradescantia pallida | tradescantia-pallida-purpurea
+? | Misère Quadricolor | Tradescantia zebrina 'Quadricolor' | | tradescantia-zebrina-quadricolor
+? | Misère Tricolor | Tradescantia fluminensis 'Tricolor' | | tradescantia-fluminensis-tricolor
+? | Misère verte | Tradescantia fluminensis | Misère blanche | tradescantia-fluminensis
+? | Palisota | Palisota barteri | | palisota-barteri
+? | Rhoeo | Tradescantia spathacea | Moïse dans son berceau | tradescantia-spathacea
+? | Siderasis | Siderasis fuscata | Plante brune | siderasis-fuscata
+? | Tradescantia Blossfeldiana | Tradescantia blossfeldiana | | tradescantia-blossfeldiana
+? | Tradescantia Burgundy | Tradescantia 'Burgundy' | | tradescantia-burgundy
+? | Tradescantia cerinthoides | Tradescantia cerinthoides | | tradescantia-cerinthoides
+? | Tradescantia Nanouk | Tradescantia albiflora 'Nanouk' | | tradescantia-albiflora-nanouk
+? | Tradescantia Purple Heart | Tradescantia pallida 'Purple Heart' | | tradescantia-pallida-purple-heart
+? | Tripogandra | Tripogandra multiflora | | tripogandra-multiflora
+? | Weldenia | Weldenia candida | | weldenia-candida
 
 ## Asteraceae (22)
 
-### Incertain (21)
-
-- [ ] Chandelle bleue — _Curio repens_ — alias : Senecio serpens
-- [ ] Chandelle de cire — _Curio articulatus_ — alias : Senecio articulatus
-- [ ] Cinéraire maritime — _Jacobaea maritima_ — alias : Senecio cineraria
-- [ ] Collier de bananes — _Curio radicans_ — alias : Senecio radicans
-- [ ] Collier de pastèques — _Curio herreanus_ — alias : Senecio herreanus
-- [ ] Collier de rubis — _Othonna capensis_ — alias : Othonna Ruby Necklace
-- [ ] Curio citriformis — _Curio citriformis_ — alias : Collier de citrons
-- [ ] Curio Dolphins — _Curio × peregrinus_ — alias : Collier de dauphins
-- [ ] Curio ficoides — _Curio ficoides_ — alias : Senecio mandraliscae
-- [ ] Curio jacobsenii — _Curio jacobsenii_ — alias : Kleinia jacobsenii
-- [ ] Curio Mini Blue — _Curio talinoides 'Mini'_ — alias : Curio mini
-- [ ] Gynura — _Gynura aurantiaca_ — alias : Gynura pourpre, Plante velours
-- [ ] Gynura procumbens — _Gynura procumbens_
-- [ ] Gynura Purple Passion — _Gynura aurantiaca 'Purple Passion'_
-- [ ] Gynura Sarmentosa — _Gynura sarmentosa_
-- [ ] Hypoestes — _Hypoestes phyllostachya_ — alias : Plante polka
-- [ ] Lierre allemand — _Delairea odorata_ — alias : Senecio mikanioides
-- [ ] Senecio Blue Chalk — _Senecio serpens 'Blue Chalk'_
-- [ ] Senecio crassissimus — _Senecio crassissimus_ — alias : Senecio Vertigo
-- [ ] Senecio Macroglossus — _Senecio macroglossus_ — alias : Lierre de Cap
-- [ ] Senecio Macroglossus Variegata — _Senecio macroglossus 'Variegatus'_ — alias : Lierre de Cap panaché
-
-### Courant (1)
-
-- [ ] Collier de perles — _Curio rowleyanus_
+? | Chandelle bleue | Curio repens | Senecio serpens | curio-repens
+? | Chandelle de cire | Curio articulatus | Senecio articulatus | curio-articulatus
+? | Cinéraire maritime | Jacobaea maritima | Senecio cineraria | jacobaea-maritima
+? | Collier de bananes | Curio radicans | Senecio radicans | curio-radicans
+? | Collier de pastèques | Curio herreanus | Senecio herreanus | curio-herreanus
+? | Collier de perles | Curio rowleyanus | | curio-rowleyanus
+? | Collier de rubis | Othonna capensis | Othonna Ruby Necklace | othonna-capensis
+? | Curio citriformis | Curio citriformis | Collier de citrons | curio-citriformis
+? | Curio Dolphins | Curio × peregrinus | Collier de dauphins | curio-peregrinus
+? | Curio ficoides | Curio ficoides | Senecio mandraliscae | curio-ficoides
+? | Curio jacobsenii | Curio jacobsenii | Kleinia jacobsenii | curio-jacobsenii
+? | Curio Mini Blue | Curio talinoides 'Mini' | Curio mini | curio-talinoides-mini
+? | Gynura | Gynura aurantiaca | Gynura pourpre; Plante velours | gynura-aurantiaca
+? | Gynura procumbens | Gynura procumbens | | gynura-procumbens
+? | Gynura Purple Passion | Gynura aurantiaca 'Purple Passion' | | gynura-aurantiaca-purple-passion
+? | Gynura Sarmentosa | Gynura sarmentosa | | gynura-sarmentosa
+? | Hypoestes | Hypoestes phyllostachya | Plante polka | hypoestes-phyllostachya
+? | Lierre allemand | Delairea odorata | Senecio mikanioides | delairea-odorata
+? | Senecio Blue Chalk | Senecio serpens 'Blue Chalk' | | senecio-serpens-blue-chalk
+? | Senecio crassissimus | Senecio crassissimus | Senecio Vertigo | senecio-crassissimus
+? | Senecio Macroglossus | Senecio macroglossus | Lierre de Cap | senecio-macroglossus
+? | Senecio Macroglossus Variegata | Senecio macroglossus 'Variegatus' | Lierre de Cap panaché | senecio-macroglossus-variegatus
 
 ## Begoniaceae (22)
 
-### Incertain (9)
-
-- [ ] Bégonia ailes d'ange — _Begonia coccinea_ — alias : Angel wing begonia
-- [ ] Bégonia bowerae — _Begonia bowerae_ — alias : Bégonia tigre
-- [ ] Bégonia Brevirimosa — _Begonia brevirimosa_ — alias : Bégonia exotique
-- [ ] Bégonia des jardins — _Begonia cucullata_ — alias : Bégonia semperflorens
-- [ ] Bégonia Iron Cross — _Begonia masoniana_ — alias : Begonia croix de fer
-- [ ] Bégonia luxurians — _Begonia luxurians_ — alias : Bégonia palmier
-- [ ] Bégonia pavonina — _Begonia pavonina_ — alias : Bégonia paon
-- [ ] Bégonia rex — _Begonia rex-cultorum_
-- [ ] Bégonia tubéreux — _Begonia × tuberhybrida_
-
-### Probablement à retirer (12)
-
-- [ ] Bégonia amphioxus — _Begonia amphioxus_
-- [ ] Bégonia Beatrice — _Begonia 'Beatrice Haddrell'_
-- [ ] Bégonia Cleopatra — _Begonia 'Cleopatra'_
-- [ ] Bégonia Dragon Wings — _Begonia 'Dragon Wings'_
-- [ ] Bégonia Escargot — _Begonia 'Escargot'_
-- [ ] Bégonia listada — _Begonia listada_
-- [ ] Bégonia Looking Glass — _Begonia 'Looking Glass'_
-- [ ] Bégonia maculata Wightii — _Begonia maculata 'Wightii'_
-- [ ] Bégonia Pink Champagne — _Begonia 'Pink Champagne'_
-- [ ] Bégonia Rajah — _Begonia 'Rajah'_
-- [ ] Bégonia soli-mutata — _Begonia soli-mutata_
-- [ ] Bégonia venosa — _Begonia venosa_
-
-### Courant (1)
-
-- [ ] Bégonia maculata — _Begonia maculata_
+? | Bégonia ailes d'ange | Begonia coccinea | Angel wing begonia | begonia-coccinea
+? | Bégonia amphioxus | Begonia amphioxus | | begonia-amphioxus
+? | Bégonia Beatrice | Begonia 'Beatrice Haddrell' | | begonia-beatrice-haddrell
+? | Bégonia bowerae | Begonia bowerae | Bégonia tigre | begonia-bowerae
+? | Bégonia Brevirimosa | Begonia brevirimosa | Bégonia exotique | begonia-brevirimosa
+? | Bégonia Cleopatra | Begonia 'Cleopatra' | | begonia-cleopatra
+? | Bégonia des jardins | Begonia cucullata | Bégonia semperflorens | begonia-cucullata
+? | Bégonia Dragon Wings | Begonia 'Dragon Wings' | | begonia-dragon-wings
+? | Bégonia Escargot | Begonia 'Escargot' | | begonia-escargot
+? | Bégonia Iron Cross | Begonia masoniana | Begonia croix de fer | begonia-masoniana
+? | Bégonia listada | Begonia listada | | begonia-listada
+? | Bégonia Looking Glass | Begonia 'Looking Glass' | | begonia-looking-glass
+? | Bégonia luxurians | Begonia luxurians | Bégonia palmier | begonia-luxurians
+? | Bégonia maculata | Begonia maculata | | begonia-maculata
+? | Bégonia maculata Wightii | Begonia maculata 'Wightii' | | begonia-maculata-wightii
+? | Bégonia pavonina | Begonia pavonina | Bégonia paon | begonia-pavonina
+? | Bégonia Pink Champagne | Begonia 'Pink Champagne' | | begonia-pink-champagne
+? | Bégonia Rajah | Begonia 'Rajah' | | begonia-rajah
+? | Bégonia rex | Begonia rex-cultorum | | begonia-rex-cultorum
+? | Bégonia soli-mutata | Begonia soli-mutata | | begonia-soli-mutata
+? | Bégonia tubéreux | Begonia × tuberhybrida | | begonia-tuberhybrida
+? | Bégonia venosa | Begonia venosa | | begonia-venosa
 
 ## Oxalidaceae (19)
 
-### Incertain (4)
-
-- [ ] Oxalis deppei — _Oxalis tetraphylla_ — alias : Trèfle porte-bonheur
-- [ ] Oxalis ortgiesii — _Oxalis ortgiesii_ — alias : Oxalis arbre
-- [ ] Oxalis triangularis — _Oxalis triangularis_ — alias : Oxalis papillon, Trèfle pourpre
-- [ ] Oxalis versicolor — _Oxalis versicolor_ — alias : Oxalis sucre d'orge
-
-### Probablement à retirer (15)
-
-- [ ] Oxalis adenophylla — _Oxalis adenophylla_
-- [ ] Oxalis bowiei — _Oxalis bowiei_
-- [ ] Oxalis Fanny — _Oxalis triangularis 'Fanny'_
-- [ ] Oxalis Francesca — _Oxalis 'Francesca'_
-- [ ] Oxalis hedysaroides Rubra — _Oxalis hedysaroides 'Rubra'_
-- [ ] Oxalis herrerae — _Oxalis herrerae_
-- [ ] Oxalis Iron Cross — _Oxalis tetraphylla 'Iron Cross'_
-- [ ] Oxalis Mijke — _Oxalis triangularis 'Mijke'_
-- [ ] Oxalis obtusa — _Oxalis obtusa_
-- [ ] Oxalis palmifrons — _Oxalis palmifrons_
-- [ ] Oxalis peduncularis — _Oxalis peduncularis_
-- [ ] Oxalis Purple Shamrock — _Oxalis triangularis 'Purple Shamrock'_
-- [ ] Oxalis Regnellii — _Oxalis regnellii_
-- [ ] Oxalis spiralis — _Oxalis spiralis_
-- [ ] Oxalis Sunset Velvet — _Oxalis 'Sunset Velvet'_
+? | Oxalis adenophylla | Oxalis adenophylla | | oxalis-adenophylla
+? | Oxalis bowiei | Oxalis bowiei | | oxalis-bowiei
+? | Oxalis deppei | Oxalis tetraphylla | Trèfle porte-bonheur | oxalis-tetraphylla
+? | Oxalis Fanny | Oxalis triangularis 'Fanny' | | oxalis-triangularis-fanny
+? | Oxalis Francesca | Oxalis 'Francesca' | | oxalis-francesca
+? | Oxalis hedysaroides Rubra | Oxalis hedysaroides 'Rubra' | | oxalis-hedysaroides-rubra
+? | Oxalis herrerae | Oxalis herrerae | | oxalis-herrerae
+? | Oxalis Iron Cross | Oxalis tetraphylla 'Iron Cross' | | oxalis-tetraphylla-iron-cross
+? | Oxalis Mijke | Oxalis triangularis 'Mijke' | | oxalis-triangularis-mijke
+? | Oxalis obtusa | Oxalis obtusa | | oxalis-obtusa
+? | Oxalis ortgiesii | Oxalis ortgiesii | Oxalis arbre | oxalis-ortgiesii
+? | Oxalis palmifrons | Oxalis palmifrons | | oxalis-palmifrons
+? | Oxalis peduncularis | Oxalis peduncularis | | oxalis-peduncularis
+? | Oxalis Purple Shamrock | Oxalis triangularis 'Purple Shamrock' | | oxalis-triangularis-purple-shamrock
+? | Oxalis Regnellii | Oxalis regnellii | | oxalis-regnellii
+? | Oxalis spiralis | Oxalis spiralis | | oxalis-spiralis
+? | Oxalis Sunset Velvet | Oxalis 'Sunset Velvet' | | oxalis-sunset-velvet
+? | Oxalis triangularis | Oxalis triangularis | Oxalis papillon; Trèfle pourpre | oxalis-triangularis
+? | Oxalis versicolor | Oxalis versicolor | Oxalis sucre d'orge | oxalis-versicolor
 
 ## Bromeliaceae (18)
 
-### Incertain (14)
-
-- [ ] Aechmea — _Aechmea fasciata_ — alias : Vase d'argent
-- [ ] Aechmea chantinii — _Aechmea chantinii_ — alias : Aechmée zébrée
-- [ ] Ananas panaché — _Ananas comosus 'Variegatus'_
-- [ ] Billbergia — _Billbergia nutans_ — alias : Larmes de la reine
-- [ ] Cryptanthus — _Cryptanthus bivittatus_ — alias : Étoile de terre
-- [ ] Guzmania — _Guzmania lingulata_ — alias : Guzmanie
-- [ ] Guzmania Hope — _Guzmania 'Hope'_
-- [ ] Mousse espagnole — _Tillandsia usneoides_
-- [ ] Neoregelia Fireball — _Neoregelia 'Fireball'_
-- [ ] Tillandsia — _Tillandsia ionantha_ — alias : Plante de l'air
-- [ ] Tillandsia caput-medusae — _Tillandsia caput-medusae_ — alias : Tillandsia tête de méduse
-- [ ] Tillandsia cyanea — _Tillandsia cyanea_ — alias : Tillandsia à plume
-- [ ] Vriesea — _Vriesea splendens_ — alias : Épée flamboyante
-- [ ] Vriesea Splenriet — _Vriesea 'Splenriet'_
-
-### Probablement à retirer (2)
-
-- [ ] Tillandsia bulbosa — _Tillandsia bulbosa_
-- [ ] Tillandsia xerographica — _Tillandsia xerographica_
-
-### Courant (2)
-
-- [ ] Ananas — _Ananas comosus_
-- [ ] Neoregelia — _Neoregelia carolinae_
+? | Aechmea | Aechmea fasciata | Vase d'argent | aechmea-fasciata
+? | Aechmea chantinii | Aechmea chantinii | Aechmée zébrée | aechmea-chantinii
+? | Ananas | Ananas comosus | | ananas-comosus
+? | Ananas panaché | Ananas comosus 'Variegatus' | | ananas-comosus-variegatus
+? | Billbergia | Billbergia nutans | Larmes de la reine | billbergia-nutans
+? | Cryptanthus | Cryptanthus bivittatus | Étoile de terre | cryptanthus-bivittatus
+? | Guzmania | Guzmania lingulata | Guzmanie | guzmania-lingulata
+? | Guzmania Hope | Guzmania 'Hope' | | guzmania-hope
+? | Mousse espagnole | Tillandsia usneoides | | tillandsia-usneoides
+? | Neoregelia | Neoregelia carolinae | | neoregelia-carolinae
+? | Neoregelia Fireball | Neoregelia 'Fireball' | | neoregelia-fireball
+? | Tillandsia | Tillandsia ionantha | Plante de l'air | tillandsia-ionantha
+? | Tillandsia bulbosa | Tillandsia bulbosa | | tillandsia-bulbosa
+? | Tillandsia caput-medusae | Tillandsia caput-medusae | Tillandsia tête de méduse | tillandsia-caput-medusae
+? | Tillandsia cyanea | Tillandsia cyanea | Tillandsia à plume | tillandsia-cyanea
+? | Tillandsia xerographica | Tillandsia xerographica | | tillandsia-xerographica
+? | Vriesea | Vriesea splendens | Épée flamboyante | vriesea-splendens
+? | Vriesea Splenriet | Vriesea 'Splenriet' | | vriesea-splenriet
 
 ## Araliaceae (17)
 
-### Incertain (15)
-
-- [ ] Fatsia — _Fatsia japonica_ — alias : Aralia du Japon
-- [ ] Fatsia Spider's Web — _Fatsia japonica 'Spiders Web'_
-- [ ] Lierre algérien — _Hedera algeriensis_
-- [ ] Lierre des Canaries — _Hedera canariensis_ — alias : Lierre d'Algérie
-- [ ] Lierre Glacier — _Hedera helix 'Glacier'_
-- [ ] Lierre Gold Child — _Hedera helix 'Gold Child'_
-- [ ] Lierre Needlepoint — _Hedera helix 'Needlepoint'_
-- [ ] Lierre Sagittifolia — _Hedera helix 'Sagittifolia'_
-- [ ] Polyscias — _Polyscias fruticosa_ — alias : Aralia Ming
-- [ ] Polyscias guilfoylei — _Polyscias guilfoylei_
-- [ ] Schefflera elegantissima — _Plerandra elegantissima_ — alias : Aralia à doigts
-- [ ] Schefflera Gold Capella — _Schefflera arboricola 'Gold Capella'_
-- [ ] Schefflera Luseane — _Schefflera arboricola 'Luseane'_
-- [ ] Schefflera pieuvre — _Schefflera actinophylla_ — alias : Arbre ombrelle
-- [ ] Schefflera Trinette — _Schefflera arboricola 'Trinette'_
-
-### Courant (2)
-
-- [ ] Lierre — _Hedera helix_
-- [ ] Schefflera — _Schefflera arboricola_
+? | Fatsia | Fatsia japonica | Aralia du Japon | fatsia-japonica
+? | Fatsia Spider's Web | Fatsia japonica 'Spiders Web' | | fatsia-japonica-spiders-web
+? | Lierre | Hedera helix | | hedera-helix
+? | Lierre algérien | Hedera algeriensis | | hedera-algeriensis
+? | Lierre des Canaries | Hedera canariensis | Lierre d'Algérie | hedera-canariensis
+? | Lierre Glacier | Hedera helix 'Glacier' | | hedera-helix-glacier
+? | Lierre Gold Child | Hedera helix 'Gold Child' | | hedera-helix-gold-child
+? | Lierre Needlepoint | Hedera helix 'Needlepoint' | | hedera-helix-needlepoint
+? | Lierre Sagittifolia | Hedera helix 'Sagittifolia' | | hedera-helix-sagittifolia
+? | Polyscias | Polyscias fruticosa | Aralia Ming | polyscias-fruticosa
+? | Polyscias guilfoylei | Polyscias guilfoylei | | polyscias-guilfoylei
+? | Schefflera | Schefflera arboricola | | schefflera-arboricola
+? | Schefflera elegantissima | Plerandra elegantissima | Aralia à doigts | plerandra-elegantissima
+? | Schefflera Gold Capella | Schefflera arboricola 'Gold Capella' | | schefflera-arboricola-gold-capella
+? | Schefflera Luseane | Schefflera arboricola 'Luseane' | | schefflera-arboricola-luseane
+? | Schefflera pieuvre | Schefflera actinophylla | Arbre ombrelle | schefflera-actinophylla
+? | Schefflera Trinette | Schefflera arboricola 'Trinette' | | schefflera-arboricola-trinette
 
 ## Urticaceae (17)
 
-### Incertain (10)
-
-- [ ] Herbe aux nymphes — _Soleirolia soleirolii_ — alias : Helxine
-- [ ] Pellionia pulchra — _Pellionia pulchra_
-- [ ] Pellionia repens — _Pellionia repens_ — alias : Pellionia
-- [ ] Pilea Aquamarine — _Pilea glauca 'Aquamarine'_ — alias : Pilea glauca
-- [ ] Pilea cadierei — _Pilea cadierei_ — alias : Plante aluminium
-- [ ] Pilea depressa — _Pilea depressa_ — alias : Pilea Baby Tears
-- [ ] Pilea libanensis — _Pilea libanensis_ — alias : Pilea Silver Sprinkles
-- [ ] Pilea microphylla — _Pilea microphylla_ — alias : Plante artillerie
-- [ ] Pilea Moon Valley — _Pilea mollis 'Moon Valley'_ — alias : Pilea involucrata
-- [ ] Pilea nummulariifolia — _Pilea nummulariifolia_ — alias : Pilea Creeping Charlie
-
-### Probablement à retirer (6)
-
-- [ ] Pilea Bronze — _Pilea spruceana 'Bronze'_
-- [ ] Pilea grandifolia — _Pilea grandifolia_
-- [ ] Pilea Mini Mott — _Pilea peperomioides 'Mini Mott'_
-- [ ] Pilea Mojito — _Pilea 'Mojito'_
-- [ ] Pilea Norfolk — _Pilea 'Norfolk'_
-- [ ] Pilea Silver Tree — _Pilea 'Silver Tree'_
-
-### Courant (1)
-
-- [ ] Pilea — _Pilea peperomioides_
+? | Herbe aux nymphes | Soleirolia soleirolii | Helxine | soleirolia-soleirolii
+? | Pellionia pulchra | Pellionia pulchra | | pellionia-pulchra
+? | Pellionia repens | Pellionia repens | Pellionia | pellionia-repens
+? | Pilea | Pilea peperomioides | | pilea-peperomioides
+? | Pilea Aquamarine | Pilea glauca 'Aquamarine' | Pilea glauca | pilea-glauca-aquamarine
+? | Pilea Bronze | Pilea spruceana 'Bronze' | | pilea-spruceana-bronze
+? | Pilea cadierei | Pilea cadierei | Plante aluminium | pilea-cadierei
+? | Pilea depressa | Pilea depressa | Pilea Baby Tears | pilea-depressa
+? | Pilea grandifolia | Pilea grandifolia | | pilea-grandifolia
+? | Pilea libanensis | Pilea libanensis | Pilea Silver Sprinkles | pilea-libanensis
+? | Pilea microphylla | Pilea microphylla | Plante artillerie | pilea-microphylla
+? | Pilea Mini Mott | Pilea peperomioides 'Mini Mott' | | pilea-peperomioides-mini-mott
+? | Pilea Mojito | Pilea 'Mojito' | | pilea-mojito
+? | Pilea Moon Valley | Pilea mollis 'Moon Valley' | Pilea involucrata | pilea-mollis-moon-valley
+? | Pilea Norfolk | Pilea 'Norfolk' | | pilea-norfolk
+? | Pilea nummulariifolia | Pilea nummulariifolia | Pilea Creeping Charlie | pilea-nummulariifolia
+? | Pilea Silver Tree | Pilea 'Silver Tree' | | pilea-silver-tree
 
 ## Arecaceae (16)
 
-### Incertain (10)
-
-- [ ] Caryota — _Caryota mitis_ — alias : Palmier queue de poisson
-- [ ] Chamaedorea ernesti-augusti — _Chamaedorea ernesti-augusti_
-- [ ] Chamaedorea metallica — _Chamaedorea metallica_ — alias : Palmier métallique
-- [ ] Kentia Belmore — _Howea belmoreana_ — alias : Kentia courbé
-- [ ] Licuala — _Licuala grandis_ — alias : Palmier éventail
-- [ ] Livistona — _Livistona chinensis_ — alias : Palmier de Chine
-- [ ] Palmier boule — _Dypsis decaryi_ — alias : Palmier triangle
-- [ ] Palmier dattier nain — _Phoenix roebelenii_ — alias : Phoenix de Roebelen
-- [ ] Palmier de Majesté — _Ravenea rivularis_ — alias : Majesty palm
-- [ ] Rhapis — _Rhapis excelsa_ — alias : Palmier d'appartement
-
-### Courant (6)
-
-- [ ] Areca — _Dypsis lutescens_
-- [ ] Kentia — _Howea forsteriana_
-- [ ] Palmier bambou — _Chamaedorea seifrizii_
-- [ ] Palmier bouteille — _Hyophorbe lagenicaulis_
-- [ ] Palmier cascade — _Chamaedorea cataractarum_
-- [ ] Palmier nain — _Chamaedorea elegans_
+? | Areca | Dypsis lutescens | | dypsis-lutescens
+? | Caryota | Caryota mitis | Palmier queue de poisson | caryota-mitis
+? | Chamaedorea ernesti-augusti | Chamaedorea ernesti-augusti | | chamaedorea-ernesti-augusti
+? | Chamaedorea metallica | Chamaedorea metallica | Palmier métallique | chamaedorea-metallica
+? | Kentia | Howea forsteriana | | howea-forsteriana
+? | Kentia Belmore | Howea belmoreana | Kentia courbé | howea-belmoreana
+? | Licuala | Licuala grandis | Palmier éventail | licuala-grandis
+? | Livistona | Livistona chinensis | Palmier de Chine | livistona-chinensis
+? | Palmier bambou | Chamaedorea seifrizii | | chamaedorea-seifrizii
+? | Palmier boule | Dypsis decaryi | Palmier triangle | dypsis-decaryi
+? | Palmier bouteille | Hyophorbe lagenicaulis | | hyophorbe-lagenicaulis
+? | Palmier cascade | Chamaedorea cataractarum | | chamaedorea-cataractarum
+? | Palmier dattier nain | Phoenix roebelenii | Phoenix de Roebelen | phoenix-roebelenii
+? | Palmier de Majesté | Ravenea rivularis | Majesty palm | ravenea-rivularis
+? | Palmier nain | Chamaedorea elegans | | chamaedorea-elegans
+? | Rhapis | Rhapis excelsa | Palmier d'appartement | rhapis-excelsa
 
 ## Gesneriaceae (11)
 
-### Incertain (9)
-
-- [ ] Achimenes — _Achimenes grandiflora_ — alias : Fleur de Pâques
-- [ ] Aeschynanthus — _Aeschynanthus radicans_ — alias : Plante rouge à lèvres
-- [ ] Columnea — _Columnea gloriosa_ — alias : Plante poisson rouge
-- [ ] Episcia — _Episcia cupreata_ — alias : Plante tapis
-- [ ] Nematanthus — _Nematanthus gregarius_ — alias : Poisson doré
-- [ ] Sinningia — _Sinningia leucotricha_ — alias : Edelweiss brésilien
-- [ ] Streptocarpus — _Streptocarpus × hybridus_ — alias : Primevère du Cap
-- [ ] Streptocarpus saxorum — _Streptocarpus saxorum_ — alias : Violette du Cap
-- [ ] Violette africaine — _Saintpaulia ionantha_ — alias : Saintpaulia
-
-### Courant (2)
-
-- [ ] Alsobia — _Alsobia dianthiflora_
-- [ ] Gloxinia — _Sinningia speciosa_
+? | Achimenes | Achimenes grandiflora | Fleur de Pâques | achimenes-grandiflora
+? | Aeschynanthus | Aeschynanthus radicans | Plante rouge à lèvres | aeschynanthus-radicans
+? | Alsobia | Alsobia dianthiflora | | alsobia-dianthiflora
+? | Columnea | Columnea gloriosa | Plante poisson rouge | columnea-gloriosa
+? | Episcia | Episcia cupreata | Plante tapis | episcia-cupreata
+? | Gloxinia | Sinningia speciosa | | sinningia-speciosa
+? | Nematanthus | Nematanthus gregarius | Poisson doré | nematanthus-gregarius
+? | Sinningia | Sinningia leucotricha | Edelweiss brésilien | sinningia-leucotricha
+? | Streptocarpus | Streptocarpus × hybridus | Primevère du Cap | streptocarpus-hybridus
+? | Streptocarpus saxorum | Streptocarpus saxorum | Violette du Cap | streptocarpus-saxorum
+? | Violette africaine | Saintpaulia ionantha | Saintpaulia | saintpaulia-ionantha
 
 ## Polypodiaceae (11)
 
-### Incertain (10)
-
-- [ ] Drynaria — _Drynaria quercifolia_ — alias : Fougère feuille de chêne
-- [ ] Microsorum Crocodyllus — _Microsorum musifolium 'Crocodyllus'_
-- [ ] Microsorum musifolium — _Microsorum musifolium_ — alias : Fougère crocodile
-- [ ] Phlebodium aureum — _Phlebodium aureum_ — alias : Fougère pattes de lièvre bleue
-- [ ] Phlebodium Blue Star — _Phlebodium aureum 'Blue Star'_
-- [ ] Platycerium alcicorne — _Platycerium alcicorne_
-- [ ] Platycerium superbum — _Platycerium superbum_
-- [ ] Platycerium veitchii — _Platycerium veitchii_
-- [ ] Pleopeltis — _Pleopeltis polypodioides_ — alias : Fougère de la résurrection
-- [ ] Pyrrosia — _Pyrrosia lingua_ — alias : Fougère langue de cerf
-
-### Courant (1)
-
-- [ ] Corne de cerf — _Platycerium bifurcatum_
+? | Corne de cerf | Platycerium bifurcatum | | platycerium-bifurcatum
+? | Drynaria | Drynaria quercifolia | Fougère feuille de chêne | drynaria-quercifolia
+? | Microsorum Crocodyllus | Microsorum musifolium 'Crocodyllus' | | microsorum-musifolium-crocodyllus
+? | Microsorum musifolium | Microsorum musifolium | Fougère crocodile | microsorum-musifolium
+? | Phlebodium aureum | Phlebodium aureum | Fougère pattes de lièvre bleue | phlebodium-aureum
+? | Phlebodium Blue Star | Phlebodium aureum 'Blue Star' | | phlebodium-aureum-blue-star
+? | Platycerium alcicorne | Platycerium alcicorne | | platycerium-alcicorne
+? | Platycerium superbum | Platycerium superbum | | platycerium-superbum
+? | Platycerium veitchii | Platycerium veitchii | | platycerium-veitchii
+? | Pleopeltis | Pleopeltis polypodioides | Fougère de la résurrection | pleopeltis-polypodioides
+? | Pyrrosia | Pyrrosia lingua | Fougère langue de cerf | pyrrosia-lingua
 
 ## Acanthaceae (8)
 
-### Incertain (7)
-
-- [ ] Aphelandra — _Aphelandra squarrosa_ — alias : Plante zèbre aphélandra
-- [ ] Fittonia Argyroneura — _Fittonia albivenis 'Argyroneura'_ — alias : Nerve plant blanche
-- [ ] Fittonia Verschaffeltii — _Fittonia albivenis 'Verschaffeltii'_ — alias : Nerve plant rouge
-- [ ] Justicia — _Justicia brandegeeana_ — alias : Plante crevette
-- [ ] Justicia carnea — _Justicia carnea_ — alias : Plante flamant
-- [ ] Pachystachys — _Pachystachys lutea_ — alias : Plante crevette dorée
-- [ ] Strobilanthes — _Strobilanthes dyerianus_ — alias : Plante Perse
-
-### Courant (1)
-
-- [ ] Fittonia — _Fittonia albivenis_
+? | Aphelandra | Aphelandra squarrosa | Plante zèbre aphélandra | aphelandra-squarrosa
+? | Fittonia | Fittonia albivenis | | fittonia-albivenis
+? | Fittonia Argyroneura | Fittonia albivenis 'Argyroneura' | Nerve plant blanche | fittonia-albivenis-argyroneura
+? | Fittonia Verschaffeltii | Fittonia albivenis 'Verschaffeltii' | Nerve plant rouge | fittonia-albivenis-verschaffeltii
+? | Justicia | Justicia brandegeeana | Plante crevette | justicia-brandegeeana
+? | Justicia carnea | Justicia carnea | Plante flamant | justicia-carnea
+? | Pachystachys | Pachystachys lutea | Plante crevette dorée | pachystachys-lutea
+? | Strobilanthes | Strobilanthes dyerianus | Plante Perse | strobilanthes-dyerianus
 
 ## Droseraceae (7)
 
-### Incertain (7)
-
-- [ ] Dionée — _Dionaea muscipula_ — alias : Attrape-mouche
-- [ ] Dionée Akai Ryu — _Dionaea muscipula 'Akai Ryu'_ — alias : Dionée dragon rouge
-- [ ] Dionée Dente — _Dionaea muscipula 'Dente'_
-- [ ] Drosera aliciae — _Drosera aliciae_
-- [ ] Drosera binata — _Drosera binata_
-- [ ] Drosera capensis — _Drosera capensis_ — alias : Rossolis du Cap
-- [ ] Drosera spatulata — _Drosera spatulata_
+? | Dionée | Dionaea muscipula | Attrape-mouche | dionaea-muscipula
+? | Dionée Akai Ryu | Dionaea muscipula 'Akai Ryu' | Dionée dragon rouge | dionaea-muscipula-akai-ryu
+? | Dionée Dente | Dionaea muscipula 'Dente' | | dionaea-muscipula-dente
+? | Drosera aliciae | Drosera aliciae | | drosera-aliciae
+? | Drosera binata | Drosera binata | | drosera-binata
+? | Drosera capensis | Drosera capensis | Rossolis du Cap | drosera-capensis
+? | Drosera spatulata | Drosera spatulata | | drosera-spatulata
 
 ## Lamiaceae (7)
 
-### Incertain (7)
-
-- [ ] Coléus — _Plectranthus scutellarioides_
-- [ ] Coléus Black Dragon — _Plectranthus scutellarioides 'Black Dragon'_
-- [ ] Coléus Kong — _Plectranthus scutellarioides 'Kong'_
-- [ ] Coléus Wizard — _Plectranthus scutellarioides 'Wizard'_
-- [ ] Lierre suédois — _Plectranthus verticillatus_ — alias : Plectranthus
-- [ ] Orthosiphon — _Orthosiphon aristatus_ — alias : Moustaches de chat
-- [ ] Plectranthus amboinicus — _Plectranthus amboinicus_ — alias : Coléus parfumé
+? | Coléus | Plectranthus scutellarioides | | plectranthus-scutellarioides
+? | Coléus Black Dragon | Plectranthus scutellarioides 'Black Dragon' | | plectranthus-scutellarioides-black-dragon
+? | Coléus Kong | Plectranthus scutellarioides 'Kong' | | plectranthus-scutellarioides-kong
+? | Coléus Wizard | Plectranthus scutellarioides 'Wizard' | | plectranthus-scutellarioides-wizard
+? | Lierre suédois | Plectranthus verticillatus | Plectranthus | plectranthus-verticillatus
+? | Orthosiphon | Orthosiphon aristatus | Moustaches de chat | orthosiphon-aristatus
+? | Plectranthus amboinicus | Plectranthus amboinicus | Coléus parfumé | plectranthus-amboinicus
 
 ## Musaceae (7)
 
-### Incertain (5)
-
-- [ ] Bananier d'Abyssinie — _Ensete ventricosum_ — alias : Ensete
-- [ ] Bananier Maurelii — _Ensete ventricosum 'Maurelii'_
-- [ ] Bananier nain — _Musa acuminata 'Dwarf Cavendish'_ — alias : Bananier Cavendish
-- [ ] Bananier Siam Ruby — _Musa acuminata 'Siam Ruby'_
-- [ ] Bananier zébré — _Musa acuminata 'Zebrina'_
-
-### Courant (2)
-
-- [ ] Bananier — _Musa acuminata_
-- [ ] Bananier ornemental — _Musa ornata_
+? | Bananier | Musa acuminata | | musa-acuminata
+? | Bananier d'Abyssinie | Ensete ventricosum | Ensete | ensete-ventricosum
+? | Bananier Maurelii | Ensete ventricosum 'Maurelii' | | ensete-ventricosum-maurelii
+? | Bananier nain | Musa acuminata 'Dwarf Cavendish' | Bananier Cavendish | musa-acuminata-dwarf-cavendish
+? | Bananier ornemental | Musa ornata | | musa-ornata
+? | Bananier Siam Ruby | Musa acuminata 'Siam Ruby' | | musa-acuminata-siam-ruby
+? | Bananier zébré | Musa acuminata 'Zebrina' | | musa-acuminata-zebrina
 
 ## Nephrolepidaceae (6)
 
-### Incertain (5)
-
-- [ ] Nephrolepis Bostoniensis — _Nephrolepis exaltata 'Bostoniensis'_
-- [ ] Nephrolepis cordifolia — _Nephrolepis cordifolia_ — alias : Fougère épée
-- [ ] Nephrolepis Fluffy Ruffles — _Nephrolepis exaltata 'Fluffy Ruffles'_
-- [ ] Nephrolepis Green Lady — _Nephrolepis exaltata 'Green Lady'_
-- [ ] Nephrolepis Kimberly Queen — _Nephrolepis obliterata 'Kimberly Queen'_
-
-### Courant (1)
-
-- [ ] Fougère de Boston — _Nephrolepis exaltata_
+? | Fougère de Boston | Nephrolepis exaltata | | nephrolepis-exaltata
+? | Nephrolepis Bostoniensis | Nephrolepis exaltata 'Bostoniensis' | | nephrolepis-exaltata-bostoniensis
+? | Nephrolepis cordifolia | Nephrolepis cordifolia | Fougère épée | nephrolepis-cordifolia
+? | Nephrolepis Fluffy Ruffles | Nephrolepis exaltata 'Fluffy Ruffles' | | nephrolepis-exaltata-fluffy-ruffles
+? | Nephrolepis Green Lady | Nephrolepis exaltata 'Green Lady' | | nephrolepis-exaltata-green-lady
+? | Nephrolepis Kimberly Queen | Nephrolepis obliterata 'Kimberly Queen' | | nephrolepis-obliterata-kimberly-queen
 
 ## Pteridaceae (6)
 
-### Incertain (5)
-
-- [ ] Adiantum capillus-veneris — _Adiantum capillus-veneris_
-- [ ] Capillaire — _Adiantum raddianum_ — alias : Cheveux de Vénus
-- [ ] Pellaea — _Pellaea rotundifolia_ — alias : Fougère bouton
-- [ ] Pteris Albolineata — _Pteris cretica 'Albolineata'_
-- [ ] Pteris ensiformis — _Pteris ensiformis 'Evergemiensis'_
-
-### Courant (1)
-
-- [ ] Pteris de Crète — _Pteris cretica_
+? | Adiantum capillus-veneris | Adiantum capillus-veneris | | adiantum-capillus-veneris
+? | Capillaire | Adiantum raddianum | Cheveux de Vénus | adiantum-raddianum
+? | Pellaea | Pellaea rotundifolia | Fougère bouton | pellaea-rotundifolia
+? | Pteris Albolineata | Pteris cretica 'Albolineata' | | pteris-cretica-albolineata
+? | Pteris de Crète | Pteris cretica | | pteris-cretica
+? | Pteris ensiformis | Pteris ensiformis 'Evergemiensis' | | pteris-ensiformis-evergemiensis
 
 ## Strelitziaceae (6)
 
-### Incertain (5)
-
-- [ ] Arbre du voyageur — _Ravenala madagascariensis_ — alias : Ravenala
-- [ ] Strelitzia alba — _Strelitzia alba_
-- [ ] Strelitzia juncea — _Strelitzia juncea_ — alias : Strelitzia jonc
-- [ ] Strelitzia nicolai Variegata — _Strelitzia nicolai 'Variegata'_
-- [ ] Strelitzia reginae — _Strelitzia reginae_ — alias : Oiseau de paradis orange
-
-### Courant (1)
-
-- [ ] Oiseau de paradis — _Strelitzia nicolai_
+? | Arbre du voyageur | Ravenala madagascariensis | Ravenala | ravenala-madagascariensis
+? | Oiseau de paradis | Strelitzia nicolai | | strelitzia-nicolai
+? | Strelitzia alba | Strelitzia alba | | strelitzia-alba
+? | Strelitzia juncea | Strelitzia juncea | Strelitzia jonc | strelitzia-juncea
+? | Strelitzia nicolai Variegata | Strelitzia nicolai 'Variegata' | | strelitzia-nicolai-variegata
+? | Strelitzia reginae | Strelitzia reginae | Oiseau de paradis orange | strelitzia-reginae
 
 ## Malvaceae (5)
 
-### Incertain (4)
-
-- [ ] Abutilon — _Abutilon pictum_ — alias : Lanterne chinoise
-- [ ] Abutilon megapotamicum — _Abutilon megapotamicum_
-- [ ] Hibiscus — _Hibiscus rosa-sinensis_ — alias : Rose de Chine
-- [ ] Pachira glabra — _Pachira glabra_ — alias : Châtaignier de Guyane
-
-### Courant (1)
-
-- [ ] Arbre à monnaie — _Pachira aquatica_
+? | Abutilon | Abutilon pictum | Lanterne chinoise | abutilon-pictum
+? | Abutilon megapotamicum | Abutilon megapotamicum | | abutilon-megapotamicum
+? | Arbre à monnaie | Pachira aquatica | | pachira-aquatica
+? | Hibiscus | Hibiscus rosa-sinensis | Rose de Chine | hibiscus-rosa-sinensis
+? | Pachira glabra | Pachira glabra | Châtaignier de Guyane | pachira-glabra
 
 ## Nepenthaceae (5)
 
-### Incertain (2)
-
-- [ ] Nepenthes alata — _Nepenthes alata_
-- [ ] Nepenthes rafflesiana — _Nepenthes rafflesiana_
-
-### Courant (3)
-
-- [ ] Népenthès — _Nepenthes ventricosa_
-- [ ] Nepenthes Miranda — _Nepenthes × miranda_
-- [ ] Nepenthes ventrata — _Nepenthes × ventrata_
+? | Népenthès | Nepenthes ventricosa | | nepenthes-ventricosa
+? | Nepenthes alata | Nepenthes alata | | nepenthes-alata
+? | Nepenthes Miranda | Nepenthes × miranda | | nepenthes-miranda
+? | Nepenthes rafflesiana | Nepenthes rafflesiana | | nepenthes-rafflesiana
+? | Nepenthes ventrata | Nepenthes × ventrata | | nepenthes-ventrata
 
 ## Vitaceae (5)
 
-### Incertain (3)
-
-- [ ] Cissus striata — _Cissus striata_ — alias : Vigne miniature
-- [ ] Tetrastigma — _Tetrastigma voinierianum_ — alias : Vigne chandelier
-- [ ] Vigne d'appartement — _Cissus rhombifolia_ — alias : Rhoicissus rhomboidea
-
-### Courant (2)
-
-- [ ] Vigne begonia — _Cissus discolor_
-- [ ] Vigne kangourou — _Cissus antarctica_
+? | Cissus striata | Cissus striata | Vigne miniature | cissus-striata
+? | Tetrastigma | Tetrastigma voinierianum | Vigne chandelier | tetrastigma-voinierianum
+? | Vigne begonia | Cissus discolor | | cissus-discolor
+? | Vigne d'appartement | Cissus rhombifolia | Rhoicissus rhomboidea | cissus-rhombifolia
+? | Vigne kangourou | Cissus antarctica | | cissus-antarctica
 
 ## Aspleniaceae (4)
 
-### Incertain (3)
-
-- [ ] Asplenium antiquum — _Asplenium antiquum_
-- [ ] Asplenium bulbiferum — _Asplenium bulbiferum_ — alias : Fougère mère
-- [ ] Asplenium scolopendrium — _Asplenium scolopendrium_ — alias : Scolopendre
-
-### Courant (1)
-
-- [ ] Asplenium — _Asplenium nidus_
+? | Asplenium | Asplenium nidus | | asplenium-nidus
+? | Asplenium antiquum | Asplenium antiquum | | asplenium-antiquum
+? | Asplenium bulbiferum | Asplenium bulbiferum | Fougère mère | asplenium-bulbiferum
+? | Asplenium scolopendrium | Asplenium scolopendrium | Scolopendre | asplenium-scolopendrium
 
 ## Saxifragaceae (4)
 
-### Incertain (3)
-
-- [ ] Saxifraga Tricolor — _Saxifraga stolonifera 'Tricolor'_
-- [ ] Saxifrage stolonifère — _Saxifraga stolonifera_ — alias : Saxifrage sarmenteuse
-- [ ] Tolmiée — _Tolmiea menziesii_ — alias : Plante gigogne
-
-### Courant (1)
-
-- [ ] Désespoir du peintre — _Saxifraga × urbium_
+? | Désespoir du peintre | Saxifraga × urbium | | saxifraga-urbium
+? | Saxifraga Tricolor | Saxifraga stolonifera 'Tricolor' | | saxifraga-stolonifera-tricolor
+? | Saxifrage stolonifère | Saxifraga stolonifera | Saxifrage sarmenteuse | saxifraga-stolonifera
+? | Tolmiée | Tolmiea menziesii | Plante gigogne | tolmiea-menziesii
 
 ## Davalliaceae (3)
 
-### Incertain (3)
-
-- [ ] Davallia canariensis — _Davallia canariensis_ — alias : Pied de lièvre
-- [ ] Davallia fejeensis — _Davallia fejeensis_ — alias : Pattes de lapin
-- [ ] Humata — _Humata tyermannii_ — alias : Fougère pattes d'ours
+? | Davallia canariensis | Davallia canariensis | Pied de lièvre | davallia-canariensis
+? | Davallia fejeensis | Davallia fejeensis | Pattes de lapin | davallia-fejeensis
+? | Humata | Humata tyermannii | Fougère pattes d'ours | humata-tyermannii
 
 ## Dryopteridaceae (3)
 
-### Incertain (3)
-
-- [ ] Cyrtomium — _Cyrtomium falcatum_ — alias : Fougère houx
-- [ ] Dryopteris erythrosora — _Dryopteris erythrosora_ — alias : Fougère rouge
-- [ ] Rumohra — _Rumohra adiantiformis_ — alias : Fougère du fleuriste
+? | Cyrtomium | Cyrtomium falcatum | Fougère houx | cyrtomium-falcatum
+? | Dryopteris erythrosora | Dryopteris erythrosora | Fougère rouge | dryopteris-erythrosora
+? | Rumohra | Rumohra adiantiformis | Fougère du fleuriste | rumohra-adiantiformis
 
 ## Fabaceae (3)
 
-### Incertain (3)
-
-- [ ] Calliandra — _Calliandra haematocephala_ — alias : Plumeau rouge
-- [ ] Mimosa pudique — _Mimosa pudica_ — alias : Sensitive
-- [ ] Sophora prostrata — _Sophora prostrata 'Little Baby'_ — alias : Sophora Little Baby
+? | Calliandra | Calliandra haematocephala | Plumeau rouge | calliandra-haematocephala
+? | Mimosa pudique | Mimosa pudica | Sensitive | mimosa-pudica
+? | Sophora prostrata | Sophora prostrata 'Little Baby' | Sophora Little Baby | sophora-prostrata-little-baby
 
 ## Sarraceniaceae (3)
 
-### Incertain (2)
-
-- [ ] Sarracenia flava — _Sarracenia flava_
-- [ ] Sarracenia leucophylla — _Sarracenia leucophylla_
-
-### Courant (1)
-
-- [ ] Sarracénie pourpre — _Sarracenia purpurea_
+? | Sarracenia flava | Sarracenia flava | | sarracenia-flava
+? | Sarracenia leucophylla | Sarracenia leucophylla | | sarracenia-leucophylla
+? | Sarracénie pourpre | Sarracenia purpurea | | sarracenia-purpurea
 
 ## Blechnaceae (2)
 
-### Incertain (2)
-
-- [ ] Blechnum brasiliense — _Blechnum brasiliense_ — alias : Fougère arbre du Brésil
-- [ ] Blechnum gibbum — _Blechnum gibbum_ — alias : Fougère palmier miniature
+? | Blechnum brasiliense | Blechnum brasiliense | Fougère arbre du Brésil | blechnum-brasiliense
+? | Blechnum gibbum | Blechnum gibbum | Fougère palmier miniature | blechnum-gibbum
 
 ## Cycadaceae (2)
 
-### Incertain (1)
-
-- [ ] Sagoutier — _Cycas revoluta_ — alias : Palmier sago
-
-### Courant (1)
-
-- [ ] Cycas — _Cycas circinalis_
+? | Cycas | Cycas circinalis | | cycas-circinalis
+? | Sagoutier | Cycas revoluta | Palmier sago | cycas-revoluta
 
 ## Lentibulariaceae (2)
 
-### Incertain (1)
-
-- [ ] Utriculaire — _Utricularia sandersonii_ — alias : Utriculaire lapin
-
-### Courant (1)
-
-- [ ] Grassette — _Pinguicula moranensis_
+? | Grassette | Pinguicula moranensis | | pinguicula-moranensis
+? | Utriculaire | Utricularia sandersonii | Utriculaire lapin | utricularia-sandersonii
 
 ## Selaginellaceae (2)
 
-### Incertain (2)
-
-- [ ] Selaginella lepidophylla — _Selaginella lepidophylla_ — alias : Rose de Jéricho
-- [ ] Sélaginelle — _Selaginella kraussiana_ — alias : Mousse de paon
+? | Selaginella lepidophylla | Selaginella lepidophylla | Rose de Jéricho | selaginella-lepidophylla
+? | Sélaginelle | Selaginella kraussiana | Mousse de paon | selaginella-kraussiana
 
 ## Cephalotaceae (1)
 
-### Incertain (1)
-
-- [ ] Cephalotus — _Cephalotus follicularis_ — alias : Plante carnivore d'Australie
+? | Cephalotus | Cephalotus follicularis | Plante carnivore d'Australie | cephalotus-follicularis
