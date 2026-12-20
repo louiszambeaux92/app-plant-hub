@@ -1,326 +1,56 @@
 [
-  {
-    "id": "monstera-deliciosa",
-    "name": "Monstera",
-    "latin": "Monstera deliciosa",
-    "status": "à vérifier"
-  },
-  {
-    "id": "monstera-adansonii",
-    "name": "Monstera adansonii",
-    "latin": "Monstera adansonii",
-    "status": "à vérifier"
-  },
-  {
-    "id": "epipremnum-aureum",
-    "name": "Pothos",
-    "latin": "Epipremnum aureum",
-    "status": "à vérifier"
-  },
-  {
-    "id": "scindapsus-pictus",
-    "name": "Scindapsus",
-    "latin": "Scindapsus pictus",
-    "status": "à vérifier"
-  },
-  {
-    "id": "philodendron-hederaceum",
-    "name": "Philodendron grimpant",
-    "latin": "Philodendron hederaceum",
-    "status": "à vérifier"
-  },
-  {
-    "id": "philodendron-hederaceum-brasil",
-    "name": "Philodendron Brasil",
-    "latin": "Philodendron hederaceum 'Brasil'",
-    "status": "à vérifier"
-  },
-  {
-    "id": "philodendron-birkin",
-    "name": "Philodendron Birkin",
-    "latin": "Philodendron 'Birkin'",
-    "status": "à vérifier"
-  },
-  {
-    "id": "philodendron-erubescens-pink-princess",
-    "name": "Philodendron Pink Princess",
-    "latin": "Philodendron erubescens 'Pink Princess'",
-    "status": "à vérifier"
-  },
-  {
-    "id": "dracaena-trifasciata",
-    "name": "Langue de belle-mère",
-    "latin": "Dracaena trifasciata",
-    "status": "à vérifier"
-  },
-  {
-    "id": "zamioculcas-zamiifolia",
-    "name": "Plante ZZ",
-    "latin": "Zamioculcas zamiifolia",
-    "status": "à vérifier"
-  },
-  {
-    "id": "spathiphyllum-wallisii",
-    "name": "Fleur de lune",
-    "latin": "Spathiphyllum wallisii",
-    "status": "à vérifier"
-  },
-  {
-    "id": "anthurium-andraeanum",
-    "name": "Anthurium",
-    "latin": "Anthurium andraeanum",
-    "status": "à vérifier"
-  },
-  {
-    "id": "anthurium-clarinervium",
-    "name": "Anthurium clarinervium",
-    "latin": "Anthurium clarinervium",
-    "status": "à vérifier"
-  },
-  {
-    "id": "aglaonema-commutatum",
-    "name": "Aglaonéma",
-    "latin": "Aglaonema commutatum",
-    "status": "à vérifier"
-  },
-  {
-    "id": "dieffenbachia-seguine",
-    "name": "Dieffenbachia",
-    "latin": "Dieffenbachia seguine",
-    "status": "à vérifier"
-  },
-  {
-    "id": "alocasia-amazonica",
-    "name": "Alocasia",
-    "latin": "Alocasia × amazonica",
-    "status": "à vérifier"
-  },
-  {
-    "id": "alocasia-zebrina",
-    "name": "Alocasia zebrina",
-    "latin": "Alocasia zebrina",
-    "status": "à vérifier"
-  },
-  {
-    "id": "syngonium-podophyllum",
-    "name": "Syngonium",
-    "latin": "Syngonium podophyllum",
-    "status": "à vérifier"
-  },
-  {
-    "id": "goeppertia-orbifolia",
-    "name": "Calathea orbifolia",
-    "latin": "Goeppertia orbifolia",
-    "status": "à vérifier"
-  },
-  {
-    "id": "maranta-leuconeura",
-    "name": "Maranta",
-    "latin": "Maranta leuconeura",
-    "status": "à vérifier"
-  },
-  {
-    "id": "ficus-elastica",
-    "name": "Caoutchouc",
-    "latin": "Ficus elastica",
-    "status": "à vérifier"
-  },
-  {
-    "id": "ficus-lyrata",
-    "name": "Figuier lyre",
-    "latin": "Ficus lyrata",
-    "status": "à vérifier"
-  },
-  {
-    "id": "ficus-benjamina",
-    "name": "Figuier pleureur",
-    "latin": "Ficus benjamina",
-    "status": "à vérifier"
-  },
-  {
-    "id": "dracaena-marginata",
-    "name": "Dragonnier de Madagascar",
-    "latin": "Dracaena marginata",
-    "status": "à vérifier"
-  },
-  {
-    "id": "dracaena-fragrans",
-    "name": "Dracaena",
-    "latin": "Dracaena fragrans",
-    "status": "à vérifier"
-  },
-  {
-    "id": "yucca-gigantea",
-    "name": "Yucca",
-    "latin": "Yucca gigantea",
-    "status": "à vérifier"
-  },
-  {
-    "id": "howea-forsteriana",
-    "name": "Kentia",
-    "latin": "Howea forsteriana",
-    "status": "à vérifier"
-  },
-  {
-    "id": "chamaedorea-elegans",
-    "name": "Palmier nain",
-    "latin": "Chamaedorea elegans",
-    "status": "à vérifier"
-  },
-  {
-    "id": "dypsis-lutescens",
-    "name": "Areca",
-    "latin": "Dypsis lutescens",
-    "status": "à vérifier"
-  },
-  {
-    "id": "chlorophytum-comosum",
-    "name": "Plante araignée",
-    "latin": "Chlorophytum comosum",
-    "status": "à vérifier"
-  },
-  {
-    "id": "pilea-peperomioides",
-    "name": "Pilea",
-    "latin": "Pilea peperomioides",
-    "status": "à vérifier"
-  },
-  {
-    "id": "peperomia-obtusifolia",
-    "name": "Peperomia",
-    "latin": "Peperomia obtusifolia",
-    "status": "à vérifier"
-  },
-  {
-    "id": "peperomia-argyreia",
-    "name": "Peperomia argentée",
-    "latin": "Peperomia argyreia",
-    "status": "à vérifier"
-  },
-  {
-    "id": "hoya-carnosa",
-    "name": "Hoya carnosa",
-    "latin": "Hoya carnosa",
-    "status": "à vérifier"
-  },
-  {
-    "id": "hoya-kerrii",
-    "name": "Hoya kerrii",
-    "latin": "Hoya kerrii",
-    "status": "à vérifier"
-  },
-  {
-    "id": "hedera-helix",
-    "name": "Lierre",
-    "latin": "Hedera helix",
-    "status": "à vérifier"
-  },
-  {
-    "id": "tradescantia-zebrina",
-    "name": "Misère",
-    "latin": "Tradescantia zebrina",
-    "status": "à vérifier"
-  },
-  {
-    "id": "curio-rowleyanus",
-    "name": "Collier de perles",
-    "latin": "Curio rowleyanus",
-    "status": "à vérifier"
-  },
-  {
-    "id": "aloe-vera",
-    "name": "Aloe vera",
-    "latin": "Aloe vera",
-    "status": "à vérifier"
-  },
-  {
-    "id": "crassula-ovata",
-    "name": "Arbre de jade",
-    "latin": "Crassula ovata",
-    "status": "à vérifier"
-  },
-  {
-    "id": "echeveria-elegans",
-    "name": "Echeveria",
-    "latin": "Echeveria elegans",
-    "status": "à vérifier"
-  },
-  {
-    "id": "haworthiopsis-attenuata",
-    "name": "Haworthia",
-    "latin": "Haworthiopsis attenuata",
-    "status": "à vérifier"
-  },
-  {
-    "id": "schlumbergera-truncata",
-    "name": "Cactus de Noël",
-    "latin": "Schlumbergera truncata",
-    "status": "à vérifier"
-  },
-  {
-    "id": "opuntia-microdasys",
-    "name": "Figuier de Barbarie",
-    "latin": "Opuntia microdasys",
-    "status": "à vérifier"
-  },
-  {
-    "id": "phalaenopsis",
-    "name": "Orchidée papillon",
-    "latin": "Phalaenopsis",
-    "status": "à vérifier"
-  },
-  {
-    "id": "begonia-maculata",
-    "name": "Bégonia maculata",
-    "latin": "Begonia maculata",
-    "status": "à vérifier"
-  },
-  {
-    "id": "nephrolepis-exaltata",
-    "name": "Fougère de Boston",
-    "latin": "Nephrolepis exaltata",
-    "status": "à vérifier"
-  },
-  {
-    "id": "platycerium-bifurcatum",
-    "name": "Corne de cerf",
-    "latin": "Platycerium bifurcatum",
-    "status": "à vérifier"
-  },
-  {
-    "id": "asplenium-nidus",
-    "name": "Asplenium",
-    "latin": "Asplenium nidus",
-    "status": "à vérifier"
-  },
-  {
-    "id": "schefflera-arboricola",
-    "name": "Schefflera",
-    "latin": "Schefflera arboricola",
-    "status": "à vérifier"
-  },
-  {
-    "id": "pachira-aquatica",
-    "name": "Arbre à monnaie",
-    "latin": "Pachira aquatica",
-    "status": "à vérifier"
-  },
-  {
-    "id": "codiaeum-variegatum",
-    "name": "Croton",
-    "latin": "Codiaeum variegatum",
-    "status": "à vérifier"
-  },
-  {
-    "id": "fittonia-albivenis",
-    "name": "Fittonia",
-    "latin": "Fittonia albivenis",
-    "status": "à vérifier"
-  },
-  {
-    "id": "strelitzia-nicolai",
-    "name": "Oiseau de paradis",
-    "latin": "Strelitzia nicolai",
-    "status": "à vérifier"
-  }
+  {"id": "fittonia-albivenis", "name": "Fittonia", "latin": "Fittonia albivenis", "aliases": [], "family": "Acanthaceae", "status": "à vérifier"},
+  {"id": "hoya-carnosa", "name": "Hoya carnosa", "latin": "Hoya carnosa", "aliases": [], "family": "Apocynaceae", "status": "à vérifier"},
+  {"id": "hoya-kerrii", "name": "Hoya kerrii", "latin": "Hoya kerrii", "aliases": [], "family": "Apocynaceae", "status": "à vérifier"},
+  {"id": "aglaonema-commutatum", "name": "Aglaonéma", "latin": "Aglaonema commutatum", "aliases": [], "family": "Araceae", "status": "à vérifier"},
+  {"id": "alocasia-amazonica", "name": "Alocasia", "latin": "Alocasia × amazonica", "aliases": [], "family": "Araceae", "status": "à vérifier"},
+  {"id": "alocasia-zebrina", "name": "Alocasia zebrina", "latin": "Alocasia zebrina", "aliases": [], "family": "Araceae", "status": "à vérifier"},
+  {"id": "anthurium-andraeanum", "name": "Anthurium", "latin": "Anthurium andraeanum", "aliases": [], "family": "Araceae", "status": "à vérifier"},
+  {"id": "anthurium-clarinervium", "name": "Anthurium clarinervium", "latin": "Anthurium clarinervium", "aliases": [], "family": "Araceae", "status": "à vérifier"},
+  {"id": "dieffenbachia-seguine", "name": "Dieffenbachia", "latin": "Dieffenbachia seguine", "aliases": [], "family": "Araceae", "status": "à vérifier"},
+  {"id": "spathiphyllum-wallisii", "name": "Fleur de lune", "latin": "Spathiphyllum wallisii", "aliases": [], "family": "Araceae", "status": "à vérifier"},
+  {"id": "monstera-deliciosa", "name": "Monstera", "latin": "Monstera deliciosa", "aliases": ["Faux philodendron", "Plante gruyère"], "family": "Araceae", "status": "à vérifier"},
+  {"id": "monstera-adansonii", "name": "Monstera adansonii", "latin": "Monstera adansonii", "aliases": [], "family": "Araceae", "status": "à vérifier"},
+  {"id": "philodendron-birkin", "name": "Philodendron Birkin", "latin": "Philodendron 'Birkin'", "aliases": [], "family": "Araceae", "status": "à vérifier"},
+  {"id": "philodendron-hederaceum-brasil", "name": "Philodendron Brasil", "latin": "Philodendron hederaceum 'Brasil'", "aliases": [], "family": "Araceae", "status": "à vérifier"},
+  {"id": "philodendron-hederaceum", "name": "Philodendron grimpant", "latin": "Philodendron hederaceum", "aliases": [], "family": "Araceae", "status": "à vérifier"},
+  {"id": "philodendron-erubescens-pink-princess", "name": "Philodendron Pink Princess", "latin": "Philodendron erubescens 'Pink Princess'", "aliases": [], "family": "Araceae", "status": "à vérifier"},
+  {"id": "zamioculcas-zamiifolia", "name": "Plante ZZ", "latin": "Zamioculcas zamiifolia", "aliases": [], "family": "Araceae", "status": "à vérifier"},
+  {"id": "epipremnum-aureum", "name": "Pothos", "latin": "Epipremnum aureum", "aliases": ["Lierre du diable"], "family": "Araceae", "status": "à vérifier"},
+  {"id": "scindapsus-pictus", "name": "Scindapsus", "latin": "Scindapsus pictus", "aliases": [], "family": "Araceae", "status": "à vérifier"},
+  {"id": "syngonium-podophyllum", "name": "Syngonium", "latin": "Syngonium podophyllum", "aliases": [], "family": "Araceae", "status": "à vérifier"},
+  {"id": "hedera-helix", "name": "Lierre", "latin": "Hedera helix", "aliases": [], "family": "Araliaceae", "status": "à vérifier"},
+  {"id": "schefflera-arboricola", "name": "Schefflera", "latin": "Schefflera arboricola", "aliases": [], "family": "Araliaceae", "status": "à vérifier"},
+  {"id": "dypsis-lutescens", "name": "Areca", "latin": "Dypsis lutescens", "aliases": [], "family": "Arecaceae", "status": "à vérifier"},
+  {"id": "howea-forsteriana", "name": "Kentia", "latin": "Howea forsteriana", "aliases": [], "family": "Arecaceae", "status": "à vérifier"},
+  {"id": "chamaedorea-elegans", "name": "Palmier nain", "latin": "Chamaedorea elegans", "aliases": [], "family": "Arecaceae", "status": "à vérifier"},
+  {"id": "dracaena-fragrans", "name": "Dracaena", "latin": "Dracaena fragrans", "aliases": [], "family": "Asparagaceae", "status": "à vérifier"},
+  {"id": "dracaena-marginata", "name": "Dragonnier de Madagascar", "latin": "Dracaena marginata", "aliases": [], "family": "Asparagaceae", "status": "à vérifier"},
+  {"id": "dracaena-trifasciata", "name": "Langue de belle-mère", "latin": "Dracaena trifasciata", "aliases": ["Sansevieria"], "family": "Asparagaceae", "status": "à vérifier"},
+  {"id": "chlorophytum-comosum", "name": "Plante araignée", "latin": "Chlorophytum comosum", "aliases": [], "family": "Asparagaceae", "status": "à vérifier"},
+  {"id": "yucca-gigantea", "name": "Yucca", "latin": "Yucca gigantea", "aliases": [], "family": "Asparagaceae", "status": "à vérifier"},
+  {"id": "aloe-vera", "name": "Aloe vera", "latin": "Aloe vera", "aliases": [], "family": "Asphodelaceae", "status": "à vérifier"},
+  {"id": "haworthiopsis-attenuata", "name": "Haworthia", "latin": "Haworthiopsis attenuata", "aliases": [], "family": "Asphodelaceae", "status": "à vérifier"},
+  {"id": "asplenium-nidus", "name": "Asplenium", "latin": "Asplenium nidus", "aliases": [], "family": "Aspleniaceae", "status": "à vérifier"},
+  {"id": "curio-rowleyanus", "name": "Collier de perles", "latin": "Curio rowleyanus", "aliases": [], "family": "Asteraceae", "status": "à vérifier"},
+  {"id": "begonia-maculata", "name": "Bégonia maculata", "latin": "Begonia maculata", "aliases": [], "family": "Begoniaceae", "status": "à vérifier"},
+  {"id": "schlumbergera-truncata", "name": "Cactus de Noël", "latin": "Schlumbergera truncata", "aliases": [], "family": "Cactaceae", "status": "à vérifier"},
+  {"id": "opuntia-microdasys", "name": "Figuier de Barbarie", "latin": "Opuntia microdasys", "aliases": [], "family": "Cactaceae", "status": "à vérifier"},
+  {"id": "tradescantia-zebrina", "name": "Misère", "latin": "Tradescantia zebrina", "aliases": [], "family": "Commelinaceae", "status": "à vérifier"},
+  {"id": "crassula-ovata", "name": "Arbre de jade", "latin": "Crassula ovata", "aliases": [], "family": "Crassulaceae", "status": "à vérifier"},
+  {"id": "echeveria-elegans", "name": "Echeveria", "latin": "Echeveria elegans", "aliases": [], "family": "Crassulaceae", "status": "à vérifier"},
+  {"id": "codiaeum-variegatum", "name": "Croton", "latin": "Codiaeum variegatum", "aliases": [], "family": "Euphorbiaceae", "status": "à vérifier"},
+  {"id": "pachira-aquatica", "name": "Arbre à monnaie", "latin": "Pachira aquatica", "aliases": [], "family": "Malvaceae", "status": "à vérifier"},
+  {"id": "goeppertia-orbifolia", "name": "Calathea orbifolia", "latin": "Goeppertia orbifolia", "aliases": [], "family": "Marantaceae", "status": "à vérifier"},
+  {"id": "maranta-leuconeura", "name": "Maranta", "latin": "Maranta leuconeura", "aliases": [], "family": "Marantaceae", "status": "à vérifier"},
+  {"id": "ficus-elastica", "name": "Caoutchouc", "latin": "Ficus elastica", "aliases": [], "family": "Moraceae", "status": "à vérifier"},
+  {"id": "ficus-lyrata", "name": "Figuier lyre", "latin": "Ficus lyrata", "aliases": [], "family": "Moraceae", "status": "à vérifier"},
+  {"id": "ficus-benjamina", "name": "Figuier pleureur", "latin": "Ficus benjamina", "aliases": [], "family": "Moraceae", "status": "à vérifier"},
+  {"id": "nephrolepis-exaltata", "name": "Fougère de Boston", "latin": "Nephrolepis exaltata", "aliases": [], "family": "Nephrolepidaceae", "status": "à vérifier"},
+  {"id": "phalaenopsis", "name": "Orchidée papillon", "latin": "Phalaenopsis", "aliases": [], "family": "Orchidaceae", "status": "à vérifier"},
+  {"id": "peperomia-obtusifolia", "name": "Peperomia", "latin": "Peperomia obtusifolia", "aliases": [], "family": "Piperaceae", "status": "à vérifier"},
+  {"id": "peperomia-argyreia", "name": "Peperomia argentée", "latin": "Peperomia argyreia", "aliases": [], "family": "Piperaceae", "status": "à vérifier"},
+  {"id": "platycerium-bifurcatum", "name": "Corne de cerf", "latin": "Platycerium bifurcatum", "aliases": [], "family": "Polypodiaceae", "status": "à vérifier"},
+  {"id": "strelitzia-nicolai", "name": "Oiseau de paradis", "latin": "Strelitzia nicolai", "aliases": [], "family": "Strelitziaceae", "status": "à vérifier"},
+  {"id": "pilea-peperomioides", "name": "Pilea", "latin": "Pilea peperomioides", "aliases": [], "family": "Urticaceae", "status": "à vérifier"}
 ]

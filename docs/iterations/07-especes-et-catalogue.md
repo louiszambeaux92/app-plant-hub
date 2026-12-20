@@ -41,6 +41,8 @@ Savoir de quelle espèce est chaque plante : la voir, la choisir, la corriger, r
 
 ### Format (version 2)
 
+Le format est déjà en place (`assets/catalog/species.json`, contrôles dans `src/domain/catalog.test.ts`). La méthode détaillée et le fichier où Louis dépose sa liste sont dans `docs/catalogue/`.
+
 ```json
 {
   "id": "monstera-deliciosa",
