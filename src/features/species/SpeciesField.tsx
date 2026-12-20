@@ -21,7 +21,7 @@ export function SpeciesField({ value, onChange }: Props) {
     <Field label="Espèce">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Espèce"
+        accessibilityLabel={species ? `Espèce : ${species.name}` : 'Espèce'}
         accessibilityHint="Ouvre le choix de l’espèce"
         onPress={() => setOpen(true)}
         style={styles.button}
