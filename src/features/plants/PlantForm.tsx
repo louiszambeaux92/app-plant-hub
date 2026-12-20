@@ -25,6 +25,7 @@ import {
   type PlantFormValues,
 } from './plant-form';
 import { RoomPicker } from './RoomPicker';
+import { SpeciesField } from '@/features/species/SpeciesField';
 
 interface Props {
   initialValues: PlantFormValues;
@@ -48,7 +49,6 @@ export function PlantForm({
   const allRooms = useDatabaseQuery(() => listRooms(db), [rooms]);
   const [values, setValues] = useState(initialValues);
   const [photo, setPhoto] = useState<PhotoChoice>(unchangedPhoto);
-  const [speciesId, setSpeciesId] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string>();
   // Un second appui pendant l'animation de fermeture enregistrerait la plante deux fois.
   const submitted = useRef(false);
@@ -71,7 +71,7 @@ export function PlantForm({
     submitted.current = true;
     setSaveError(undefined);
     try {
-      await onSubmit({ ...result.plant, ...(speciesId && { speciesId }) }, photo);
+      await onSubmit(result.plant, photo);
     } catch {
       // Déverrouillé pour pouvoir réessayer sans perdre la saisie.
       submitted.current = false;
@@ -91,11 +91,9 @@ export function PlantForm({
       {askLastWatered ? (
         <NameField
           name={values.name}
-          speciesId={speciesId}
-          onChange={(name, species) => {
-            update({ name });
-            setSpeciesId(species);
-          }}
+          speciesId={values.speciesId}
+          speciesHasOwnField
+          onChange={(name, speciesId) => update({ name, speciesId })}
         />
       ) : (
         <Field label="Nom (obligatoire)">
@@ -108,6 +106,7 @@ export function PlantForm({
           />
         </Field>
       )}
+      <SpeciesField value={values.speciesId} onChange={(speciesId) => update({ speciesId })} />
       <Field label="Pièce">
         <RoomPicker rooms={allRooms} value={roomId} onChange={(id) => update({ roomId: id })} />
       </Field>

@@ -41,6 +41,7 @@ describe('createPlant', () => {
       name: 'Monstera',
       roomId: null,
       photoPath: null,
+      speciesId: null,
       wateringTaskId: wateringTaskId(db, id),
       intervalDays: 14,
       nextDue: today,
@@ -243,5 +244,43 @@ describe('listPlants', () => {
     const { db, salon } = collection();
     expect(names(listPlants(db, { room: 'all', search: 'epi' }))).toEqual(['Épipremnum']);
     expect(names(listPlants(db, { room: { roomId: salon }, search: 'calat' }))).toEqual([]);
+  });
+});
+
+describe('espèce', () => {
+  it('enregistre l’espèce à la création, la change et l’efface à la modification', () => {
+    const { db, context } = createTestDatabase();
+    const id = createPlant(
+      db,
+      context,
+      { ...monstera, name: 'Kiki', speciesId: 'monstera-deliciosa' },
+      today,
+    );
+    expect(getPlant(db, id)?.speciesId).toBe('monstera-deliciosa');
+    editPlant(db, context, id, { ...monstera, name: 'Kiki', speciesId: 'perso-1' }, today);
+    expect(getPlant(db, id)?.speciesId).toBe('perso-1');
+    // Absente : inchangée.
+    editPlant(db, context, id, { ...monstera, name: 'Kiki' }, today);
+    expect(getPlant(db, id)?.speciesId).toBe('perso-1');
+    editPlant(db, context, id, { ...monstera, name: 'Kiki', speciesId: null }, today);
+    expect(getPlant(db, id)?.speciesId).toBeNull();
+  });
+
+  it('retrouve une plante par son espèce, sans changer son nom', () => {
+    const { db, context } = createTestDatabase();
+    createPlant(db, context, { ...monstera, name: 'Kiki', speciesId: 'monstera-deliciosa' }, today);
+    createPlant(db, context, { ...monstera, name: 'Rex' }, today);
+    const speciesOf = (id: string | null) =>
+      id === 'monstera-deliciosa'
+        ? { id, name: 'Monstera', latin: 'Monstera deliciosa', aliases: [], custom: false }
+        : undefined;
+    const found = (search: string, withSpecies = true) =>
+      listPlants(db, { room: 'all', search, speciesOf: withSpecies ? speciesOf : undefined }).map(
+        (plant) => plant.name,
+      );
+    expect(found('monstera')).toEqual(['Kiki']);
+    expect(found('DELICIOSA')).toEqual(['Kiki']);
+    expect(found('rex')).toEqual(['Rex']);
+    expect(found('monstera', false)).toEqual([]);
   });
 });

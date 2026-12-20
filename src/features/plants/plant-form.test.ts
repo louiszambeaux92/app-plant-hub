@@ -33,7 +33,13 @@ describe('readPlantForm', () => {
 
   it('renvoie la plante à créer', () => {
     expect(readPlantForm(values)).toEqual({
-      plant: { name: 'Monstera', roomId: 'r1', intervalDays: 14, lastWateredDaysAgo: 0 },
+      plant: {
+        name: 'Monstera',
+        roomId: 'r1',
+        speciesId: null,
+        intervalDays: 14,
+        lastWateredDaysAgo: 0,
+      },
     });
   });
 

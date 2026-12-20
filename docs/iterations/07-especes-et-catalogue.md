@@ -76,7 +76,7 @@ Un test garde la cohérence du fichier. Le statut « vérifiée » est un repèr
 | `domain/`   | `catalog.ts` : alias, tri, résolution d'un identifiant ; recherche d'une plante par espèce ; avec leurs tests                                  |
 | `db/`       | `species-repository` : créer et lister mes espèces, avec contrôle des doublons ; `speciesId` à la modification d'une plante ; pas de migration |
 | `features/` | `species/` : écran de choix, champ « Espèce » du formulaire, ligne d'espèce de la fiche ; `plants/` : formulaire et recherche complétés        |
-| `app/`      | Écran `plants/species` ; fiche et formulaire complétés                                                                                         |
+| `app/`      | Fiche et formulaire complétés. Le choix d'espèce est une fenêtre (`Modal`) du formulaire, pas une route : le formulaire garde sa saisie        |
 
 Aucune modification du schéma : `plants.species_id` et `custom_species` existent déjà. L'espèce personnelle n'a qu'un nom ; le nom latin et les notes (`notes`) restent inutilisés pour l'instant.
 

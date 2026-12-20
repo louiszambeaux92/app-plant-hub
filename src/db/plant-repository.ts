@@ -7,6 +7,7 @@ import {
   type ActionType,
 } from '../domain/care';
 import { addDays, type Day } from '../domain/dates';
+import { speciesMatchesSearch, type SpeciesChoice } from '../domain/catalog';
 import { compareNames, matchesSearch, requireName } from '../domain/text';
 import { events, plants, tasks } from './schema';
 import type { Context, Database } from './types';
@@ -29,6 +30,8 @@ export interface PlantSummary {
   name: string;
   roomId: string | null;
   photoPath: string | null;
+  /** Identifiant de l'espèce (catalogue ou personnelle) ; null si aucune. */
+  speciesId: string | null;
   /** Tâche d'arrosage, à passer aux actions ; null seulement si la base est incohérente. */
   wateringTaskId: string | null;
   intervalDays: number | null;
@@ -43,6 +46,8 @@ export type RoomFilter = 'all' | 'none' | { roomId: string };
 export interface PlantFilter {
   room: RoomFilter;
   search: string;
+  /** Pour retrouver une plante par son espèce ; sans lui, seul le nom compte. */
+  speciesOf?: (speciesId: string | null) => SpeciesChoice | undefined;
 }
 
 /**
@@ -105,13 +110,19 @@ export function updatePlant(
   db: Database,
   context: Context,
   id: string,
-  changes: { name?: string; roomId?: string | null; photoPath?: string | null },
+  changes: {
+    name?: string;
+    roomId?: string | null;
+    photoPath?: string | null;
+    speciesId?: string | null;
+  },
 ): void {
   db.update(plants)
     .set({
       ...(changes.name !== undefined && { name: requireName(changes.name) }),
       ...(changes.roomId !== undefined && { roomId: changes.roomId }),
       ...(changes.photoPath !== undefined && { photoPath: changes.photoPath }),
+      ...(changes.speciesId !== undefined && { speciesId: changes.speciesId }),
       updatedAt: context.now().toISOString(),
     })
     .where(eq(plants.id, id))
@@ -149,8 +160,8 @@ export function changeWateringInterval(
 }
 
 /**
- * Enregistre la fiche modifiée : nom, pièce, photo et rythme, en une seule transaction.
- * Une photo absente (undefined) reste inchangée ; null la retire.
+ * Enregistre la fiche modifiée : nom, pièce, photo, espèce et rythme, en une seule transaction.
+ * Une photo ou une espèce absente (undefined) reste inchangée ; null la retire.
  */
 export function editPlant(
   db: Database,
@@ -164,6 +175,7 @@ export function editPlant(
       name: changes.name,
       roomId: changes.roomId,
       photoPath: changes.photoPath,
+      speciesId: changes.speciesId,
     });
     changeWateringInterval(tx, context, id, changes.intervalDays, today);
   });
@@ -233,6 +245,7 @@ export function selectPlantSummaries(db: Database, condition?: SQL) {
       name: plants.name,
       roomId: plants.roomId,
       photoPath: plants.photoPath,
+      speciesId: plants.speciesId,
       wateringTaskId: tasks.id,
       intervalDays: tasks.intervalDays,
       nextDue: tasks.nextDue,
@@ -246,7 +259,7 @@ export function selectPlantSummaries(db: Database, condition?: SQL) {
 
 /** Filtre par pièce et par nom, puis trie par nom. */
 export function filterPlants(rows: PlantSummary[], filter: PlantFilter): PlantSummary[] {
-  const { room, search } = filter;
+  const { room, search, speciesOf } = filter;
   return rows
     .filter((plant) =>
       room === 'all'
@@ -255,7 +268,11 @@ export function filterPlants(rows: PlantSummary[], filter: PlantFilter): PlantSu
           ? plant.roomId === null
           : plant.roomId === room.roomId,
     )
-    .filter((plant) => matchesSearch(plant.name, search))
+    .filter(
+      (plant) =>
+        matchesSearch(plant.name, search) ||
+        speciesMatchesSearch(speciesOf?.(plant.speciesId), search),
+    )
     .sort((a, b) => compareNames(a.name, b.name));
 }
 

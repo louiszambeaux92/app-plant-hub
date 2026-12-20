@@ -11,6 +11,7 @@ it('affiche le nom et les dernières dates', async () => {
         name: 'Monstera',
         roomId: null,
         photoPath: null,
+        speciesId: null,
         wateringTaskId: 't1',
         intervalDays: 14,
         nextDue: '2027-01-20',
