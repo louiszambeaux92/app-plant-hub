@@ -137,7 +137,7 @@ it('se déverrouille si l’enregistrement échoue', async () => {
 
 it('choisit une espèce sans toucher au nom, puis l’efface', async () => {
   const onSubmit = await renderForm({ ...emptyPlantForm, name: 'Kiki' });
-  await fireEvent.press(screen.getByLabelText('Espèce'));
+  await fireEvent.press(screen.getByLabelText(/^Espèce/));
   await fireEvent.changeText(screen.getByLabelText('Rechercher une espèce'), 'monstera');
   await fireEvent.press(screen.getByText('Monstera'));
   expect(screen.getByLabelText('Nom').props.value).toBe('Kiki');
@@ -150,7 +150,7 @@ it('choisit une espèce sans toucher au nom, puis l’efface', async () => {
 
 it('ajoute une espèce personnelle quand la recherche ne trouve rien', async () => {
   const onSubmit = await renderForm({ ...emptyPlantForm, name: 'Kiki' });
-  await fireEvent.press(screen.getByLabelText('Espèce'));
+  await fireEvent.press(screen.getByLabelText(/^Espèce/));
   await fireEvent.changeText(screen.getByLabelText('Rechercher une espèce'), 'Hoya zzzlinearis');
   await fireEvent.press(screen.getByText('Ajouter « Hoya zzzlinearis » à mes espèces'));
   // La base prévient l'écran, qui relit mes espèces.
@@ -172,7 +172,7 @@ it('efface l’espèce avec « Aucune espèce »', async () => {
     name: 'Kiki',
     speciesId: 'monstera-deliciosa',
   });
-  await fireEvent.press(screen.getByLabelText('Espèce'));
+  await fireEvent.press(screen.getByLabelText(/^Espèce/));
   await fireEvent.press(screen.getByText('Aucune espèce'));
   await fireEvent.press(screen.getByText('Ajouter'));
   expect(onSubmit).toHaveBeenCalledWith(
