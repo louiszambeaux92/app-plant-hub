@@ -1,6 +1,6 @@
 # Itération 8 : notifications
 
-Cadrage corrigé d'après les retours de Louis ; reste à valider les textes.
+Cadrage validé par Louis, textes compris.
 
 ## Objectif
 
@@ -25,7 +25,7 @@ Cadrage corrigé d'après les retours de Louis ; reste à valider les textes.
 | 4   | Planification à jour    | Les notifications sont recalculées à l'ouverture de l'application, et après chaque action qui change les échéances                                                  |
 | 5   | Prévu pour l'onboarding | La section « Rappels » est un composant autonome (interrupteur, heure, permission), pour que l'onboarding du premier lancement puisse la reprendre (voir backlog)   |
 
-**Reporté :** onboarding au premier lancement (backlog : il n'existe pas encore, et le choix du rappel y sera la première étape), plusieurs rappels par jour, rappels par plante, rappels d'engrais et de nuisibles (itération 9, qui réutilisera le même mécanisme).
+**Reporté :** onboarding au premier lancement (backlog : il n'existe pas encore ; il comprendra au moins le réglage des rappels et la présentation du parcours d'ajout de la collection), plusieurs rappels par jour, rappels par plante, rappels d'engrais et de nuisibles (itération 9, qui réutilisera le même mécanisme).
 
 ## Règles
 
@@ -40,7 +40,7 @@ Cadrage corrigé d'après les retours de Louis ; reste à valider les textes.
 9. **Alarmes exactes :** non demandées. L'heure peut glisser de quelques minutes, ce qui suffit pour un rappel d'arrosage.
 10. **Canal Android** « Rappels des plantes », importance par défaut (son et bandeau, sans interruption).
 
-## Textes proposés (à valider ou modifier)
+## Textes (validés)
 
 Titre : **Coucou, les plantes !** (le titre du bandeau de l'écran Aujourd'hui). Le corps dépend du cas :
 
@@ -51,7 +51,7 @@ Titre : **Coucou, les plantes !** (le titre du bandeau de l'écran Aujourd'hui).
 | Plusieurs pièces (jusqu'à 3) | 12 plantes vous attendent : Salon (8), Chambre (4).                    |
 | Plus de 3 pièces             | 20 plantes vous attendent : Salon (8), Chambre (4) et 2 autres pièces. |
 | Plantes sans pièce           | « Sans pièce » est nommé comme une pièce                               |
-| Rappel générique (15e jour)  | Vos plantes pensent à vous : ouvrez Canopals pour voir lesquelles.     |
+| Rappel générique (15e jour)  | Vos plantes ont besoin d'attention : ouvrez Canopals !                 |
 
 Section Réglages : « Rappels » · « Me prévenir quand des plantes m'attendent » · « À quelle heure ? » · « Autre heure… » · refus de permission : « Les notifications sont bloquées pour Canopals. Vous pouvez les autoriser dans les réglages d'Android. » avec le bouton « Ouvrir les réglages ».
 
@@ -81,7 +81,7 @@ Aucune modification du schéma ni du fichier d'export. L'appel à `expo-notifica
 2. **Notification liée aux pièces :** elle ne part que s'il y a des plantes à voir, nomme les pièces et lance la tournée. Toujours une seule par jour (US4), pas une par pièce.
 3. **Build EAS en fin d'itération**, comme étape à part (restauration Android de la sauvegarde, vraie icône de notification, fiabilité hors Expo Go).
 4. **Onboarding :** hors de cette itération, ajouté au backlog avec le choix du rappel en première étape.
-5. **Textes :** ceux de la section ci-dessus, en attente de ta validation.
+5. **Textes :** ceux de la section ci-dessus. Le rappel générique est celui choisi par Louis.
 
 ## Estimation
 
