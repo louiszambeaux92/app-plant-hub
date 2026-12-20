@@ -14,6 +14,8 @@ export type LastWateredChoice =
 export interface PlantFormValues {
   name: string;
   roomId: string | null;
+  /** Espèce du catalogue ou personnelle ; facultative. */
+  speciesId: string | null;
   interval: IntervalChoice;
   lastWatered: LastWateredChoice;
 }
@@ -23,6 +25,7 @@ export type PlantFormErrors = Partial<Record<'name' | 'interval' | 'lastWatered'
 export const emptyPlantForm: PlantFormValues = {
   name: '',
   roomId: null,
+  speciesId: null,
   interval: { kind: 'preset', days: 14 },
   lastWatered: { kind: 'today' },
 };
@@ -90,5 +93,13 @@ export function readPlantForm(
   if (errors.name || intervalDays === undefined || lastWateredDaysAgo === undefined) {
     return { errors };
   }
-  return { plant: { name, roomId: values.roomId, intervalDays, lastWateredDaysAgo } };
+  return {
+    plant: {
+      name,
+      roomId: values.roomId,
+      speciesId: values.speciesId,
+      intervalDays,
+      lastWateredDaysAgo,
+    },
+  };
 }

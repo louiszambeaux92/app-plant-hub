@@ -11,23 +11,35 @@ import catalog from '../../../assets/catalog/species.json';
 
 interface Props {
   name: string;
-  /** Espèce choisie dans les suggestions, gardée tant que le nom la contient. */
+  /** Espèce choisie : les suggestions ne sont plus proposées. */
   speciesId: string | null;
+  /**
+   * Vrai quand l'espèce a son propre champ : le nom ne la change jamais. Sinon, elle est gardée
+   * tant que le nom la contient (« Monstera du salon »), et oubliée dès qu'il ne la contient plus.
+   */
+  speciesHasOwnField?: boolean;
   onChange: (name: string, speciesId: string | null) => void;
   error?: string;
 }
 
 /** Nom d'une plante, avec des espèces du catalogue proposées pendant la saisie. */
-export function NameField({ name, speciesId, onChange, error }: Props) {
+export function NameField({ name, speciesId, speciesHasOwnField, onChange, error }: Props) {
   const chosen = catalog.find((species) => species.id === speciesId);
   const [showAll, setShowAll] = useState(false);
-  const matches: Species[] = chosen ? [] : suggestSpecies(catalog, name, moreSuggestions);
+  const matches: Species[] =
+    speciesId && (speciesHasOwnField || chosen)
+      ? []
+      : suggestSpecies(catalog, name, moreSuggestions);
   const suggestions = showAll ? matches : matches.slice(0, maxSuggestions);
   const hidden = matches.length - suggestions.length;
-  // « Monstera du salon » reste un Monstera ; un nom sans l'espèce l'oublie.
   const type = (text: string) => {
     setShowAll(false);
-    onChange(text, chosen && normalize(text).includes(normalize(chosen.name)) ? chosen.id : null);
+    const kept = speciesHasOwnField
+      ? speciesId
+      : chosen && normalize(text).includes(normalize(chosen.name))
+        ? chosen.id
+        : null;
+    onChange(text, kept);
   };
   return (
     <Field label="Nom (obligatoire)" error={error}>

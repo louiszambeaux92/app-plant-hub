@@ -1,6 +1,13 @@
 import publishedIds from '../../assets/catalog/published-ids.json';
 import catalog from '../../assets/catalog/species.json';
-import { suggestSpecies, type Species } from './catalog';
+import {
+  findSpeciesByName,
+  resolveSpecies,
+  searchSpecies,
+  speciesMatchesSearch,
+  suggestSpecies,
+  type Species,
+} from './catalog';
 import { normalize } from './text';
 
 const names = (query: string) => suggestSpecies(catalog, query).map((species) => species.name);
@@ -143,5 +150,90 @@ describe('suggestSpecies', () => {
   it('trouve les espèces du vrai catalogue', () => {
     expect(names('monstera')[0]).toBe('Monstera');
     expect(names('sansevieria').length).toBeGreaterThan(0);
+  });
+});
+
+const monsteraEntry: Species = {
+  id: 'monstera-deliciosa',
+  name: 'Monstera',
+  latin: 'Monstera deliciosa',
+  aliases: ['Faux philodendron'],
+  family: 'Araceae',
+  status: 'vérifiée',
+};
+const small: Species[] = [
+  monsteraEntry,
+  {
+    ...monsteraEntry,
+    id: 'ancien',
+    name: 'Ancienne',
+    latin: 'Monstera antiqua',
+    replacedBy: monsteraEntry.id,
+  },
+];
+const hoya = { id: 'perso-1', name: 'Hoya linearis' };
+
+describe('resolveSpecies', () => {
+  it('lit le catalogue d’abord, puis mes espèces', () => {
+    expect(resolveSpecies(small, [hoya], 'monstera-deliciosa')?.name).toBe('Monstera');
+    expect(resolveSpecies(small, [hoya], 'perso-1')).toMatchObject({
+      name: 'Hoya linearis',
+      custom: true,
+    });
+    expect(
+      resolveSpecies(small, [{ ...hoya, id: 'monstera-deliciosa' }], 'monstera-deliciosa')?.custom,
+    ).toBe(false);
+  });
+
+  it('suit un remplacement et ne renvoie rien pour un identifiant inconnu ou vide', () => {
+    expect(resolveSpecies(small, [], 'ancien')?.id).toBe('monstera-deliciosa');
+    expect(resolveSpecies(small, [], 'disparu')).toBeUndefined();
+    expect(resolveSpecies(small, [], null)).toBeUndefined();
+  });
+
+  it('ne boucle pas sur un remplacement circulaire', () => {
+    const loop: Species[] = [
+      { ...monsteraEntry, id: 'a', replacedBy: 'b' },
+      { ...monsteraEntry, id: 'b', replacedBy: 'a' },
+    ];
+    expect(resolveSpecies(loop, [], 'a')).toBeDefined();
+  });
+});
+
+describe('searchSpecies', () => {
+  it('cherche dans le catalogue et dans mes espèces, sans les entrées remplacées', () => {
+    expect(searchSpecies(small, [hoya], 'monstera').map((s) => s.id)).toEqual([
+      'monstera-deliciosa',
+    ]);
+    expect(searchSpecies(small, [hoya], 'LINEARIS')).toMatchObject([
+      { id: 'perso-1', custom: true },
+    ]);
+    expect(searchSpecies(small, [hoya], 'faux phil').map((s) => s.name)).toEqual(['Monstera']);
+  });
+
+  it('exige deux lettres et rend 20 résultats au plus', () => {
+    expect(searchSpecies(catalog, [], 'm')).toEqual([]);
+    expect(searchSpecies(catalog, [], 'ia').length).toBeLessThanOrEqual(20);
+  });
+});
+
+describe('speciesMatchesSearch', () => {
+  const species = resolveSpecies(small, [], 'monstera-deliciosa');
+  it('trouve par nom, alias ou nom latin, accents et majuscules ignorés', () => {
+    for (const search of ['MONSTERA', 'philodendron', 'deliciosa']) {
+      expect(speciesMatchesSearch(species, search)).toBe(true);
+    }
+    expect(speciesMatchesSearch(species, 'pothos')).toBe(false);
+    expect(speciesMatchesSearch(undefined, 'monstera')).toBe(false);
+  });
+});
+
+describe('findSpeciesByName', () => {
+  it('reconnaît un nom, un alias ou un nom latin du catalogue, puis mes espèces', () => {
+    expect(findSpeciesByName(small, [hoya], ' MONSTERA ')?.id).toBe('monstera-deliciosa');
+    expect(findSpeciesByName(small, [hoya], 'monstera deliciosa')?.id).toBe('monstera-deliciosa');
+    expect(findSpeciesByName(small, [hoya], 'hoya LINEARIS')?.id).toBe('perso-1');
+    expect(findSpeciesByName(small, [hoya], 'Hoya carnosa')).toBeUndefined();
+    expect(findSpeciesByName(small, [hoya], '  ')).toBeUndefined();
   });
 });

@@ -30,7 +30,7 @@ Application mobile (Expo, Android d'abord, iOS ensuite) pour les collectionneurs
 - [x] 4. Tableau de bord et vérification (validé sur téléphone)
 - [x] 5. Ajout en série (photos et ajout de plusieurs plantes, validés sur téléphone)
 - [x] 6. Export, import et sauvegarde Android (export et import validés sur téléphone ; restauration Android à tester avec le build de l’itération 8)
-- [ ] **7. Espèces et catalogue** (en cours : catalogue relu par Louis, reste le code)
+- [ ] **7. Espèces et catalogue** (catalogue relu par Louis ; code écrit, reste la validation sur téléphone)
 - [ ] 8. Notifications
 - [ ] 9. Engrais et nuisibles
 

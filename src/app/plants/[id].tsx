@@ -19,6 +19,7 @@ import {
 import { deletePhotoFile } from '@/features/photos/photo-storage';
 import { PlantPhoto } from '@/features/photos/PlantPhoto';
 import { HistoryList } from '@/features/plants/HistoryList';
+import { useSpecies } from '@/features/species/use-species';
 import { actionMessage } from '@/features/today/messages';
 import { useAnnounceUndo } from '@/features/undo/UndoProvider';
 import { Button } from '@/ui/Button';
@@ -34,6 +35,7 @@ export default function PlantScreen() {
   const [deleted, setDeleted] = useState<PlantSummary>();
   const plant = current ?? deleted;
   const history = useDatabaseQuery(() => listHistory(db, id), [events], [id]);
+  const { speciesOf } = useSpecies();
   const today = useToday();
   const announce = useAnnounceUndo();
   // Un second appui avant la relecture de la base noterait deux arrosages.
@@ -55,6 +57,7 @@ export default function PlantScreen() {
   }
 
   const roomName = allRooms.find((room) => room.id === plant.roomId)?.name ?? 'Sans pièce';
+  const species = speciesOf(plant.speciesId);
   const wateredToday = plant.lastWateredOn === today;
 
   const water = () => {
@@ -103,6 +106,12 @@ export default function PlantScreen() {
   return (
     <Screen title={plant.name} back={back}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {species && (
+          <Text style={styles.species}>
+            {species.name}
+            {species.latin !== '' && <Text style={styles.latin}> · {species.latin}</Text>}
+          </Text>
+        )}
         <Text style={styles.room}>{roomName}</Text>
         <PlantPhoto path={plant.photoPath} style={styles.photo} />
         <View style={styles.card}>
@@ -135,6 +144,8 @@ export default function PlantScreen() {
 const styles = StyleSheet.create({
   content: { gap: 16, paddingBottom: 32 },
   room: { fontSize: 18, fontWeight: '700', color: colors.muted },
+  species: { fontSize: 18, fontWeight: '700', color: colors.text },
+  latin: { fontStyle: 'italic', fontWeight: '400', color: colors.muted },
   photo: { height: 200, borderRadius: 32 },
   card: {
     gap: 4,

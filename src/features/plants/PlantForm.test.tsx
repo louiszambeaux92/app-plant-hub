@@ -66,6 +66,7 @@ it('n’envoie qu’une fois malgré un double appui', async () => {
     {
       name: 'Monstera',
       roomId: null,
+      speciesId: null,
       intervalDays: 14,
       lastWateredDaysAgo: 0,
     },
@@ -132,4 +133,50 @@ it('se déverrouille si l’enregistrement échoue', async () => {
   await fireEvent.press(screen.getByText('Ajouter'));
   expect(onSubmit).toHaveBeenCalledTimes(2);
   expect(screen.queryByText('L’enregistrement a échoué. Réessayez.')).toBeNull();
+});
+
+it('choisit une espèce sans toucher au nom, puis l’efface', async () => {
+  const onSubmit = await renderForm({ ...emptyPlantForm, name: 'Kiki' });
+  await fireEvent.press(screen.getByLabelText('Espèce'));
+  await fireEvent.changeText(screen.getByLabelText('Rechercher une espèce'), 'monstera');
+  await fireEvent.press(screen.getByText('Monstera'));
+  expect(screen.getByLabelText('Nom').props.value).toBe('Kiki');
+  await fireEvent.press(screen.getByText('Ajouter'));
+  expect(onSubmit).toHaveBeenCalledWith(
+    expect.objectContaining({ name: 'Kiki', speciesId: 'monstera-deliciosa' }),
+    expect.anything(),
+  );
+});
+
+it('ajoute une espèce personnelle quand la recherche ne trouve rien', async () => {
+  const onSubmit = await renderForm({ ...emptyPlantForm, name: 'Kiki' });
+  await fireEvent.press(screen.getByLabelText('Espèce'));
+  await fireEvent.changeText(screen.getByLabelText('Rechercher une espèce'), 'Hoya zzzlinearis');
+  await fireEvent.press(screen.getByText('Ajouter « Hoya zzzlinearis » à mes espèces'));
+  // La base prévient l'écran, qui relit mes espèces.
+  await act(async () => {
+    mockListeners.forEach((listener) => listener({ tableName: 'custom_species' }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+  expect(screen.getByText('Hoya zzzlinearis')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Ajouter'));
+  expect(onSubmit).toHaveBeenCalledWith(
+    expect.objectContaining({ speciesId: expect.any(String) }),
+    expect.anything(),
+  );
+});
+
+it('efface l’espèce avec « Aucune espèce »', async () => {
+  const onSubmit = await renderForm({
+    ...emptyPlantForm,
+    name: 'Kiki',
+    speciesId: 'monstera-deliciosa',
+  });
+  await fireEvent.press(screen.getByLabelText('Espèce'));
+  await fireEvent.press(screen.getByText('Aucune espèce'));
+  await fireEvent.press(screen.getByText('Ajouter'));
+  expect(onSubmit).toHaveBeenCalledWith(
+    expect.objectContaining({ speciesId: null }),
+    expect.anything(),
+  );
 });

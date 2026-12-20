@@ -2,6 +2,7 @@ import { File } from 'expo-file-system';
 
 import { readBackup } from '@/db/backup-repository';
 import { createPlant } from '@/db/plant-repository';
+import { createCustomSpecies } from '@/db/species-repository';
 import { createTestDatabase } from '@/db/test-database';
 import { deletePhotoFile, writePhoto } from '@/features/photos/photo-storage';
 import { clearSeries } from '@/features/series/series-store';
@@ -89,4 +90,19 @@ it('refuse un fichier trop volumineux sans le charger', async () => {
   picked(400 * 1024 * 1024, bytes);
   await expect(pickArchive()).rejects.toThrow('trop volumineux');
   expect(bytes).not.toHaveBeenCalled();
+});
+
+it('garde les espèces personnelles et l’espèce des plantes', () => {
+  const { db, context } = createTestDatabase();
+  const hoya = createCustomSpecies(db, context, [], 'Hoya linearis');
+  const plant = { name: 'Kiki', roomId: null, intervalDays: 14, lastWateredDaysAgo: null };
+  createPlant(db, context, { ...plant, speciesId: hoya }, '2027-01-01');
+  const data = readBackup(db, context);
+
+  const other = createTestDatabase();
+  importArchive(other.db, other.context, { data, photos: new Map() });
+
+  const restored = readBackup(other.db, other.context);
+  expect(restored.customSpecies.map((species) => species.name)).toEqual(['Hoya linearis']);
+  expect(restored.plants[0].speciesId).toBe(hoya);
 });

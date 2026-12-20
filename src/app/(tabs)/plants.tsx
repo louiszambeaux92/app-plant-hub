@@ -7,6 +7,7 @@ import { filterPlants, selectPlantSummaries, type RoomFilter } from '@/db/plant-
 import { listRooms } from '@/db/room-repository';
 import { events, plants, rooms, tasks } from '@/db/schema';
 import { useDatabaseQuery } from '@/db/use-database-query';
+import { useSpecies } from '@/features/species/use-species';
 import { PlantCard } from '@/features/plants/PlantCard';
 import { RoomFilterBar } from '@/features/plants/RoomFilterBar';
 import { resumeLabel, useSeriesInProgress } from '@/features/series/use-series-in-progress';
@@ -19,6 +20,7 @@ import { useToday } from '@/ui/use-today';
 export default function PlantsScreen() {
   const allPlants = useDatabaseQuery(() => selectPlantSummaries(db).all(), [plants, tasks, events]);
   const allRooms = useDatabaseQuery(() => listRooms(db), [rooms]);
+  const { speciesOf } = useSpecies();
   const [search, setSearch] = useState('');
   const [selectedRoom, setSelectedRoom] = useState<RoomFilter>('all');
   const today = useToday();
@@ -35,8 +37,8 @@ export default function PlantsScreen() {
       ? 'all'
       : selectedRoom;
   const visible = useMemo(
-    () => filterPlants(allPlants, { room, search }),
-    [allPlants, room, search],
+    () => filterPlants(allPlants, { room, search, speciesOf }),
+    [allPlants, room, search, speciesOf],
   );
   // Une case vide complète la dernière ligne, pour garder des cartes de même largeur.
   const cells = visible.length % 2 === 1 ? [...visible, null] : visible;

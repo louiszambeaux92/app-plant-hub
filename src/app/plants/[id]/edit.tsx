@@ -32,6 +32,7 @@ export default function EditPlantScreen() {
           ...emptyPlantForm,
           name: plant.name,
           roomId: plant.roomId,
+          speciesId: plant.speciesId,
           interval: intervalChoiceOf(plant.intervalDays),
         }}
         submitLabel="Enregistrer"
