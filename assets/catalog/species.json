@@ -74,6 +74,7 @@
   {"id": "pachypodium-brevicaule", "name": "Pachypodium brevicaule", "latin": "Pachypodium brevicaule", "aliases": [], "family": "Apocynaceae", "status": "vérifiée"},
   {"id": "adenium-obesum", "name": "Rose du désert", "latin": "Adenium obesum", "aliases": [], "family": "Apocynaceae", "status": "vérifiée"},
   {"id": "stephanotis-floribunda", "name": "Stephanotis", "latin": "Stephanotis floribunda", "aliases": ["Jasmin de Madagascar"], "family": "Apocynaceae", "status": "vérifiée"},
+  {"id": "aglaonema-commutatum", "name": "Aglaonéma", "latin": "Aglaonema commutatum", "aliases": [], "family": "Araceae", "status": "vérifiée"},
   {"id": "aglaonema-cutlass", "name": "Aglaonema Cutlass", "latin": "Aglaonema 'Cutlass'", "aliases": [], "family": "Araceae", "status": "vérifiée"},
   {"id": "aglaonema-key-lime", "name": "Aglaonema Key Lime", "latin": "Aglaonema 'Key Lime'", "aliases": [], "family": "Araceae", "status": "vérifiée"},
   {"id": "aglaonema-commutatum-maria", "name": "Aglaonema Maria", "latin": "Aglaonema commutatum 'Maria'", "aliases": [], "family": "Araceae", "status": "vérifiée"},

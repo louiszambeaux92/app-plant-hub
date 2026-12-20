@@ -69,12 +69,12 @@ Les noms ne sont pas toujours scientifiques : l'idée est de récupérer un maxi
 - Beaucarnea
 - Chlorophytum
 - lierres d'intérieur
-- Dipladenia (Mandevilla)
+- Dipladenia (Mandevilla) : retirée à la relecture (plutôt une plante d'extérieur)
 - Yucca
 
 ## Ajouts de Claude (passe 1)
 
-Entrées ajoutées hors de ta liste, à garder ou à retirer pendant ta relecture :
+Entrées ajoutées hors de ta liste. **Relecture terminée : une grande partie de ces genres a été retirée du catalogue** (hors intérieur ou trop rare), notamment Hibiscus, Abutilon, Anubias, Pistia, les gingembres, Ravenala, Ensete et Mandevilla. Ne pas les réajouter sans que Louis le demande :
 
 - **Genres voisins de ta liste :** Homalomena, Lasia, Arum (Zantedeschia), Arisaema, Anubias, Pistia (Araceae) ; Stromanthe, Monotagma, Saranthe, Thalia (Marantaceae) ; Ravenala, Ensete, Musella, Héliconia ; Gesneriaceae (violette africaine, columnea, aeschynanthus, episcia, nematanthus, gloxinia) ; Aphelandra, Strobilanthes, Justicia, Pachystachys, Hypoestes ; Cissus, Tetrastigma ; Fatsia, Polyscias ; Cordyline, Agave, Asparagus, Ophiopogon, Liriope, Ruscus ; Cycas, Zamia ; Hibiscus, Abutilon, Sparrmannia, Brachychiton ; Mimosa pudique, Calliandra ; Gingembres (Zingiberaceae) ; Stapelia, Huernia, Adenium, Pachypodium, Stephanotis, Nérion, Allamanda, Plumeria ; Plectranthus.
 - **Nom corrigé dans le catalogue existant :** `Opuntia microdasys` s'appelait « Figuier de Barbarie » ; c'est l'« Oreilles de lapin ». Le figuier de Barbarie (`Opuntia ficus-indica`) est une entrée à part.

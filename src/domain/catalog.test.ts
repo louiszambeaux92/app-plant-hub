@@ -1,3 +1,4 @@
+import publishedIds from '../../assets/catalog/published-ids.json';
 import catalog from '../../assets/catalog/species.json';
 import { suggestSpecies, type Species } from './catalog';
 import { normalize } from './text';
@@ -17,6 +18,13 @@ describe('catalogue embarqué', () => {
       expect(Array.isArray(species.aliases)).toBe(true);
       expect(['à vérifier', 'vérifiée']).toContain(species.status);
     }
+  });
+
+  it('garde tous les identifiants déjà publiés', () => {
+    // Une plante enregistre l'identifiant de son espèce : il ne doit jamais disparaître.
+    // Une fusion se fait avec `replacedBy`. Après chaque fusion, compléter published-ids.json.
+    const ids = new Set(catalog.map((species) => species.id));
+    expect(publishedIds.filter((id) => !ids.has(id))).toEqual([]);
   });
 
   it('n’a ni identifiant, ni nom latin en double', () => {
