@@ -11,3 +11,9 @@ it('garde son fond quand Link (asChild) lui passe un style vide', async () => {
   const style = StyleSheet.flatten(screen.getByRole('button').props.style);
   expect(style.backgroundColor).toBe(colors.primary);
 });
+
+it('garde l’icône hors du nom du bouton', async () => {
+  await render(<Button label="Ajouter la plante" icon="🌱" onPress={() => undefined} />);
+  expect(screen.getByRole('button', { name: 'Ajouter la plante' })).toBeTruthy();
+  expect(screen.getByText('🌱')).toBeTruthy();
+});

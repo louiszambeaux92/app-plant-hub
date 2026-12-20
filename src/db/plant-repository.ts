@@ -1,6 +1,11 @@
 import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm';
 
-import { dueAfterIntervalChange, firstDue, type ActionType } from '../domain/care';
+import {
+  dueAfterIntervalChange,
+  firstDue,
+  spreadFirstDueDates,
+  type ActionType,
+} from '../domain/care';
 import { addDays, type Day } from '../domain/dates';
 import { compareNames, matchesSearch, requireName } from '../domain/text';
 import { events, plants, tasks } from './schema';
@@ -15,6 +20,8 @@ export interface NewPlant {
   lastWateredDaysAgo: number | null;
   /** Chemin relatif de la photo ; absent ou null : pas de photo. */
   photoPath?: string | null;
+  /** Espèce choisie dans les suggestions. */
+  speciesId?: string | null;
 }
 
 export interface PlantSummary {
@@ -57,7 +64,14 @@ export function createPlant(db: Database, context: Context, plant: NewPlant, tod
   const taskId = context.newId();
   db.transaction((tx) => {
     tx.insert(plants)
-      .values({ id, name, roomId: plant.roomId, photoPath: plant.photoPath ?? null, updatedAt })
+      .values({
+        id,
+        name,
+        roomId: plant.roomId,
+        photoPath: plant.photoPath ?? null,
+        speciesId: plant.speciesId ?? null,
+        updatedAt,
+      })
       .run();
     tx.insert(tasks)
       .values({
@@ -168,6 +182,42 @@ export function deletePlant(db: Database, id: string): string | null {
       .get();
     tx.delete(plants).where(eq(plants.id, id)).run();
     return row?.photoPath ?? null;
+  });
+}
+
+/**
+ * Répartit les premiers rappels des plantes d'une série, dans l'ordre donné et rythme par rythme.
+ * Seules les plantes avec un rythme et sans aucune action sont déplacées.
+ */
+export function spreadFirstDues(
+  db: Database,
+  context: Context,
+  plantIds: string[],
+  today: Day,
+): void {
+  db.transaction((tx) => {
+    const untouched = plantIds.flatMap((plantId) => {
+      const task = tx
+        .select()
+        .from(tasks)
+        .where(and(eq(tasks.plantId, plantId), eq(tasks.kind, 'watering')))
+        .get();
+      if (!task || task.intervalDays === null) return [];
+      const done = tx.select().from(events).where(eq(events.taskId, task.id)).get();
+      return done ? [] : [{ id: task.id, intervalDays: task.intervalDays }];
+    });
+    const updatedAt = context.now().toISOString();
+    // Chaque rythme est étalé à part : des rythmes mélangés ne se tasseraient pas sinon.
+    for (const intervalDays of new Set(untouched.map((task) => task.intervalDays))) {
+      const group = untouched.filter((task) => task.intervalDays === intervalDays);
+      const dues = spreadFirstDueDates(group.length, intervalDays, today);
+      group.forEach((task, index) => {
+        tx.update(tasks)
+          .set({ nextDue: dues[index], updatedAt })
+          .where(eq(tasks.id, task.id))
+          .run();
+      });
+    }
   });
 }
 

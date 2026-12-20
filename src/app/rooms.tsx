@@ -115,7 +115,12 @@ export default function RoomsScreen() {
                 invalid={Boolean(addError)}
               />
             </View>
-            <Button label="Ajouter" size="small" onPress={() => add(newName)} />
+            <Button
+              label="Ajouter"
+              size="small"
+              disabled={newName.trim() === ''}
+              onPress={() => add(newName)}
+            />
           </View>
           {suggestions.length > 0 && (
             <View style={styles.chips}>

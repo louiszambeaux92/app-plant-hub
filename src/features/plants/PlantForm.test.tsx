@@ -30,20 +30,29 @@ async function renderForm(initialValues = emptyPlantForm) {
   return onSubmit;
 }
 
-it('refuse un nom vide', async () => {
+it('désactive le bouton tant que le nom est vide', async () => {
   const onSubmit = await renderForm();
+  expect(screen.getByText('Nom (obligatoire)')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Ajouter' })).toBeDisabled();
   await fireEvent.press(screen.getByText('Ajouter'));
-  expect(screen.getByText('Donnez un nom à votre plante.')).toBeTruthy();
   expect(onSubmit).not.toHaveBeenCalled();
+  await fireEvent.changeText(screen.getByLabelText('Nom'), 'Monstera');
+  expect(screen.getByRole('button', { name: 'Ajouter' })).toBeEnabled();
+  await fireEvent.changeText(screen.getByLabelText('Nom'), '   ');
+  expect(screen.getByRole('button', { name: 'Ajouter' })).toBeDisabled();
 });
 
-it('refuse un rythme personnalisé invalide', async () => {
-  const onSubmit = await renderForm();
-  await fireEvent.changeText(screen.getByLabelText('Nom'), 'Monstera');
+it('désactive le bouton et explique un rythme personnalisé invalide', async () => {
+  const onSubmit = await renderForm({ ...emptyPlantForm, name: 'Monstera' });
   await fireEvent.press(screen.getByText('Autre durée'));
+  // Champ encore vide : désactivé, sans reproche.
+  expect(screen.getByRole('button', { name: 'Ajouter' })).toBeDisabled();
+  expect(screen.queryByText('Indiquez un nombre de jours entre 1 et 365.')).toBeNull();
   await fireEvent.changeText(screen.getByLabelText('Nombre de jours'), '0');
-  await fireEvent.press(screen.getByText('Ajouter'));
   expect(screen.getByText('Indiquez un nombre de jours entre 1 et 365.')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Ajouter' })).toBeDisabled();
+  await fireEvent.changeText(screen.getByLabelText('Nombre de jours'), '10');
+  expect(screen.getByRole('button', { name: 'Ajouter' })).toBeEnabled();
   expect(onSubmit).not.toHaveBeenCalled();
 });
 

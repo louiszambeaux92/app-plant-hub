@@ -4,6 +4,7 @@ import { readBackup } from '@/db/backup-repository';
 import { createPlant } from '@/db/plant-repository';
 import { createTestDatabase } from '@/db/test-database';
 import { deletePhotoFile, writePhoto } from '@/features/photos/photo-storage';
+import { clearSeries } from '@/features/series/series-store';
 
 import { buildArchive } from './archive';
 import { onCollectionReplaced } from './collection-replaced';
@@ -15,6 +16,8 @@ jest.mock('@/features/photos/photo-storage', () => ({
   writePhoto: jest.fn((_bytes: Uint8Array, id: string) => `photos/new-${id}.jpg`),
   deletePhotoFile: jest.fn(),
 }));
+
+jest.mock('@/features/series/series-store', () => ({ clearSeries: jest.fn() }));
 
 const deleted = () => jest.mocked(deletePhotoFile).mock.calls.map(([path]) => path);
 
@@ -62,7 +65,9 @@ it('prévient les écrans après un import réussi seulement', () => {
 
   expect(() => importArchive(db, context, { data: broken, photos })).toThrow();
   expect(listener).not.toHaveBeenCalled();
+  expect(clearSeries).not.toHaveBeenCalled();
   importArchive(db, context, { data, photos });
+  expect(clearSeries).toHaveBeenCalledTimes(1);
   expect(listener).toHaveBeenCalledTimes(1);
   unsubscribe();
 });

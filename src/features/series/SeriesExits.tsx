@@ -1,0 +1,37 @@
+import { StyleSheet, Text, View } from 'react-native';
+
+import { Button } from '@/ui/Button';
+import { colors } from '@/ui/theme';
+
+interface Props {
+  /** Absent : seule la sortie de la série est proposée (avant toute pièce). */
+  onNextRoom?: () => void;
+  onStop: () => void;
+}
+
+/**
+ * Actions sur la pièce, à part des actions sur la plante : un trait, un titre, des boutons pâles
+ * et d'autres icônes que ceux qui ajoutent une plante.
+ */
+export function SeriesExits({ onNextRoom, onStop }: Props) {
+  return (
+    <View style={styles.group}>
+      {onNextRoom && <Text style={styles.title}>Cette pièce est terminée ?</Text>}
+      {onNextRoom && (
+        <Button label="Pièce suivante" icon="➡️" variant="soft" onPress={onNextRoom} />
+      )}
+      <Button label="Terminer les ajouts" icon="🏁" variant="soft" onPress={onStop} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  group: {
+    gap: 12,
+    marginTop: 8,
+    paddingTop: 16,
+    borderTopWidth: 2,
+    borderTopColor: colors.soft,
+  },
+  title: { fontSize: 15, fontWeight: '800', color: colors.muted },
+});

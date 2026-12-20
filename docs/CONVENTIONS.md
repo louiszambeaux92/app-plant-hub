@@ -18,6 +18,11 @@
 - Les couleurs viennent de `src/ui/theme.ts`.
 - Dépendances Expo ajoutées avec `npx expo install`.
 
+## Formulaires
+
+- Le bouton d'envoi est désactivé tant qu'un champ obligatoire manque ou qu'une saisie est invalide. Un champ obligatoire le dit dans son libellé (« Nom (obligatoire) »).
+- Une saisie invalide (une durée hors limites) affiche son message dès qu'elle est tapée ; un champ encore vide ne reçoit pas de reproche.
+
 ## Tests
 
 - Chaque règle métier a ses tests ; chaque bug corrigé reçoit un test qui le reproduit.
