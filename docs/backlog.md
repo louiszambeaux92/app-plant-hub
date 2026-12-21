@@ -13,6 +13,18 @@ Idées et tâches hors du MVP ou hors de l'itération en cours. Chacune est exam
 | Photo d'une pièce      | Une photo par pièce (ou par espace, voir ci-dessous), affichée dans les réglages, le filtre et les sections du tableau de bord. Demande une colonne `photo_path` sur `rooms` et donc une migration ; le stockage, la compression et l'export des photos existent déjà                                                                                                                                                                            |
 | Espaces dans une pièce | Un niveau sous la pièce (étagère, rebord de fenêtre, serre…) pour mieux ranger une grande collection. À préciser : filtre et regroupement dans la liste et le tableau de bord, ajout en série espace par espace, suppression d'un espace. Demande une nouvelle table et une migration ; ne change pas les règles de rappel                                                                                                                       |
 
+## Design et visuel : une passe à planifier
+
+À faire au moment opportun, comme une itération à part (cadrage, maquettes validées par Louis, puis application). Le rendu actuel ne le satisfait pas.
+
+| Sujet       | Note                                                                                                                                                                                                                                                                                         |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Couleurs    | Revoir la palette complète de `src/ui/theme.ts`. Le vert principal a déjà été éclairci une fois (`#238658`, limité par le contraste du texte blanc sur les boutons) ; une vraie palette peut changer cette contrainte (texte sombre sur boutons clairs, par exemple)                         |
+| Logo        | Créer le logo, et en tirer l'icône de l'application, l'écran de démarrage et l'icône des notifications (96 x 96, blanc sur transparent, réglée dans le plugin `expo-notifications`). Aujourd'hui : ceux du modèle Expo                                                                       |
+| Composants  | Reprendre les composants réutilisés (boutons, pastilles, champs, listes, cartes, barres) pour les rendre cohérents et plus jolis, et les regrouper dans un petit système de design : jetons (couleurs, espacements, typographie, rayons) et variantes. Le design actuel est peu satisfaisant |
+| Icônes      | Les icônes actuelles (emoji des pastilles, symboles) sont trop basiques et font cheap. Jeu d'icônes cohérent en SVG ; rejoint la tâche technique « Icônes en SVG »                                                                                                                           |
+| Personnages | Ajouter les personnages (avatars en forme de feuille, voir `docs/design/README.md`) : où ils apparaissent, quand, avec quelles expressions. À réfléchir, probablement plus tard que le reste de la passe                                                                                     |
+
 ## Technique
 
 | Tâche              | Note                                                                                                                                                      |
