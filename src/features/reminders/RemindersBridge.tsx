@@ -1,6 +1,6 @@
 import { addDatabaseChangeListener } from 'expo-sqlite';
 import * as Notifications from 'expo-notifications';
-import { router } from 'expo-router';
+import { router, useRootNavigationState } from 'expo-router';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
@@ -43,8 +43,10 @@ export function RemindersBridge() {
   }, []);
 
   const response = Notifications.useLastNotificationResponse();
+  // Application fermée : la réponse est connue avant que la navigation soit prête.
+  const navigationReady = Boolean(useRootNavigationState()?.key);
   useEffect(() => {
-    if (!response) return;
+    if (!response || !navigationReady) return;
     const id = `${response.notification.request.identifier}:${response.actionIdentifier}`;
     if (id === handledResponse) return;
     handledResponse = id;
@@ -54,7 +56,7 @@ export function RemindersBridge() {
     ) {
       router.navigate({ pathname: '/', params: { tournee: '1' } });
     }
-  }, [response]);
+  }, [response, navigationReady]);
 
   return null;
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { AppState, Linking, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
 import {
@@ -74,12 +74,17 @@ export function RemindersSection() {
   const [custom, setCustom] = useState(() => !isPresetTime(readReminderSettings()));
 
   // Les notifications ont pu être bloquées depuis les réglages d'Android.
+  const { enabled } = settings;
   useEffect(() => {
-    if (!settings.enabled) return;
-    notificationsAllowed().then((allowed) => setBlocked(!allowed));
-    // Une seule vérification, à l'ouverture de l'écran.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (!enabled) return;
+    const check = () => notificationsAllowed().then((allowed) => setBlocked(!allowed));
+    check();
+    // Au retour des réglages d'Android, le message se met à jour.
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') check();
+    });
+    return () => subscription.remove();
+  }, [enabled]);
 
   const apply = (next: ReminderSettings) => {
     saveReminderSettings(next);
