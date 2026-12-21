@@ -34,3 +34,13 @@ export function formatRoundSummary(marks: Iterable<Mark>, unseen: number): strin
   ].filter(Boolean);
   return parts.length > 0 ? parts.join(', ') : 'Aucune plante notée';
 }
+
+/** Vrai si chaque plante a reçu une action : « Pièce suivante » et « Terminer » ne se valident qu'alors. */
+export function allMarked(plantIds: readonly string[], marks: ReadonlyMap<string, Mark>): boolean {
+  return plantIds.every((id) => marks.has(id));
+}
+
+/** « 3 sur 5 notées » ; « 1 sur 1 notée » pour une pièce d'une seule plante. */
+export function formatRoomProgress(done: number, total: number): string {
+  return `${done} sur ${total} ${total > 1 ? 'notées' : 'notée'}`;
+}

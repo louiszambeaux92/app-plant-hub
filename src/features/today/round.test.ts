@@ -1,4 +1,4 @@
-import { actionOf, formatRoundSummary, type Mark } from './round';
+import { actionOf, allMarked, formatRoomProgress, formatRoundSummary, type Mark } from './round';
 
 const mark = (kind: Mark['kind']): Mark => ({ kind, eventId: 'e' });
 
@@ -13,4 +13,19 @@ it('résume la tournée en accordant au pluriel et en omettant les zéros', () =
   expect(formatRoundSummary([mark('checked')], 0)).toBe('1 vérifiée');
   expect(formatRoundSummary([], 1)).toBe('1 pas vue');
   expect(formatRoundSummary([], 0)).toBe('Aucune plante notée');
+});
+
+it('ne valide une pièce que quand chaque plante a une action', () => {
+  const marks = new Map([
+    ['a', mark('watered')],
+    ['b', mark('checked')],
+  ]);
+  expect(allMarked(['a', 'b'], marks)).toBe(true);
+  expect(allMarked(['a', 'b', 'c'], marks)).toBe(false);
+  expect(allMarked([], marks)).toBe(true);
+});
+
+it('compte les plantes notées d’une pièce', () => {
+  expect(formatRoomProgress(0, 5)).toBe('0 sur 5 notées');
+  expect(formatRoomProgress(1, 1)).toBe('1 sur 1 notée');
 });

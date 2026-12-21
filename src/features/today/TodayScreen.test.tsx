@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -134,74 +134,122 @@ describe('tournée', () => {
   const due = (name: string) => getPlant(db, ids[name])?.nextDue;
   const history = (name: string) => listHistory(db, ids[name]).map((event) => event.type);
   const card = (name: string) => screen.getByLabelText(new RegExp(`^${name}, `));
-  // La pastille est à côté de la zone pressable de la carte, dans le même bloc.
-  const skip = (name: string) => within(card(name).parent!).getByText('Pas besoin');
-  const startRound = () => fireEvent.press(screen.getByText('Faire la tournée'));
+  const water = (name: string) => fireEvent.press(screen.getByLabelText(`${name} : arrosée`));
+  const skip = (name: string) =>
+    fireEvent.press(screen.getByLabelText(`${name} : pas besoin d’arroser`));
+  const startRound = () => fireEvent.press(screen.getByText('Commencer mes vérifications'));
+  const next = () => screen.getByRole('button', { name: 'Pièce suivante' });
 
-  it('note l’arrosage d’un appui et l’annule d’un second', async () => {
+  it('commence par la première pièce, sans rien de noté par défaut', async () => {
     await renderScreen();
     await startRound();
-    await fireEvent.press(card('Monstera'));
+    expect(screen.getByText('Pièce 1 sur 2')).toBeTruthy();
+    expect(screen.getByText('0 sur 2 notées')).toBeTruthy();
+    expect(screen.getByLabelText('Monstera, À voir aujourd’hui')).toBeTruthy();
+    expect(screen.getByLabelText('Calathea, À voir aujourd’hui')).toBeTruthy();
+    expect(screen.queryByLabelText(/^Pothos, /)).toBeNull();
+    expect(screen.queryByText(/✓/)).toBeNull();
+    expect(screen.queryByText('Toutes arrosées')).toBeNull();
+    expect(history('monstera')).toEqual([]);
+  });
+
+  it('note l’arrosage d’un appui sur « Arrosée » et l’annule d’un second', async () => {
+    await renderScreen();
+    await startRound();
+    await water('Monstera');
     expect(due('monstera')).toBe(addDays(today, 14));
     expect(screen.getByLabelText('Monstera, ✓ Arrosée')).toBeTruthy();
-    expect(screen.getByText('Tournée : 1 arrosée, 2 pas vues')).toBeTruthy();
+    expect(screen.getByText('1 sur 2 notées')).toBeTruthy();
 
-    await fireEvent.press(card('Monstera'));
+    await water('Monstera');
     expect(due('monstera')).toBe(today);
     expect(history('monstera')).toEqual([]);
     expect(router.push).not.toHaveBeenCalled();
   });
 
-  it('« Pas besoin » note une vérification, et l’arrosage la remplace', async () => {
+  it('ne rend pas la photo pressable : seuls les deux boutons notent la plante', async () => {
     await renderScreen();
     await startRound();
-    await fireEvent.press(skip('Pothos'));
-    expect(due('pothos')).toBe(addDays(today, 3));
-    expect(screen.getByLabelText('Pothos, ✓ Vérifiée, revoir dans 3 j')).toBeTruthy();
-
-    await fireEvent.press(card('Pothos'));
-    expect(due('pothos')).toBe(addDays(today, 14));
-    expect(history('pothos')).toEqual(['watered']);
+    // Hors tournée, la carte est un bouton qui ouvre la vérification ; ici elle ne l'est plus.
+    expect(card('Monstera').props.accessibilityRole).toBeUndefined();
+    expect(screen.getByLabelText('Monstera : arrosée')).toBeTruthy();
+    expect(screen.getByLabelText('Monstera : pas besoin d’arroser')).toBeTruthy();
   });
 
-  it('arrose d’un coup les plantes pas encore notées d’une pièce', async () => {
+  it('« Pas besoin » note une vérification, et « Arrosée » la remplace', async () => {
     await renderScreen();
     await startRound();
-    await fireEvent.press(skip('Calathea'));
-    await fireEvent.press(screen.getByLabelText('Noter arrosées toutes les plantes de Salon'));
-    expect(history('monstera')).toEqual(['watered']);
-    expect(history('calathea')).toEqual(['checked']);
-    expect(due('pothos')).toBe(today);
+    await skip('Calathea');
+    expect(due('calathea')).toBe(addDays(today, 3));
+    expect(screen.getByLabelText('Calathea, ✓ Vérifiée, revoir dans 3 j')).toBeTruthy();
+
+    await water('Calathea');
+    expect(due('calathea')).toBe(addDays(today, 7));
+    expect(history('calathea')).toEqual(['watered']);
   });
 
-  it('termine en reportant à demain les plantes pas vues', async () => {
+  it('ne passe à la pièce suivante qu’une fois chaque plante notée', async () => {
     await renderScreen();
     await startRound();
-    await fireEvent.press(card('Monstera'));
+    expect(next()).toBeDisabled();
+    expect(screen.getByText('Notez chaque plante pour passer à la pièce suivante.')).toBeTruthy();
+    await water('Monstera');
+    expect(next()).toBeDisabled();
+    await skip('Calathea');
+    expect(next()).toBeEnabled();
+
+    await fireEvent.press(next());
+    expect(screen.getByText('Pièce 2 sur 2')).toBeTruthy();
+    expect(screen.getByLabelText('Pothos, À voir aujourd’hui')).toBeTruthy();
+    expect(screen.queryByLabelText(/^Monstera, /)).toBeNull();
+    // Dernière pièce : « Terminer » remplace « Pièce suivante », avec la même condition.
+    expect(screen.queryByText('Pièce suivante')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Terminer' })).toBeDisabled();
+  });
+
+  it('termine sur un bilan, puis revient à Aujourd’hui', async () => {
+    await renderScreen();
+    await startRound();
+    await water('Monstera');
+    await skip('Calathea');
+    await fireEvent.press(next());
+    await water('Pothos');
     await fireEvent.press(screen.getByText('Terminer'));
-    expect(screen.getByText('Bilan : 1 arrosée, 2 pas vues')).toBeTruthy();
 
-    await fireEvent.press(screen.getByText('Reporter à demain'));
-    expect(due('calathea')).toBe(addDays(today, 1));
-    expect(due('pothos')).toBe(addDays(today, 1));
+    expect(screen.getByText('Tournée terminée')).toBeTruthy();
+    expect(screen.getByText('2 arrosées, 1 vérifiée.')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Retour à Aujourd’hui'));
+    expect(screen.queryByText('Tournée terminée')).toBeNull();
+    // Le test ne reçoit pas les signaux de la base : la liste n'est pas relue, seul l'écran change.
+    expect(screen.getByText('Commencer mes vérifications')).toBeTruthy();
+  });
+
+  it('une pièce seule se termine directement', async () => {
+    db.delete(plants).run();
+    db.delete(rooms).run();
+    ids = { solo: add({ name: 'Solo' }) };
+    await renderScreen();
+    await startRound();
+    expect(screen.getByText('Pièce 1 sur 1')).toBeTruthy();
+    await water('Solo');
+    await fireEvent.press(screen.getByText('Terminer'));
+    expect(screen.getByText('Tournée terminée')).toBeTruthy();
+  });
+
+  it('quitter garde les plantes déjà notées et laisse les autres à voir', async () => {
+    await renderScreen();
+    await startRound();
+    await water('Monstera');
+    await fireEvent.press(screen.getByText('Quitter'));
+    expect(screen.getByText('Commencer mes vérifications')).toBeTruthy();
     expect(due('monstera')).toBe(addDays(today, 14));
-    expect(screen.getByText('2 plantes reportées à demain')).toBeTruthy();
-    expect(screen.queryByText('Terminer')).toBeNull();
-  });
-
-  it('termine en laissant les plantes pas vues à voir', async () => {
-    await renderScreen();
-    await startRound();
-    await fireEvent.press(screen.getByText('Terminer'));
-    await fireEvent.press(screen.getByText('Les laisser à voir'));
-    expect(due('pothos')).toBe(today);
-    expect(screen.getByText('Faire la tournée')).toBeTruthy();
+    expect(due('calathea')).toBe(today);
   });
 
   it('commence aussi par un appui long', async () => {
     await renderScreen();
     await fireEvent(card('Pothos'), 'longPress');
-    expect(screen.getByText('Tournée : 3 pas vues')).toBeTruthy();
+    expect(screen.getByText('Pièce 1 sur 2')).toBeTruthy();
   });
 });
 

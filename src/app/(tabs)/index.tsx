@@ -1,23 +1,18 @@
 import { Link, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { BackHandler, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { recordActions } from '@/db/care-repository';
-import { context, db } from '@/db/client';
+import { db } from '@/db/client';
 import { selectPlantSummaries, type PlantSummary } from '@/db/plant-repository';
 import { listRooms } from '@/db/room-repository';
 import { events, plants, rooms, tasks } from '@/db/schema';
 import { useDatabaseQuery } from '@/db/use-database-query';
-import { toDay } from '@/domain/dates';
-import { groupDueByRoom, isDue, nextUpcomingDue } from '@/domain/today';
+import { groupDueByRoom, nextUpcomingDue } from '@/domain/today';
 import { formatNextDue } from '@/features/plants/format';
-import { actionMessage } from '@/features/today/messages';
 import { RoomSection } from '@/features/today/RoomSection';
-import { formatRoundSummary } from '@/features/today/round';
+import { allMarked, formatRoomProgress, formatRoundSummary } from '@/features/today/round';
 import { RoundBar } from '@/features/today/RoundBar';
 import { useRound } from '@/features/today/use-round';
-import { postpone } from '@/features/today/CheckPanel';
-import { useAnnounceUndo } from '@/features/undo/UndoProvider';
 import { Button } from '@/ui/Button';
 import { Screen } from '@/ui/Screen';
 import { colors } from '@/ui/theme';
@@ -27,10 +22,7 @@ export default function TodayScreen() {
   const allPlants = useDatabaseQuery(() => selectPlantSummaries(db).all(), [plants, tasks, events]);
   const allRooms = useDatabaseQuery(() => listRooms(db), [rooms]);
   const today = useToday();
-  const announce = useAnnounceUndo();
   const round = useRound();
-  // Un second appui sur « Reporter à demain » avant le rendu suivant reporterait deux fois.
-  const postponing = useRef(false);
 
   const dueGroups = useMemo(
     () =>
@@ -57,13 +49,13 @@ export default function TodayScreen() {
   const roomName = (roomId: string | null) =>
     allRooms.find((room) => room.id === roomId)?.name ?? 'Sans pièce';
 
-  // Pas vues : ni notées pendant la tournée, ni traitées ailleurs entre-temps.
-  const unseen = groups
-    .flatMap((group) => group.plants)
-    .filter((plant) => !round.marks.has(plant.id) && isDue(plant.nextDue, today));
+  // La tournée va pièce par pièce : seule la pièce en cours s'affiche.
+  const stepIndex = Math.min(round.step, groups.length - 1);
+  const current = round.groups ? groups[stepIndex] : undefined;
+  const isLast = stepIndex >= groups.length - 1;
+  const roundDone = round.groups !== null && (round.finished || groups.length === 0);
 
   const startRound = () => {
-    postponing.current = false;
     round.start(
       dueGroups.map((group) => ({
         roomId: group.roomId,
@@ -72,43 +64,9 @@ export default function TodayScreen() {
     );
   };
   const onPress = (plant: PlantSummary) =>
-    round.groups
-      ? round.toggle(plant, 'watered')
-      : router.push({ pathname: '/plants/[id]/check', params: { id: plant.id } });
+    router.push({ pathname: '/plants/[id]/check', params: { id: plant.id } });
   const onLongPress = () => {
     if (!round.groups) startRound();
-  };
-
-  const postponeUnseen = () => {
-    if (postponing.current) return;
-    const todo = unseen.flatMap((plant) =>
-      plant.wateringTaskId ? [{ name: plant.name, taskId: plant.wateringTaskId }] : [],
-    );
-    postponing.current = true;
-    if (todo.length > 0) {
-      let eventIds: string[];
-      try {
-        eventIds = recordActions(
-          db,
-          context,
-          todo.map((plant) => plant.taskId),
-          postpone,
-          toDay(new Date()),
-        );
-      } catch (error) {
-        // Rien n'est écrit (une seule transaction) : on peut réessayer.
-        postponing.current = false;
-        throw error;
-      }
-      announce(
-        actionMessage(
-          postpone,
-          todo.map((plant) => plant.name),
-        ),
-        eventIds,
-      );
-    }
-    round.stop();
   };
 
   // Un appui sur la notification du jour ouvre l'écran avec ?tournee=1 : la tournée démarre.
@@ -171,46 +129,80 @@ export default function TodayScreen() {
     );
   }
 
+  if (roundDone) {
+    return (
+      <Screen title="Aujourd’hui" action={addButton}>
+        <View style={styles.empty}>
+          <Text style={styles.emptyTitle}>Tournée terminée</Text>
+          <Text style={styles.emptyText}>{formatRoundSummary(round.marks.values(), 0)}.</Text>
+          <Button label="Retour à Aujourd’hui" onPress={round.stop} />
+        </View>
+      </Screen>
+    );
+  }
+
   return (
     <Screen title="Aujourd’hui" action={addButton}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.banner}>
-          <Text style={styles.bannerTitle}>Coucou, les plantes !</Text>
-          <Text style={styles.bannerText}>
-            {dueCount === 0
-              ? 'Plus personne ne vous attend'
-              : dueCount === 1
-                ? 'Une d’entre elles vous attend'
-                : `${dueCount} d’entre elles vous attendent`}
-          </Text>
-          <View style={styles.bannerFooter}>
-            <View style={styles.counter}>
-              <Text style={styles.counterText}>👁 À voir {dueCount}</Text>
+      <ScrollView
+        key={stepIndex}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        {!inRound && (
+          <View style={styles.banner}>
+            <Text style={styles.bannerTitle}>Coucou, les plantes !</Text>
+            <Text style={styles.bannerText}>
+              {dueCount === 0
+                ? 'Plus personne ne vous attend'
+                : dueCount === 1
+                  ? 'Une d’entre elles vous attend'
+                  : `${dueCount} d’entre elles vous attendent`}
+            </Text>
+            <View style={styles.bannerFooter}>
+              <View style={styles.counter}>
+                <Text style={styles.counterText}>👁 À voir {dueCount}</Text>
+              </View>
+              <Button label="Commencer mes vérifications" size="small" onPress={startRound} />
             </View>
-            {!inRound && <Button label="Faire la tournée" size="small" onPress={startRound} />}
           </View>
-        </View>
-        {groups.map((group) => (
+        )}
+        {inRound && current && (
+          <Text accessibilityRole="header" style={styles.step}>
+            Pièce {stepIndex + 1} sur {groups.length}
+          </Text>
+        )}
+        {(inRound ? (current ? [current] : []) : groups).map((group) => (
           <RoomSection
             key={group.roomId ?? 'none'}
             title={roomName(group.roomId)}
+            progress={
+              inRound
+                ? formatRoomProgress(
+                    group.plants.filter((plant) => round.marks.has(plant.id)).length,
+                    group.plants.length,
+                  )
+                : undefined
+            }
             plants={group.plants}
             today={today}
             marks={inRound ? round.marks : null}
             onPress={onPress}
             onLongPress={onLongPress}
+            onWater={(plant) => round.toggle(plant, 'watered')}
             onSkip={(plant) => round.toggle(plant, 'checked')}
-            onWaterAll={() => round.waterAll(group.plants)}
           />
         ))}
       </ScrollView>
-      {inRound && (
+      {inRound && current && (
         <View style={styles.roundBar}>
           <RoundBar
-            summary={formatRoundSummary(round.marks.values(), unseen.length)}
-            unseen={unseen.length}
-            onPostponeUnseen={postponeUnseen}
-            onClose={round.stop}
+            isLast={isLast}
+            canContinue={allMarked(
+              current.plants.map((plant) => plant.id),
+              round.marks,
+            )}
+            onNext={isLast ? round.finish : round.next}
+            onQuit={round.stop}
           />
         </View>
       )}
@@ -238,6 +230,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: colors.dueSoft,
   },
+  step: { fontSize: 15, fontWeight: '800', color: colors.muted },
   counterText: { fontSize: 16, fontWeight: '800', color: colors.due },
   // Toute la largeur, malgré la marge de Screen.
   roundBar: { marginHorizontal: -16 },

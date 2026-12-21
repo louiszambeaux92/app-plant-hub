@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { recordAction, recordActions, replaceAction, undoEvents } from '@/db/care-repository';
+import { recordAction, replaceAction, undoEvents } from '@/db/care-repository';
 import { context, db } from '@/db/client';
 import type { PlantSummary } from '@/db/plant-repository';
 import { toDay } from '@/domain/dates';
@@ -22,6 +22,10 @@ export interface RoundGroup {
  */
 export function useRound() {
   const [groups, setGroups] = useState<RoundGroup[] | null>(null);
+  /** Pièce en cours (rang dans `groups`) ; la tournée avance pièce par pièce. */
+  const [step, setStep] = useState(0);
+  /** Vrai une fois la dernière pièce validée : le bilan s'affiche. */
+  const [finished, setFinished] = useState(false);
   const marks = useRef(new Map<string, Mark>());
   const [shownMarks, setShownMarks] = useState<ReadonlyMap<string, Mark>>(new Map());
   const refresh = () => setShownMarks(new Map(marks.current));
@@ -29,14 +33,22 @@ export function useRound() {
   const start = (startGroups: RoundGroup[]) => {
     marks.current = new Map();
     refresh();
+    setStep(0);
+    setFinished(false);
     setGroups(startGroups);
   };
   // Stable : sert d'abonnement au bouton retour d'Android.
   const stop = useCallback(() => {
     marks.current = new Map();
     setShownMarks(new Map());
+    setStep(0);
+    setFinished(false);
     setGroups(null);
   }, []);
+  /** Passe à la pièce suivante. */
+  const next = () => setStep((current) => current + 1);
+  /** Valide la dernière pièce : affiche le bilan. */
+  const finish = () => setFinished(true);
   // Un import efface les actions de la tournée : elle se ferme.
   useEffect(() => onCollectionReplaced(stop), [stop]);
 
@@ -59,33 +71,15 @@ export function useRound() {
     refresh();
   };
 
-  /** Arrose d'un coup les plantes pas encore notées. */
-  const waterAll = (plants: PlantSummary[]) => {
-    const todo = plants.flatMap((plant) =>
-      plant.wateringTaskId && !marks.current.has(plant.id)
-        ? [{ plantId: plant.id, taskId: plant.wateringTaskId }]
-        : [],
-    );
-    if (todo.length === 0) return;
-    const eventIds = recordActions(
-      db,
-      context,
-      todo.map((plant) => plant.taskId),
-      actionOf('watered'),
-      toDay(new Date()),
-    );
-    todo.forEach(({ plantId }, index) =>
-      marks.current.set(plantId, { kind: 'watered', eventId: eventIds[index] }),
-    );
-    refresh();
-  };
-
   return {
     groups,
+    step,
+    finished,
     marks: shownMarks,
     start,
     stop,
+    next,
+    finish,
     toggle,
-    waterAll,
   };
 }

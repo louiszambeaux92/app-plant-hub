@@ -34,15 +34,14 @@ Ouvrir l'application, voir les plantes à aller voir, et noter en un geste ce qu
    - « Je ne sais pas » : aucun arrosage enregistré, la plante est à voir aujourd'hui.
    - Sans rythme (« aucun rappel ») : l'arrosage saisi est enregistré, sans échéance.
    - Pas de question sur la vérification : un arrosage vaut une vérification.
-7. **Tournée :**
-   - Elle commence par le bouton « Faire la tournée » ou par un appui long sur une carte. Les plantes à voir au départ restent affichées jusqu'à la fin, même une fois notées.
-   - Un appui sur une carte note « Arrosée » ; la carte affiche « ✓ Arrosée ». Un second appui annule.
-   - Le bouton « Pas besoin » d'une carte note « Vérifiée », à revoir dans 3 jours ; la carte affiche « ✓ Vérifiée ». Un second appui annule. Pour un autre délai, passer par l'écran de vérification.
-   - Appuyer sur « Arrosée » d'une plante déjà notée « Vérifiée », ou l'inverse, remplace la première action.
-   - « Toutes » sur une pièce note « Arrosée » pour chaque plante pas encore notée de la pièce.
+7. **Tournée (révisée à l'itération 8, à la demande de Louis) :** elle se fait pièce par pièce.
+   - Le bouton « Commencer mes vérifications » (ou un appui long sur une carte, ou la notification du jour) ouvre la première pièce à voir, dans l'ordre des réglages. Seule cette pièce s'affiche, avec « Pièce 1 sur 3 » et « 2 sur 5 notées ».
+   - Chaque plante a deux boutons : « Arrosée » et « Pas besoin ». Rien n'est noté par défaut, et la photo ne note rien. « Arrosée » enregistre un arrosage ; « Pas besoin » une vérification, à revoir dans 3 jours (autre délai : écran de vérification). Appuyer sur le bouton déjà choisi annule ; appuyer sur l'autre remplace.
+   - « Pièce suivante » (« Terminer » sur la dernière pièce) ne se valide que quand chaque plante de la pièce a une action. Il n'y a plus de « Toutes arrosées » ni de plantes « pas vues » à reporter.
+   - « Quitter » ferme la tournée (le bouton retour d'Android aussi) : les plantes notées le restent, les autres restent à voir.
+   - « Terminer » affiche un bilan (« 5 arrosées, 2 vérifiées ») et « Retour à Aujourd'hui ».
    - Chaque action est enregistrée tout de suite : rien n'est perdu si l'application se ferme en pleine tournée.
-   - « Terminer » affiche le bilan (« 5 arrosées, 2 vérifiées, 3 pas vues ») et propose, pour les plantes pas vues : « Reporter à demain » ou « Les laisser à voir ». Le bouton retour d'Android ferme la tournée comme « Les laisser à voir ».
-8. **Annulation :** seule la dernière action d'une plante s'annule. Le bandeau annule exactement les actions qu'il annonce ; si l'une d'elles n'est plus la dernière de sa plante, elle est laissée telle quelle. Pendant la tournée, il n'y a pas de bandeau : le second appui sur la carte annule.
+8. **Annulation :** seule la dernière action d'une plante s'annule. Le bandeau annule exactement les actions qu'il annonce ; si l'une d'elles n'est plus la dernière de sa plante, elle est laissée telle quelle. Pendant la tournée, il n'y a pas de bandeau : appuyer à nouveau sur le bouton choisi annule.
 9. **Tableau vide :** message « Tout le monde est à jour » et la date du prochain rappel, s'il y en a un.
 
 ## Découpage technique
