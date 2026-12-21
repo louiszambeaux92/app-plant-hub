@@ -1,5 +1,5 @@
-import { Link, router, useFocusEffect } from 'expo-router';
-import { useCallback, useMemo, useRef } from 'react';
+import { Link, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { BackHandler, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { recordActions } from '@/db/care-repository';
@@ -110,6 +110,16 @@ export default function TodayScreen() {
     }
     round.stop();
   };
+
+  // Un appui sur la notification du jour ouvre l'écran avec ?tournee=1 : la tournée démarre.
+  const { tournee } = useLocalSearchParams<{ tournee?: string }>();
+  useEffect(() => {
+    if (tournee !== '1') return;
+    router.setParams({ tournee: undefined });
+    if (!round.groups && dueCount > 0) startRound();
+    // Seul le paramètre déclenche : la tournée ne repart pas quand les plantes changent.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tournee]);
 
   // Le bouton retour d'Android ferme la tournée (les plantes pas vues restent à voir),
   // seulement quand cet onglet est affiché.

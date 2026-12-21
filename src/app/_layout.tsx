@@ -4,6 +4,7 @@ import { StyleSheet, Text } from 'react-native';
 
 import { db } from '@/db/client';
 import migrations from '@/db/migrations/migrations';
+import { RemindersBridge } from '@/features/reminders/RemindersBridge';
 import { UndoProvider } from '@/features/undo/UndoProvider';
 import { Screen } from '@/ui/Screen';
 import { colors } from '@/ui/theme';
@@ -27,6 +28,7 @@ export default function RootLayout() {
 
   return (
     <UndoProvider>
+      <RemindersBridge />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="plants/new" options={{ presentation: 'modal' }} />

@@ -16,8 +16,10 @@ jest.mock('@/db/client', () => jest.requireActual('@/db/test-database').createTe
 jest.mock('expo-sqlite', () => ({
   addDatabaseChangeListener: () => ({ remove: () => undefined }),
 }));
+let mockParams: { tournee?: string } = {};
 jest.mock('expo-router', () => ({
-  router: { push: jest.fn() },
+  router: { push: jest.fn(), setParams: jest.fn() },
+  useLocalSearchParams: () => mockParams,
   Link: ({ children }: { children: unknown }) => children,
   // L'onglet est toujours affiché pendant le test.
   useFocusEffect: (effect: () => void | (() => void)) =>
@@ -55,6 +57,8 @@ beforeEach(() => {
   db.delete(plants).run();
   db.delete(rooms).run();
   jest.mocked(router.push).mockClear();
+  jest.mocked(router.setParams).mockClear();
+  mockParams = {};
 });
 
 it('invite à ajouter des plantes quand il n’y en a aucune', async () => {
@@ -199,4 +203,20 @@ describe('tournée', () => {
     await fireEvent(card('Pothos'), 'longPress');
     expect(screen.getByText('Tournée : 3 pas vues')).toBeTruthy();
   });
+});
+
+it('démarre la tournée quand on arrive par la notification', async () => {
+  add({ name: 'Ficus', intervalDays: 3, lastWateredDaysAgo: 5 });
+  mockParams = { tournee: '1' };
+  await renderScreen();
+  expect(screen.getByText('Terminer')).toBeTruthy();
+  expect(router.setParams).toHaveBeenCalledWith({ tournee: undefined });
+});
+
+it('n’ouvre pas de tournée quand plus aucune plante n’est à voir', async () => {
+  add({ name: 'Ficus', intervalDays: 3, lastWateredDaysAgo: 0 });
+  mockParams = { tournee: '1' };
+  await renderScreen();
+  expect(screen.getByText('Tout le monde est à jour.')).toBeTruthy();
+  expect(screen.queryByText('Terminer')).toBeNull();
 });

@@ -35,12 +35,23 @@
           "microphonePermission": false
         }
       ],
+      [
+        "expo-notifications",
+        {
+          "color": "#238658"
+        }
+      ],
       "expo-sharing",
       "./plugins/with-backup-rules"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "f69e044b-facc-4323-afc5-bffd2ba9a48f"
+      }
     }
   }
 }
