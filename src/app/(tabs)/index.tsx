@@ -53,6 +53,8 @@ export default function TodayScreen() {
   const stepIndex = Math.min(round.step, groups.length - 1);
   const current = round.groups ? groups[stepIndex] : undefined;
   const isLast = stepIndex >= groups.length - 1;
+  // Une plante supprimée en cours de tournée n'entre plus dans le bilan.
+  const doneMarks = [...round.marks].flatMap(([id, mark]) => (byId.has(id) ? [mark] : []));
   const roundDone = round.groups !== null && (round.finished || groups.length === 0);
 
   const startRound = () => {
@@ -134,7 +136,7 @@ export default function TodayScreen() {
       <Screen title="Aujourd’hui" action={addButton}>
         <View style={styles.empty}>
           <Text style={styles.emptyTitle}>Tournée terminée</Text>
-          <Text style={styles.emptyText}>{formatRoundSummary(round.marks.values(), 0)}.</Text>
+          <Text style={styles.emptyText}>{formatRoundSummary(doneMarks, 0)}.</Text>
           <Button label="Retour à Aujourd’hui" onPress={round.stop} />
         </View>
       </Screen>
