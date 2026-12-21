@@ -16,12 +16,30 @@ Notifications.setNotificationHandler({
   }),
 });
 
-/** Android 13 n'affiche l'invite de permission qu'une fois un canal créé. */
-async function ensureChannel(): Promise<void> {
-  await Notifications.setNotificationChannelAsync(channelId, {
-    name: 'Rappels des plantes',
-    importance: AndroidImportance.DEFAULT,
-  });
+/**
+ * Android 13 n'affiche l'invite de permission qu'une fois un canal créé. Renvoie faux si le canal
+ * n'a pas pu l'être : les notifications partent alors sur le canal par défaut d'Expo, sans bloquer.
+ */
+async function ensureChannel(): Promise<boolean> {
+  const name = 'Rappels des plantes';
+  try {
+    await Notifications.setNotificationChannelAsync(channelId, {
+      name,
+      importance: AndroidImportance.DEFAULT,
+    });
+    return true;
+  } catch {
+    // Un échec natif (observé dans Expo Go) : on réessaie avec les seuls réglages obligatoires.
+    try {
+      // Sans importance : le natif prend alors l'importance par défaut ; le type l'exige à tort.
+      await Notifications.setNotificationChannelAsync(channelId, {
+        name,
+      } as Notifications.NotificationChannelInput);
+      return true;
+    } catch {
+      return false;
+    }
+  }
 }
 
 export async function notificationsAllowed(): Promise<boolean> {
@@ -49,14 +67,14 @@ export async function cancelReminders(): Promise<void> {
 /** Remplace toutes les notifications planifiées par celles-ci. */
 export async function replaceReminders(reminders: PlannedReminder[]): Promise<void> {
   await Notifications.cancelAllScheduledNotificationsAsync();
-  await ensureChannel();
+  const channel = (await ensureChannel()) ? { channelId } : {};
   for (const reminder of reminders) {
     await Notifications.scheduleNotificationAsync({
       content: { title: reminder.title, body: reminder.body, data: { kind: reminder.kind } },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: at(reminder.day, reminder.hour, reminder.minute),
-        channelId,
+        ...channel,
       },
     });
   }

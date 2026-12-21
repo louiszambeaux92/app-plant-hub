@@ -24,6 +24,9 @@ import { syncReminders } from './sync-reminders';
 const blockedMessage =
   'Les notifications sont bloquées pour Canopals. Vous pouvez les autoriser dans les réglages d’Android.';
 
+const failedMessage =
+  'Les rappels n’ont pas pu être activés sur ce téléphone. Réessayez, et si le problème continue, signalez-le.';
+
 /** Pas de réglage de l'heure libre : 5 minutes. */
 const minuteStep = 5;
 
@@ -71,6 +74,7 @@ function Stepper({
 export function RemindersSection() {
   const [settings, setSettings] = useState<ReminderSettings>(readReminderSettings);
   const [blocked, setBlocked] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [custom, setCustom] = useState(() => !isPresetTime(readReminderSettings()));
 
   // Les notifications ont pu être bloquées depuis les réglages d'Android.
@@ -98,9 +102,14 @@ export function RemindersSection() {
       apply({ ...settings, enabled: false });
       return;
     }
-    const allowed = await requestNotificationsPermission();
-    setBlocked(!allowed);
-    if (allowed) apply({ ...settings, enabled: true });
+    setFailed(false);
+    try {
+      const allowed = await requestNotificationsPermission();
+      setBlocked(!allowed);
+      if (allowed) apply({ ...settings, enabled: true });
+    } catch {
+      setFailed(true);
+    }
   };
 
   const setTime = (time: ReminderTime) => apply({ ...settings, ...time });
@@ -119,6 +128,11 @@ export function RemindersSection() {
           trackColor={{ true: colors.primary }}
         />
       </View>
+      {failed && (
+        <Text accessibilityRole="alert" style={styles.blocked}>
+          {failedMessage}
+        </Text>
+      )}
       {blocked && (
         <>
           <Text accessibilityLiveRegion="polite" style={styles.blocked}>

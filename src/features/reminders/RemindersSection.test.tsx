@@ -82,3 +82,11 @@ it('signale des notifications bloquées depuis Android alors que le rappel est a
   await render(<RemindersSection />);
   expect(await screen.findByText(/Les notifications sont bloquées/)).toBeTruthy();
 });
+
+it('explique quand l’activation échoue, sans bloquer l’écran', async () => {
+  jest.mocked(requestNotificationsPermission).mockRejectedValue(new Error('natif'));
+  await render(<RemindersSection />);
+  await fireEvent(toggle(), 'valueChange', true);
+  expect(await screen.findByText(/n’ont pas pu être activés/)).toBeTruthy();
+  expect(saveReminderSettings).not.toHaveBeenCalled();
+});
