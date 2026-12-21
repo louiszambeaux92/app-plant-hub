@@ -1,0 +1,211 @@
+import { useEffect, useState } from 'react';
+import { Linking, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+
+import { db } from '@/db/client';
+import {
+  formatReminderTime,
+  isPresetTime,
+  presetReminderHours,
+  shiftReminderTime,
+  type ReminderTime,
+} from '@/domain/reminders';
+import { Button } from '@/ui/Button';
+import { Chip } from '@/ui/Chip';
+import { colors } from '@/ui/theme';
+
+import { notificationsAllowed, requestNotificationsPermission } from './notifications';
+import {
+  readReminderSettings,
+  saveReminderSettings,
+  type ReminderSettings,
+} from './reminder-settings';
+import { syncReminders } from './sync-reminders';
+
+const blockedMessage =
+  'Les notifications sont bloquées pour Canopals. Vous pouvez les autoriser dans les réglages d’Android.';
+
+/** Pas de réglage de l'heure libre : 5 minutes. */
+const minuteStep = 5;
+
+/** Un nombre à changer avec « − » et « + ». */
+function Stepper({
+  label,
+  value,
+  onLess,
+  onMore,
+}: {
+  label: string;
+  value: string;
+  onLess: () => void;
+  onMore: () => void;
+}) {
+  return (
+    <View style={styles.stepper}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${label} moins`}
+        onPress={onLess}
+        style={styles.stepButton}
+      >
+        <Text style={styles.stepSign}>−</Text>
+      </Pressable>
+      <Text accessibilityLabel={`${label} : ${value}`} style={styles.stepValue}>
+        {value}
+      </Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${label} plus`}
+        onPress={onMore}
+        style={styles.stepButton}
+      >
+        <Text style={styles.stepSign}>+</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+/**
+ * Rappel quotidien : interrupteur, heure et permission. Autonome, pour que l'onboarding puisse
+ * le reprendre tel quel (voir le backlog).
+ */
+export function RemindersSection() {
+  const [settings, setSettings] = useState<ReminderSettings>(readReminderSettings);
+  const [blocked, setBlocked] = useState(false);
+  const [custom, setCustom] = useState(() => !isPresetTime(readReminderSettings()));
+
+  // Les notifications ont pu être bloquées depuis les réglages d'Android.
+  useEffect(() => {
+    if (!settings.enabled) return;
+    notificationsAllowed().then((allowed) => setBlocked(!allowed));
+    // Une seule vérification, à l'ouverture de l'écran.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const apply = (next: ReminderSettings) => {
+    saveReminderSettings(next);
+    setSettings(next);
+    syncReminders(db).catch(() => setBlocked(true));
+  };
+
+  const toggle = async (enabled: boolean) => {
+    if (!enabled) {
+      setBlocked(false);
+      apply({ ...settings, enabled: false });
+      return;
+    }
+    const allowed = await requestNotificationsPermission();
+    setBlocked(!allowed);
+    if (allowed) apply({ ...settings, enabled: true });
+  };
+
+  const setTime = (time: ReminderTime) => apply({ ...settings, ...time });
+
+  return (
+    <View style={styles.section}>
+      <View style={styles.row}>
+        <View style={styles.rowText}>
+          <Text style={styles.title}>Rappels</Text>
+          <Text style={styles.subtitle}>Me prévenir quand des plantes m’attendent</Text>
+        </View>
+        <Switch
+          accessibilityLabel="Rappels"
+          value={settings.enabled}
+          onValueChange={toggle}
+          trackColor={{ true: colors.primary }}
+        />
+      </View>
+      {blocked && (
+        <>
+          <Text accessibilityLiveRegion="polite" style={styles.blocked}>
+            {blockedMessage}
+          </Text>
+          <Button
+            label="Ouvrir les réglages"
+            variant="secondary"
+            onPress={() => Linking.openSettings()}
+          />
+        </>
+      )}
+      {settings.enabled && !blocked && (
+        <>
+          <Text style={styles.question}>À quelle heure ?</Text>
+          <View style={styles.chips}>
+            {presetReminderHours.map((hour) => (
+              <Chip
+                key={hour}
+                label={`${hour} h`}
+                selected={!custom && settings.hour === hour && settings.minute === 0}
+                onPress={() => {
+                  setCustom(false);
+                  setTime({ hour, minute: 0 });
+                }}
+              />
+            ))}
+            <Chip
+              label={custom ? `Autre heure : ${formatReminderTime(settings)}` : 'Autre heure…'}
+              selected={custom}
+              onPress={() => setCustom(true)}
+            />
+          </View>
+          {custom && (
+            <View style={styles.custom}>
+              <Stepper
+                label="Heure"
+                value={`${settings.hour} h`}
+                onLess={() => setTime(shiftReminderTime(settings, -60))}
+                onMore={() => setTime(shiftReminderTime(settings, 60))}
+              />
+              <Stepper
+                label="Minutes"
+                value={String(settings.minute).padStart(2, '0')}
+                onLess={() =>
+                  setTime({
+                    ...settings,
+                    minute: (settings.minute - minuteStep + 60) % 60,
+                  })
+                }
+                onMore={() => setTime({ ...settings, minute: (settings.minute + minuteStep) % 60 })}
+              />
+            </View>
+          )}
+        </>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  section: {
+    gap: 12,
+    padding: 16,
+    borderWidth: 2,
+    borderColor: colors.soft,
+    borderRadius: 24,
+  },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  rowText: { flex: 1, gap: 2 },
+  title: { fontSize: 18, fontWeight: '800', color: colors.text },
+  subtitle: { fontSize: 15, color: colors.muted },
+  question: { fontSize: 16, fontWeight: '800', color: colors.text },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  custom: { flexDirection: 'row', flexWrap: 'wrap', gap: 24 },
+  stepper: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  stepButton: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: colors.border,
+    borderRadius: 22,
+  },
+  stepSign: { fontSize: 22, fontWeight: '800', color: colors.primary },
+  stepValue: {
+    minWidth: 48,
+    fontSize: 18,
+    fontWeight: '800',
+    color: colors.text,
+    textAlign: 'center',
+  },
+  blocked: { fontSize: 15, color: colors.error },
+});

@@ -42,12 +42,12 @@ Cadrage validé par Louis, textes compris.
 
 ## Textes (validés)
 
-Titre : **Coucou, les plantes !** (le titre du bandeau de l'écran Aujourd'hui). Le corps dépend du cas :
+Titre : **Coucou, les plantes !** (le titre du bandeau de l'écran Aujourd'hui). Le corps dépend du cas. Les noms de pièces étant libres, ils se listent après « : » au lieu de se glisser dans une phrase (« dans le Salon » ne s'accorderait pas pour « Chambre » ou « Cuisine ») :
 
 | Cas                          | Texte                                                                  |
 | ---------------------------- | ---------------------------------------------------------------------- |
-| Une plante, une pièce        | Une plante vous attend dans le Salon.                                  |
-| Plusieurs plantes, une pièce | 5 plantes vous attendent dans le Salon.                                |
+| Une plante, une pièce        | Une plante vous attend : Salon.                                        |
+| Plusieurs plantes, une pièce | 5 plantes vous attendent : Salon.                                      |
 | Plusieurs pièces (jusqu'à 3) | 12 plantes vous attendent : Salon (8), Chambre (4).                    |
 | Plus de 3 pièces             | 20 plantes vous attendent : Salon (8), Chambre (4) et 2 autres pièces. |
 | Plantes sans pièce           | « Sans pièce » est nommé comme une pièce                               |
@@ -77,7 +77,7 @@ Aucune modification du schéma ni du fichier d'export. L'appel à `expo-notifica
 
 ## Décisions (validées)
 
-1. **Heures :** 9 h, 12 h, 18 h, 20 h, plus « Autre heure » avec un sélecteur. Le composant (sélecteur natif d'Expo ou deux boutons + et −) se choisit au codage, après lecture de la doc du SDK 58.
+1. **Heures :** 9 h, 12 h, 18 h, 20 h, plus « Autre heure » avec un sélecteur. « Autre heure » se règle avec deux boutons + et − (heures, puis minutes par pas de 5) : aucune dépendance de plus, et le même composant servira à l'onboarding.
 2. **Notification liée aux pièces :** elle ne part que s'il y a des plantes à voir, nomme les pièces et lance la tournée. Toujours une seule par jour (US4), pas une par pièce.
 3. **Build EAS en fin d'itération**, comme étape à part (restauration Android de la sauvegarde, vraie icône de notification, fiabilité hors Expo Go).
 4. **Onboarding :** hors de cette itération, ajouté au backlog avec le choix du rappel en première étape.

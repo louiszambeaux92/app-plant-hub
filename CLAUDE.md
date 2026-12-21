@@ -31,7 +31,7 @@ Application mobile (Expo, Android d'abord, iOS ensuite) pour les collectionneurs
 - [x] 5. Ajout en série (photos et ajout de plusieurs plantes, validés sur téléphone)
 - [x] 6. Export, import et sauvegarde Android (export et import validés sur téléphone ; restauration Android à tester avec le build de l’itération 8)
 - [x] 7. Espèces et catalogue (validé sur téléphone)
-- [ ] **8. Notifications** (en cours : cadrage validé, code à faire ; `docs/iterations/08-notifications.md`)
+- [ ] **8. Notifications** (en cours : code écrit, reste la validation sur téléphone et le build EAS ; `docs/iterations/08-notifications.md`)
 - [ ] 9. Engrais et nuisibles
 
 Mettre cette liste à jour à la fin de chaque itération.

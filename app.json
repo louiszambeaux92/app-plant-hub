@@ -35,6 +35,12 @@
           "microphonePermission": false
         }
       ],
+      [
+        "expo-notifications",
+        {
+          "color": "#238658"
+        }
+      ],
       "expo-sharing",
       "./plugins/with-backup-rules"
     ],
