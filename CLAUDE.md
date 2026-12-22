@@ -20,7 +20,7 @@ Application mobile (Expo, Android d'abord, iOS ensuite) pour les collectionneurs
 - `docs/CONVENTIONS.md` : règles de code.
 - `docs/cadrage.md`, `docs/specifications.md`, `docs/architecture.md`.
 - `docs/design/README.md` : direction visuelle, maquettes, avatars.
-- `docs/iterations/08-notifications.md` : l'itération en cours. `docs/catalogue/README.md` : la méthode du catalogue (liste de Louis dans `docs/catalogue/entrees.md`).
+- `docs/iterations/08-notifications.md` : la dernière itération terminée. `docs/catalogue/README.md` : la méthode du catalogue (liste de Louis dans `docs/catalogue/entrees.md`).
 
 ## Avancement
 
@@ -31,8 +31,8 @@ Application mobile (Expo, Android d'abord, iOS ensuite) pour les collectionneurs
 - [x] 5. Ajout en série (photos et ajout de plusieurs plantes, validés sur téléphone)
 - [x] 6. Export, import et sauvegarde Android (export et import validés sur téléphone ; restauration Android à tester avec le build de l’itération 8)
 - [x] 7. Espèces et catalogue (validé sur téléphone)
-- [ ] **8. Notifications** (en cours : code écrit, reste la validation sur téléphone et le build EAS ; `docs/iterations/08-notifications.md`)
-- [ ] 9. Engrais et nuisibles
+- [x] 8. Notifications (rappel quotidien et tournée pièce par pièce, validés sur téléphone avec le build EAS)
+- [ ] **9. Engrais et nuisibles** (à cadrer)
 
 Mettre cette liste à jour à la fin de chaque itération.
 
