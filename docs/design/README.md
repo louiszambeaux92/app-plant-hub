@@ -3,7 +3,7 @@
 ## Direction
 
 Interface claire, aérée et joyeuse, sans ombres marquées, pas une « liste de courses ».
-Fond blanc, bordures `#4CBB84`, texte et boutons `#1E7A50`, fond doux `#DDF6E6`, texte `#17382A` (voir `src/ui/theme.ts`).
+Fond blanc, fond doux `#DDF6E6` (voir `src/ui/theme.ts`, qui fait foi : le vert principal est `#238658` et le texte `#1F4A37` depuis l'itération 8). Une passe design complète est au backlog.
 Police Nunito dans les maquettes.
 
 Tableau de bord : grille à 2 colonnes de photos, pastilles rondes par tâche
