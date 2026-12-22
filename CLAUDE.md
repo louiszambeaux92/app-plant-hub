@@ -32,7 +32,10 @@ Application mobile (Expo, Android d'abord, iOS ensuite) pour les collectionneurs
 - [x] 6. Export, import et sauvegarde Android (export et import validés sur téléphone ; restauration Android à tester, voir Points ouverts)
 - [x] 7. Espèces et catalogue (validé sur téléphone)
 - [x] 8. Notifications (rappel quotidien et tournée pièce par pièce, validés sur téléphone avec le build EAS)
-- [ ] **9. Engrais et nuisibles** (à cadrer)
+- [ ] **9. Engrais et nuisibles** (cadrage validé : `docs/iterations/09-engrais-et-nuisibles.md`)
+- [ ] 10. Retours d’usage : Louis parcourt l’application en conditions réelles, note tous les points à améliorer, puis on traite ceux qui sont retenus
+- [ ] 11. Design et visuel, avec le ton des textes (voir `docs/backlog.md`)
+- [ ] 12. Onboarding (voir `docs/backlog.md`)
 
 Mettre cette liste à jour à la fin de chaque itération.
 
