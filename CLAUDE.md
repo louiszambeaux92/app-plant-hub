@@ -29,7 +29,7 @@ Application mobile (Expo, Android d'abord, iOS ensuite) pour les collectionneurs
 - [x] 3. Pièces, ajout et liste des plantes (validé sur téléphone)
 - [x] 4. Tableau de bord et vérification (validé sur téléphone)
 - [x] 5. Ajout en série (photos et ajout de plusieurs plantes, validés sur téléphone)
-- [x] 6. Export, import et sauvegarde Android (export et import validés sur téléphone ; restauration Android à tester avec le build de l’itération 8)
+- [x] 6. Export, import et sauvegarde Android (export et import validés sur téléphone ; restauration Android à tester, voir Points ouverts)
 - [x] 7. Espèces et catalogue (validé sur téléphone)
 - [x] 8. Notifications (rappel quotidien et tournée pièce par pièce, validés sur téléphone avec le build EAS)
 - [ ] **9. Engrais et nuisibles** (à cadrer)
@@ -42,4 +42,5 @@ Mettre cette liste à jour à la fin de chaque itération.
 - `better-sqlite3` reste en version 12 : la 13 tentait de se compiler sous Windows.
 - Icône et écran de démarrage encore ceux du modèle Expo ; icône à choisir, avatars à retravailler.
 - Catalogue d’espèces (`assets/catalog/`) : 901 entrées relues une à une par Louis (toutes `vérifiée`), à compléter plus tard ; les noms français et alias viennent de la mémoire de Claude, sans source.
+- À faire par Louis : tester la restauration de la sauvegarde Android avec le build EAS (importer des plantes, désinstaller, réinstaller, vérifier que la collection revient).
 - Budget mensuel non fixé.
