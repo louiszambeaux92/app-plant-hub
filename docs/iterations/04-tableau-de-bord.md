@@ -6,15 +6,15 @@ Ouvrir l'application, voir les plantes à aller voir, et noter en un geste ce qu
 
 ## Périmètre
 
-| #   | Fonction                  | Détail                                                                                                                                                      |
-| --- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Tableau de bord (US4)     | Onglet Aujourd'hui : bandeau « N plantes vous attendent », compteur « À voir », plantes à voir groupées par pièce, en grille à 2 colonnes                   |
-| 2   | Vérification (US5)        | Un appui sur une carte ouvre l'écran de vérification : « Arrosée », « Vérifiée, pas arrosée » (revérifier dans 1, 3 ou 7 jours), « Pas le temps, reporter » |
-| 3   | Tournée (US5)             | « Faire la tournée » : chaque appui note la plante tout de suite. « Terminer » fait le bilan et traite les plantes pas vues                                 |
-| 4   | Annulation (US5)          | Après une action, un bandeau « Monstera arrosée · Annuler » pendant quelques secondes. Annuler restaure les échéances précédentes                           |
-| 5   | Ajout : dernier arrosage  | Le choix du premier rappel est remplacé par « Dernier arrosage » : aujourd'hui, il y a N jours, ou je ne sais pas                                           |
-| 6   | Fiche : hors rappel (US5) | Sur la fiche, bouton « Arrosée aujourd'hui », même quand la plante n'est pas à voir                                                                         |
-| 7   | Fiche : historique (US5)  | Liste des actions de la plante, la plus récente en tête (date et type), avec « Annuler » sur la dernière                                                    |
+| #   | Fonction                  | Détail                                                                                                                                                                    |
+| --- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Tableau de bord (US4)     | Onglet Aujourd'hui : bandeau « N plantes vous attendent », compteur « À voir », plantes à voir groupées par pièce, en grille à 2 colonnes                                 |
+| 2   | Vérification (US5)        | Un appui sur une carte ouvre l'écran de vérification : « Arrosée », « Vérifiée, pas arrosée » (revérifier dans 1, 3 ou 7 jours), « Pas le temps, reporter »               |
+| 3   | Tournée (US5)             | « Commencer mes vérifications » : pièce par pièce, une action par plante, enregistrée tout de suite. « Terminer » fait le bilan (révisé à l'itération 8, voir la règle 7) |
+| 4   | Annulation (US5)          | Après une action, un bandeau « Monstera arrosée · Annuler » pendant quelques secondes. Annuler restaure les échéances précédentes                                         |
+| 5   | Ajout : dernier arrosage  | Le choix du premier rappel est remplacé par « Dernier arrosage » : aujourd'hui, il y a N jours, ou je ne sais pas                                                         |
+| 6   | Fiche : hors rappel (US5) | Sur la fiche, bouton « Arrosée aujourd'hui », même quand la plante n'est pas à voir                                                                                       |
+| 7   | Fiche : historique (US5)  | Liste des actions de la plante, la plus récente en tête (date et type), avec « Annuler » sur la dernière                                                                  |
 
 **Reporté :** engrais et soins, leurs pastilles, leurs compteurs et la question « Dernier engrais » à l'ajout (itération 9) ; notifications (itération 8) ; photos (itération 5) ; test Maestro (voir décisions).
 
@@ -34,15 +34,14 @@ Ouvrir l'application, voir les plantes à aller voir, et noter en un geste ce qu
    - « Je ne sais pas » : aucun arrosage enregistré, la plante est à voir aujourd'hui.
    - Sans rythme (« aucun rappel ») : l'arrosage saisi est enregistré, sans échéance.
    - Pas de question sur la vérification : un arrosage vaut une vérification.
-7. **Tournée :**
-   - Elle commence par le bouton « Faire la tournée » ou par un appui long sur une carte. Les plantes à voir au départ restent affichées jusqu'à la fin, même une fois notées.
-   - Un appui sur une carte note « Arrosée » ; la carte affiche « ✓ Arrosée ». Un second appui annule.
-   - Le bouton « Pas besoin » d'une carte note « Vérifiée », à revoir dans 3 jours ; la carte affiche « ✓ Vérifiée ». Un second appui annule. Pour un autre délai, passer par l'écran de vérification.
-   - Appuyer sur « Arrosée » d'une plante déjà notée « Vérifiée », ou l'inverse, remplace la première action.
-   - « Toutes » sur une pièce note « Arrosée » pour chaque plante pas encore notée de la pièce.
+7. **Tournée (révisée à l'itération 8, à la demande de Louis) :** elle se fait pièce par pièce.
+   - Le bouton « Commencer mes vérifications » (ou un appui long sur une carte, ou la notification du jour) ouvre la première pièce à voir, dans l'ordre des réglages. Seule cette pièce s'affiche, avec « Pièce 1 sur 3 » et « 2 sur 5 notées ».
+   - Chaque plante a deux boutons : « Arrosée » et « Pas besoin ». Rien n'est noté par défaut, et la photo ne note rien. « Arrosée » enregistre un arrosage ; « Pas besoin » une vérification, à revoir dans 3 jours (autre délai : écran de vérification). Appuyer sur le bouton déjà choisi annule ; appuyer sur l'autre remplace.
+   - « Pièce suivante » (« Terminer » sur la dernière pièce) ne se valide que quand chaque plante de la pièce a une action. Il n'y a plus de « Toutes arrosées » ni de plantes « pas vues » à reporter.
+   - « Quitter » ferme la tournée (le bouton retour d'Android aussi) : les plantes notées le restent, les autres restent à voir.
+   - « Terminer » affiche un bilan (« 5 arrosées, 2 vérifiées ») et « Retour à Aujourd'hui ».
    - Chaque action est enregistrée tout de suite : rien n'est perdu si l'application se ferme en pleine tournée.
-   - « Terminer » affiche le bilan (« 5 arrosées, 2 vérifiées, 3 pas vues ») et propose, pour les plantes pas vues : « Reporter à demain » ou « Les laisser à voir ». Le bouton retour d'Android ferme la tournée comme « Les laisser à voir ».
-8. **Annulation :** seule la dernière action d'une plante s'annule. Le bandeau annule exactement les actions qu'il annonce ; si l'une d'elles n'est plus la dernière de sa plante, elle est laissée telle quelle. Pendant la tournée, il n'y a pas de bandeau : le second appui sur la carte annule.
+8. **Annulation :** seule la dernière action d'une plante s'annule. Le bandeau annule exactement les actions qu'il annonce ; si l'une d'elles n'est plus la dernière de sa plante, elle est laissée telle quelle. Pendant la tournée, il n'y a pas de bandeau : appuyer à nouveau sur le bouton choisi annule.
 9. **Tableau vide :** message « Tout le monde est à jour » et la date du prochain rappel, s'il y en a un.
 
 ## Découpage technique
@@ -62,7 +61,7 @@ Tests d'écran RNTL pour les parcours critiques : arroser une plante, vérifier 
 - `npm run check` passe.
 - Sur le téléphone, avec quatre plantes à voir dans deux pièces :
   - en arroser une, en vérifier une à 3 jours, en reporter une, puis annuler une action ;
-  - faire une tournée : en arroser deux, en marquer une « Pas besoin », corriger une erreur d'un second appui, terminer en reportant les autres à demain ;
+  - faire une tournée : en arroser deux, en marquer une « Pas besoin », corriger une erreur d'un second appui, passer à la pièce suivante puis terminer sur le bilan ;
   - ajouter une plante arrosée il y a 5 jours et retrouver « Arrosée il y a 5 j » dans la liste ;
   - arroser une plante depuis sa fiche hors rappel, et retrouver ces actions dans l'historique.
 - Passer minuit l'application ouverte : le tableau de bord se met à jour.

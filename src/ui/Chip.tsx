@@ -4,16 +4,19 @@ import { colors } from './theme';
 
 interface Props {
   label: string;
+  /** Libellé lu par le lecteur d'écran, quand « Arrosée » ne dit pas de quelle plante il s'agit. */
+  accessibilityLabel?: string;
   selected: boolean;
   onPress: () => void;
 }
 
 /** Pastille de filtre. */
-export function Chip({ label, selected, onPress }: Props) {
+export function Chip({ label, accessibilityLabel, selected, onPress }: Props) {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected }}
       style={[styles.chip, selected && styles.selected]}
     >
