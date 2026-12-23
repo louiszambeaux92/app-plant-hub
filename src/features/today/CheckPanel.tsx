@@ -3,6 +3,8 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { PlantSummary } from '@/db/plant-repository';
 import type { Action } from '@/domain/care';
 import type { Day } from '@/domain/dates';
+import { isFertilizerDue } from '@/domain/fertilizer';
+import { fertilizerStateOf } from '@/features/fertilizer/fertilizer-state';
 import { PlantPhoto } from '@/features/photos/PlantPhoto';
 import { formatInterval, formatLast } from '@/features/plants/format';
 import { Button } from '@/ui/Button';
@@ -19,11 +21,13 @@ interface Props {
   roomName: string;
   today: Day;
   onAction: (action: Action) => void;
+  /** « Arrosée avec engrais », proposé quand l'engrais est prévu. */
+  onFertilize: () => void;
   onEdit: () => void;
 }
 
 /** Écran de vérification : arrosée, vérifiée avec un délai, ou reportée. */
-export function CheckPanel({ plant, roomName, today, onAction, onEdit }: Props) {
+export function CheckPanel({ plant, roomName, today, onAction, onFertilize, onEdit }: Props) {
   return (
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <PlantPhoto path={plant.photoPath} style={styles.photo} />
@@ -34,6 +38,9 @@ export function CheckPanel({ plant, roomName, today, onAction, onEdit }: Props) 
         <Text style={styles.detail}>{formatLast('watered', plant.lastWateredOn, today)}</Text>
       </View>
       <Button label="Arrosée" onPress={() => onAction({ type: 'watered' })} />
+      {isFertilizerDue(fertilizerStateOf(plant), today) && (
+        <Button label="Arrosée avec engrais" variant="secondary" onPress={onFertilize} />
+      )}
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Vérifiée, pas arrosée</Text>
         <Text style={styles.detail}>Revérifier dans :</Text>

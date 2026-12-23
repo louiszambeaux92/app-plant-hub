@@ -1,4 +1,5 @@
 import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/sqlite-core';
 
 import {
   dueAfterIntervalChange,
@@ -9,6 +10,7 @@ import {
 import { addDays, type Day } from '../domain/dates';
 import { speciesMatchesSearch, type SpeciesChoice } from '../domain/catalog';
 import { compareNames, matchesSearch, requireName } from '../domain/text';
+import { setFertilizer, type FertilizerSettings } from './fertilizer-repository';
 import { events, plants, tasks } from './schema';
 import type { Context, Database } from './types';
 
@@ -23,6 +25,8 @@ export interface NewPlant {
   photoPath?: string | null;
   /** Espèce choisie dans les suggestions. */
   speciesId?: string | null;
+  /** Suivi de l'engrais demandé à l'ajout ; absent : pas de suivi. */
+  fertilizer?: FertilizerSettings;
 }
 
 export interface PlantSummary {
@@ -38,6 +42,12 @@ export interface PlantSummary {
   nextDue: Day | null;
   lastCheckedOn: Day | null;
   lastWateredOn: Day | null;
+  /** Rythme de l'engrais ; null : pas de suivi. */
+  fertilizerIntervalDays: number | null;
+  /** false : suivi suspendu ; null : aucun apport ni suivi. */
+  fertilizerActive: boolean | null;
+  fertilizerNextDue: Day | null;
+  lastFertilizedOn: Day | null;
 }
 
 /** Toutes, sans pièce, ou une pièce donnée. */
@@ -101,6 +111,11 @@ export function createPlant(db: Database, context: Context, plant: NewPlant, tod
           createdAt: updatedAt,
         })
         .run();
+    }
+    if (plant.fertilizer) {
+      // Horodatage distinct de l'arrosage : ce n'est pas un même geste (voir undoGesture).
+      const later = new Date(Date.parse(updatedAt) + 1);
+      setFertilizer(tx, { ...context, now: () => later }, id, plant.fertilizer, today);
     }
   });
   return id;
@@ -239,6 +254,7 @@ const lastEventDay = (types: ActionType[]) =>
 
 /** Requête des plantes avec leur rythme et leurs dernières dates, à exécuter ou à observer. */
 export function selectPlantSummaries(db: Database, condition?: SQL) {
+  const fertilizing = alias(tasks, 'fertilizing');
   return db
     .select({
       id: plants.id,
@@ -251,9 +267,18 @@ export function selectPlantSummaries(db: Database, condition?: SQL) {
       nextDue: tasks.nextDue,
       lastCheckedOn: lastEventDay(['watered', 'checked']),
       lastWateredOn: lastEventDay(['watered']),
+      fertilizerIntervalDays: fertilizing.intervalDays,
+      fertilizerActive: fertilizing.active,
+      fertilizerNextDue: fertilizing.nextDue,
+      lastFertilizedOn: sql<Day | null>`(select max(${events.day}) from ${events}
+        where ${events.taskId} = ${fertilizing.id} and ${events.type} = 'fertilized')`,
     })
     .from(plants)
     .leftJoin(tasks, and(eq(tasks.plantId, plants.id), eq(tasks.kind, 'watering')))
+    .leftJoin(
+      fertilizing,
+      and(eq(fertilizing.plantId, plants.id), eq(fertilizing.kind, 'fertilizing')),
+    )
     .where(and(isNull(plants.archivedAt), condition));
 }
 

@@ -1,5 +1,5 @@
 import { Link, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BackHandler, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
@@ -7,13 +7,16 @@ import { selectPlantSummaries, type PlantSummary } from '@/db/plant-repository';
 import { listRooms } from '@/db/room-repository';
 import { events, plants, rooms, tasks } from '@/db/schema';
 import { useDatabaseQuery } from '@/db/use-database-query';
+import { isFertilizerDue } from '@/domain/fertilizer';
 import { groupDueByRoom, nextUpcomingDue } from '@/domain/today';
+import { fertilizerStateOf } from '@/features/fertilizer/fertilizer-state';
 import { formatNextDue } from '@/features/plants/format';
 import { RoomSection } from '@/features/today/RoomSection';
 import { allMarked, formatRoomProgress, formatRoundSummary } from '@/features/today/round';
 import { RoundBar } from '@/features/today/RoundBar';
 import { useRound } from '@/features/today/use-round';
 import { Button } from '@/ui/Button';
+import { Chip } from '@/ui/Chip';
 import { Screen } from '@/ui/Screen';
 import { colors } from '@/ui/theme';
 import { useToday } from '@/ui/use-today';
@@ -45,6 +48,21 @@ export default function TodayScreen() {
         }))
         .filter((group) => group.plants.length > 0)
     : dueGroups;
+  // Parmi les plantes à voir, celles qui attendent aussi de l'engrais.
+  const needsFeeding = (plant: PlantSummary) => isFertilizerDue(fertilizerStateOf(plant), today);
+  const feedingCount = dueGroups.reduce(
+    (total, group) => total + group.plants.filter(needsFeeding).length,
+    0,
+  );
+  const [feedingOnly, setFeedingOnly] = useState(false);
+  // Le filtre tombe de lui-même quand plus aucune plante n'attend d'engrais, et ne revient pas seul.
+  if (feedingOnly && feedingCount === 0) setFeedingOnly(false);
+  const filtered = feedingOnly && !round.groups;
+  const shownGroups = filtered
+    ? groups
+        .map((group) => ({ ...group, plants: group.plants.filter(needsFeeding) }))
+        .filter((group) => group.plants.length > 0)
+    : groups;
   const dueCount = dueGroups.reduce((total, group) => total + group.plants.length, 0);
   const roomName = (roomId: string | null) =>
     allRooms.find((room) => room.id === roomId)?.name ?? 'Sans pièce';
@@ -161,8 +179,19 @@ export default function TodayScreen() {
                   : `${dueCount} d’entre elles vous attendent`}
             </Text>
             <View style={styles.bannerFooter}>
-              <View style={styles.counter}>
-                <Text style={styles.counterText}>👁 À voir {dueCount}</Text>
+              <View style={styles.counters}>
+                <Chip
+                  label={`👁 À voir ${dueCount}`}
+                  selected={!filtered}
+                  onPress={() => setFeedingOnly(false)}
+                />
+                {feedingCount > 0 && (
+                  <Chip
+                    label={`🧪 Engrais ${feedingCount}`}
+                    selected={filtered}
+                    onPress={() => setFeedingOnly(true)}
+                  />
+                )}
               </View>
               <Button label="Commencer mes vérifications" size="small" onPress={startRound} />
             </View>
@@ -173,7 +202,7 @@ export default function TodayScreen() {
             Pièce {stepIndex + 1} sur {groups.length}
           </Text>
         )}
-        {(inRound ? (current ? [current] : []) : groups).map((group) => (
+        {(inRound ? (current ? [current] : []) : shownGroups).map((group) => (
           <RoomSection
             key={group.roomId ?? 'none'}
             title={roomName(group.roomId)}
@@ -191,6 +220,7 @@ export default function TodayScreen() {
             onPress={onPress}
             onLongPress={onLongPress}
             onWater={(plant) => round.toggle(plant, 'watered')}
+            onFertilize={(plant) => round.toggle(plant, 'fertilized')}
             onSkip={(plant) => round.toggle(plant, 'checked')}
           />
         ))}
@@ -226,14 +256,8 @@ const styles = StyleSheet.create({
     gap: 8,
     marginTop: 8,
   },
-  counter: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 999,
-    backgroundColor: colors.dueSoft,
-  },
+  counters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   step: { fontSize: 15, fontWeight: '800', color: colors.muted },
-  counterText: { fontSize: 16, fontWeight: '800', color: colors.due },
   // Toute la largeur, malgré la marge de Screen.
   roundBar: { marginHorizontal: -16 },
   empty: { flex: 1, justifyContent: 'center', gap: 20 },

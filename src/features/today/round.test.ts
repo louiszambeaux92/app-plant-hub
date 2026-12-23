@@ -1,6 +1,6 @@
 import { actionOf, allMarked, formatRoomProgress, formatRoundSummary, type Mark } from './round';
 
-const mark = (kind: Mark['kind']): Mark => ({ kind, eventId: 'e' });
+const mark = (kind: Mark['kind']): Mark => ({ kind, eventIds: ['e'] });
 
 it('traduit la marque en action', () => {
   expect(actionOf('watered')).toEqual({ type: 'watered' });
@@ -13,6 +13,9 @@ it('résume la tournée en accordant au pluriel et en omettant les zéros', () =
   expect(formatRoundSummary([mark('checked')], 0)).toBe('1 vérifiée');
   expect(formatRoundSummary([], 1)).toBe('1 pas vue');
   expect(formatRoundSummary([], 0)).toBe('Aucune plante notée');
+  expect(formatRoundSummary([mark('watered'), mark('fertilized')], 0)).toBe(
+    '2 arrosées (dont 1 avec engrais)',
+  );
 });
 
 it('ne valide une pièce que quand chaque plante a une action', () => {

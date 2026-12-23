@@ -1,4 +1,4 @@
-import { desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 
 import { nextDueAfter, type Action, type ActionType } from '../domain/care';
 import type { Day } from '../domain/dates';
@@ -95,6 +95,35 @@ export function undoEvents(db: Database, context: Context, eventIds: string[]): 
       undone += 1;
     }
     return undone;
+  });
+}
+
+/** L'action et celles notées du même geste (arrosage avec engrais). */
+export function listGesture(db: Database, eventId: string): HistoryEntry[] {
+  const event = db.select().from(events).where(eq(events.id, eventId)).get();
+  if (!event) return [];
+  return db
+    .select({ id: events.id, taskId: events.taskId, type: events.type, day: events.day })
+    .from(events)
+    .where(
+      and(
+        eq(events.plantId, event.plantId),
+        eq(events.createdAt, event.createdAt),
+        eq(events.day, event.day),
+      ),
+    )
+    .orderBy(sql`rowid`)
+    .all();
+}
+
+/**
+ * Annule une action et celles notées du même geste.
+ * Renvoie le nombre d'actions annulées.
+ */
+export function undoGesture(db: Database, context: Context, eventId: string): number {
+  return db.transaction((tx) => {
+    const eventIds = listGesture(tx, eventId).map((entry) => entry.id);
+    return undoEvents(tx, context, eventIds);
   });
 }
 

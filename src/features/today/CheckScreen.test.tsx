@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import CheckScreen from '@/app/plants/[id]/check';
 import { listHistory } from '@/db/care-repository';
 import { context, db } from '@/db/client';
+import { setFertilizer } from '@/db/fertilizer-repository';
 import { createPlant, getPlant } from '@/db/plant-repository';
 import { createRoom } from '@/db/room-repository';
 import { plants, rooms } from '@/db/schema';
@@ -116,4 +117,13 @@ it('ouvre la modification de la plante', async () => {
     pathname: '/plants/[id]/edit',
     params: { id: mockId },
   });
+});
+
+it('note l’arrosage avec engrais quand il est prévu', async () => {
+  setFertilizer(db, context, mockId, { intervalDays: 30, lastFedDaysAgo: null }, today);
+  await renderScreen();
+  await fireEvent.press(screen.getByText('Arrosée avec engrais'));
+  expect(getPlant(db, mockId)).toMatchObject({ lastWateredOn: today, lastFertilizedOn: today });
+  expect(screen.getByText('Monstera arrosée avec engrais')).toBeTruthy();
+  expect(router.back).toHaveBeenCalledTimes(1);
 });

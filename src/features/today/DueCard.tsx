@@ -2,6 +2,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { PlantSummary } from '@/db/plant-repository';
 import type { Day } from '@/domain/dates';
+import { isFertilizerDue } from '@/domain/fertilizer';
+import { fertilizerStateOf } from '@/features/fertilizer/fertilizer-state';
 import { PlantPhoto } from '@/features/photos/PlantPhoto';
 import { formatNextDue } from '@/features/plants/format';
 import { Chip } from '@/ui/Chip';
@@ -18,22 +20,27 @@ interface Props {
   onLongPress: () => void;
   /** « Arrosée », pendant la tournée. */
   onWater: () => void;
+  /** « Avec engrais », pendant la tournée. */
+  onFertilize: () => void;
   /** « Pas besoin », pendant la tournée. */
   onSkip: () => void;
 }
 
 // Pastilles provisoires, en attendant les icônes validées en SVG.
-const badges = { due: '👁', watered: '💧', checked: '✓' } as const;
+const badges = { due: '👁', watered: '💧', fertilized: '💧', checked: '✓' } as const;
 
 /** Photo, pastille, nom et dernière information d'une carte. */
 function CardBody({
   plant,
   detail,
   mark,
+  feeding,
 }: {
   plant: PlantSummary;
   detail: string;
   mark?: Mark | null;
+  /** Vrai : la pastille de l'engrais s'affiche. */
+  feeding: boolean;
 }) {
   return (
     <>
@@ -43,6 +50,11 @@ function CardBody({
             {badges[mark?.kind ?? 'due']}
           </Text>
         </View>
+        {feeding && (
+          <View style={[styles.badge, styles.feedingBadge]}>
+            <Text style={styles.badgeText}>🧪</Text>
+          </View>
+        )}
       </PlantPhoto>
       <View style={styles.text}>
         <Text style={styles.name} numberOfLines={1}>
@@ -57,32 +69,48 @@ function CardBody({
 }
 
 /** Carte d'une plante à voir. Pendant la tournée, elle montre ce qu'on vient de noter. */
-export function DueCard({ plant, today, mark, onPress, onLongPress, onWater, onSkip }: Props) {
+export function DueCard({
+  plant,
+  today,
+  mark,
+  onPress,
+  onLongPress,
+  onWater,
+  onFertilize,
+  onSkip,
+}: Props) {
   const inRound = mark !== undefined;
+  const due = isFertilizerDue(fertilizerStateOf(plant), today);
+  // Après « Avec engrais », l'engrais n'est plus prévu : le bouton reste, pour pouvoir annuler.
+  const offerFertilizer = due || mark?.kind === 'fertilized';
+  const feeding = offerFertilizer && mark?.kind !== 'checked';
+  const spoken = due && !mark ? ', engrais prévu' : '';
   const detail =
-    mark?.kind === 'watered'
-      ? '✓ Arrosée'
-      : mark?.kind === 'checked'
-        ? `✓ Vérifiée, revoir dans ${ROUND_CHECK_DELAY} j`
-        : formatNextDue(plant.nextDue, today);
+    mark?.kind === 'fertilized'
+      ? '✓ Arrosée avec engrais'
+      : mark?.kind === 'watered'
+        ? '✓ Arrosée'
+        : mark?.kind === 'checked'
+          ? `✓ Vérifiée, revoir dans ${ROUND_CHECK_DELAY} j`
+          : formatNextDue(plant.nextDue, today);
   const hint = 'Ouvre la vérification ; appui long pour commencer les vérifications';
 
   return (
     <View style={[styles.card, mark && styles.marked]}>
       {inRound ? (
         // Pendant la tournée, la photo ne note rien : seuls les deux boutons le font, une plante à la fois.
-        <View accessible accessibilityLabel={`${plant.name}, ${detail}`}>
-          <CardBody plant={plant} detail={detail} mark={mark} />
+        <View accessible accessibilityLabel={`${plant.name}, ${detail}${spoken}`}>
+          <CardBody plant={plant} detail={detail} mark={mark} feeding={feeding} />
         </View>
       ) : (
         <Pressable
           onPress={onPress}
           onLongPress={onLongPress}
           accessibilityRole="button"
-          accessibilityLabel={`${plant.name}, ${detail}`}
+          accessibilityLabel={`${plant.name}, ${detail}${spoken}`}
           accessibilityHint={hint}
         >
-          <CardBody plant={plant} detail={detail} mark={mark} />
+          <CardBody plant={plant} detail={detail} mark={mark} feeding={feeding} />
         </Pressable>
       )}
       {inRound && (
@@ -93,6 +121,14 @@ export function DueCard({ plant, today, mark, onPress, onLongPress, onWater, onS
             selected={mark?.kind === 'watered'}
             onPress={onWater}
           />
+          {offerFertilizer && (
+            <Chip
+              label="Avec engrais"
+              accessibilityLabel={`${plant.name} : arrosée avec engrais`}
+              selected={mark?.kind === 'fertilized'}
+              onPress={onFertilize}
+            />
+          )}
           <Chip
             label="Pas besoin"
             accessibilityLabel={`${plant.name} : pas besoin d’arroser`}
@@ -130,6 +166,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.dueSoft,
   },
   badgeMarked: { backgroundColor: colors.primary },
+  feedingBadge: { top: 56, backgroundColor: colors.soft },
   badgeText: { fontSize: 18 },
   badgeTextMarked: { fontWeight: '800', color: colors.onPrimary },
   text: { gap: 2, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 10 },

@@ -81,3 +81,22 @@ describe('firstReminderHint', () => {
     expect(firstReminderHint(14, undefined)).toBeUndefined();
   });
 });
+
+describe('engrais à l’ajout', () => {
+  const values = { ...emptyPlantForm, name: 'Monstera' };
+
+  it('reste absent tant qu’il n’est pas demandé', () => {
+    expect(readPlantForm(values).plant).not.toHaveProperty('fertilizer');
+  });
+
+  it('est transmis avec la plante, et bloque l’envoi si la saisie est invalide', () => {
+    const interval = { kind: 'preset', days: 30 } as const;
+    const fertilizer = { interval, lastFed: { kind: 'today' } } as const;
+    expect(readPlantForm({ ...values, fertilizer }).plant?.fertilizer).toEqual({
+      intervalDays: 30,
+      lastFedDaysAgo: 0,
+    });
+    const invalid = { interval, lastFed: { kind: 'daysAgo', text: '' } } as const;
+    expect(readPlantForm({ ...values, fertilizer: invalid }).errors).toHaveProperty('fertilizer');
+  });
+});

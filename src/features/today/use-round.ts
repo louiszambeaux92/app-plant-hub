@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { recordAction, replaceAction, undoEvents } from '@/db/care-repository';
+import { recordAction, undoEvents } from '@/db/care-repository';
 import { context, db } from '@/db/client';
+import { recordFertilizedWatering } from '@/db/fertilizer-repository';
 import type { PlantSummary } from '@/db/plant-repository';
 import { toDay } from '@/domain/dates';
 import { onCollectionReplaced } from '@/features/backup/collection-replaced';
@@ -60,13 +61,17 @@ export function useRound() {
     const today = toDay(new Date());
     if (current?.kind === kind) {
       // Une autre action a suivi (depuis la fiche, par exemple) : l'arrosage reste, la marque aussi.
-      if (undoEvents(db, context, [current.eventId]) === 0) return;
+      if (undoEvents(db, context, current.eventIds) === 0) return;
       marks.current.delete(plant.id);
     } else {
-      const eventId = current
-        ? replaceAction(db, context, current.eventId, taskId, actionOf(kind), today)
-        : recordAction(db, context, taskId, actionOf(kind), today);
-      marks.current.set(plant.id, { kind, eventId });
+      // Remplacer : l'ancienne marque est annulée et la nouvelle notée, tout ou rien.
+      const eventIds = db.transaction((tx) => {
+        if (current) undoEvents(tx, context, current.eventIds);
+        return kind === 'fertilized'
+          ? recordFertilizedWatering(tx, context, plant.id, today).eventIds
+          : [recordAction(tx, context, taskId, actionOf(kind), today)];
+      });
+      marks.current.set(plant.id, { kind, eventIds });
     }
     refresh();
   };

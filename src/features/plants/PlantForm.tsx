@@ -1,12 +1,15 @@
 import { useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { db } from '@/db/client';
 import type { NewPlant } from '@/db/plant-repository';
 import { listRooms } from '@/db/room-repository';
 import { rooms } from '@/db/schema';
 import { useDatabaseQuery } from '@/db/use-database-query';
+import { emptyFertilizerForm } from '@/features/fertilizer/fertilizer-form';
+import { FertilizerFields } from '@/features/fertilizer/FertilizerFields';
 import { Button } from '@/ui/Button';
+import { Chip } from '@/ui/Chip';
 import { Field } from '@/ui/Field';
 import { TextField } from '@/ui/TextField';
 import { colors } from '@/ui/theme';
@@ -127,6 +130,24 @@ export function PlantForm({
           {hint && <Text style={styles.hint}>{hint}</Text>}
         </Field>
       )}
+      {askLastWatered && (
+        <Field label="Engrais (facultatif)">
+          <View style={styles.chips}>
+            <Chip
+              label="Suivre l’engrais"
+              selected={values.fertilizer !== null}
+              onPress={() => update({ fertilizer: values.fertilizer ? null : emptyFertilizerForm })}
+            />
+          </View>
+        </Field>
+      )}
+      {askLastWatered && values.fertilizer && (
+        <FertilizerFields
+          value={values.fertilizer}
+          onChange={(fertilizer) => update({ fertilizer })}
+          askLastFed
+        />
+      )}
       {saveError && (
         <Text accessibilityRole="alert" style={styles.error}>
           {saveError}
@@ -139,6 +160,7 @@ export function PlantForm({
 
 const styles = StyleSheet.create({
   form: { gap: 24, paddingBottom: 32 },
+  chips: { flexDirection: 'row' },
   hint: { fontSize: 15, color: colors.muted },
   error: { fontSize: 14, fontWeight: '700', color: colors.error },
 });
