@@ -10,14 +10,27 @@ interface Props {
   value: IntervalChoice;
   onChange: (choice: IntervalChoice) => void;
   invalid?: boolean;
+  /** Durées proposées ; par défaut celles de la vérification. */
+  presets?: readonly number[];
+  /** Faux : pas de choix « Aucun rappel ». */
+  allowNone?: boolean;
+  /** Nom du champ de la durée libre, pour le lecteur d'écran. */
+  customLabel?: string;
 }
 
 /** Rythme de vérification : 7, 14 ou 21 jours, une autre durée, ou aucun rappel. */
-export function IntervalPicker({ value, onChange, invalid }: Props) {
+export function IntervalPicker({
+  value,
+  onChange,
+  invalid,
+  presets = presetIntervals,
+  allowNone = true,
+  customLabel = 'Nombre de jours',
+}: Props) {
   return (
     <View style={styles.picker}>
       <View style={styles.row}>
-        {presetIntervals.map((days) => (
+        {presets.map((days) => (
           <Chip
             key={days}
             label={`${days} jours`}
@@ -30,11 +43,13 @@ export function IntervalPicker({ value, onChange, invalid }: Props) {
           selected={value.kind === 'custom'}
           onPress={() => value.kind !== 'custom' && onChange({ kind: 'custom', text: '' })}
         />
-        <Chip
-          label="Aucun rappel"
-          selected={value.kind === 'none'}
-          onPress={() => onChange({ kind: 'none' })}
-        />
+        {allowNone && (
+          <Chip
+            label="Aucun rappel"
+            selected={value.kind === 'none'}
+            onPress={() => onChange({ kind: 'none' })}
+          />
+        )}
       </View>
       {value.kind === 'custom' && (
         <View style={styles.custom}>
@@ -46,7 +61,7 @@ export function IntervalPicker({ value, onChange, invalid }: Props) {
               keyboardType="number-pad"
               maxLength={3}
               autoFocus
-              accessibilityLabel="Nombre de jours"
+              accessibilityLabel={customLabel}
               invalid={invalid}
             />
           </View>

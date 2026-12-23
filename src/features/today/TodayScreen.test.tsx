@@ -268,3 +268,35 @@ it('n’ouvre pas de tournée quand plus aucune plante n’est à voir', async (
   expect(screen.getByText('Tout le monde est à jour.')).toBeTruthy();
   expect(screen.queryByText('Terminer')).toBeNull();
 });
+
+describe('engrais', () => {
+  const fed = { intervalDays: 30, lastFedDaysAgo: null };
+
+  it('filtre les plantes à voir qui attendent de l’engrais', async () => {
+    add({ name: 'Monstera', fertilizer: fed });
+    add({ name: 'Pothos' });
+    await renderScreen();
+    expect(screen.getByLabelText('Monstera, À voir aujourd’hui, engrais prévu')).toBeTruthy();
+    await fireEvent.press(screen.getByText('🧪 Engrais 1'));
+    expect(screen.queryByText('Pothos')).toBeNull();
+    await fireEvent.press(screen.getByText('👁 À voir 2'));
+    expect(screen.getByText('Pothos')).toBeTruthy();
+  });
+
+  it('note « Avec engrais » pendant la tournée, et l’annule d’un second appui', async () => {
+    const id = add({ name: 'Monstera', fertilizer: fed });
+    await renderScreen();
+    await fireEvent.press(screen.getByText('Commencer mes vérifications'));
+
+    await fireEvent.press(screen.getByLabelText('Monstera : arrosée avec engrais'));
+    expect(listHistory(db, id)).toHaveLength(2);
+    expect(getPlant(db, id)).toMatchObject({ lastWateredOn: today, lastFertilizedOn: today });
+
+    // Remplacer par « Arrosée » efface l'engrais.
+    await fireEvent.press(screen.getByLabelText('Monstera : arrosée'));
+    expect(listHistory(db, id).map((entry) => entry.type)).toEqual(['watered']);
+
+    await fireEvent.press(screen.getByLabelText('Monstera : arrosée'));
+    expect(listHistory(db, id)).toEqual([]);
+  });
+});

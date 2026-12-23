@@ -18,6 +18,7 @@ interface Props {
   onPress: (plant: PlantSummary) => void;
   onLongPress: (plant: PlantSummary) => void;
   onWater: (plant: PlantSummary) => void;
+  onFertilize: (plant: PlantSummary) => void;
   onSkip: (plant: PlantSummary) => void;
 }
 
@@ -51,6 +52,7 @@ export function RoomSection({ title, progress, plants, today, marks, ...handlers
                 onPress={() => handlers.onPress(plant)}
                 onLongPress={() => handlers.onLongPress(plant)}
                 onWater={() => handlers.onWater(plant)}
+                onFertilize={() => handlers.onFertilize(plant)}
                 onSkip={() => handlers.onSkip(plant)}
               />
             ) : (

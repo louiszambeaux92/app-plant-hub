@@ -2,6 +2,15 @@ import type { Action } from '@/domain/care';
 
 const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? 's' : ''}`;
 
+/** Après « Arrosée avec engrais » : dit ce qui a été noté, l'un des deux pouvant déjà l'être. */
+export function fertilizedMessage(
+  plantName: string,
+  { watered, fed }: { watered: boolean; fed: boolean },
+): string {
+  if (watered && fed) return `${plantName} arrosée avec engrais`;
+  return watered ? `${plantName} arrosée` : `Engrais noté pour ${plantName}`;
+}
+
 /** Message du bandeau d'annulation : « Monstera arrosée », « 3 plantes reportées à demain »… */
 export function actionMessage(action: Action, plantNames: string[]): string {
   const [first] = plantNames;

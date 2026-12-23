@@ -47,6 +47,10 @@ describe('createPlant', () => {
       nextDue: today,
       lastCheckedOn: null,
       lastWateredOn: null,
+      fertilizerIntervalDays: null,
+      fertilizerActive: null,
+      fertilizerNextDue: null,
+      lastFertilizedOn: null,
     });
   });
 

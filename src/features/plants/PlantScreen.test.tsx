@@ -107,3 +107,45 @@ it('liste l’historique et n’annule que la dernière action, après confirmat
   expect(getPlant(db, mockId)?.nextDue).toBe(addDays(today, 4));
   expect(screen.queryByText('Vérifiée, pas arrosée')).toBeNull();
 });
+
+it('active le suivi de l’engrais, le suspend et le reprend', async () => {
+  await renderScreen();
+  await fireEvent.press(screen.getByText('Suivre l’engrais'));
+  await fireEvent.press(screen.getByText('60 jours'));
+  await fireEvent.press(screen.getByText('Enregistrer'));
+  await notify();
+  expect(screen.getByText('Tous les 60 jours')).toBeTruthy();
+  expect(screen.getByText('Prévu au prochain arrosage')).toBeTruthy();
+
+  await fireEvent.press(screen.getByText('Suspendre'));
+  await notify();
+  expect(screen.getByText('Suivi suspendu')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Reprendre'));
+  await notify();
+  expect(getPlant(db, mockId)?.fertilizerActive).toBe(true);
+});
+
+it('note un arrosage avec engrais sur une plante sans suivi', async () => {
+  await renderScreen();
+  await fireEvent.press(screen.getByText('Arrosée avec engrais'));
+  await notify();
+  expect(getPlant(db, mockId)).toMatchObject({
+    lastFertilizedOn: today,
+    lastWateredOn: today,
+    fertilizerIntervalDays: null,
+  });
+});
+
+it('annonce puis annule les deux actions d’un arrosage avec engrais', async () => {
+  const alert = jest.spyOn(Alert, 'alert');
+  await renderScreen();
+  await fireEvent.press(screen.getByText('Arrosée avec engrais'));
+  await notify();
+
+  await fireEvent.press(screen.getByLabelText('Annuler : Engrais donné, aujourd’hui'));
+  expect(alert.mock.calls[0][0]).toBe('Annuler ces deux actions ?');
+  expect(alert.mock.calls[0][1]).toContain('Arrosée et Engrais donné, aujourd’hui.');
+  const confirm = alert.mock.calls[0][2]?.find((button) => button.text === 'Annuler l’action');
+  await act(() => confirm?.onPress?.());
+  expect(listHistory(db, mockId)).toEqual([]);
+});

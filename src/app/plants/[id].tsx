@@ -2,8 +2,15 @@ import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { listHistory, recordAction, undoEvents, type HistoryEntry } from '@/db/care-repository';
+import {
+  listGesture,
+  listHistory,
+  recordAction,
+  undoGesture,
+  type HistoryEntry,
+} from '@/db/care-repository';
 import { context, db } from '@/db/client';
+import { recordFertilizedWatering, type Feeding } from '@/db/fertilizer-repository';
 import { deletePlant, getPlant, type PlantSummary } from '@/db/plant-repository';
 import { listRooms } from '@/db/room-repository';
 import { events, plants, rooms, tasks } from '@/db/schema';
@@ -16,11 +23,12 @@ import {
   formatLast,
   formatNextDue,
 } from '@/features/plants/format';
+import { FertilizerSection } from '@/features/fertilizer/FertilizerSection';
 import { deletePhotoFile } from '@/features/photos/photo-storage';
 import { PlantPhoto } from '@/features/photos/PlantPhoto';
 import { HistoryList } from '@/features/plants/HistoryList';
 import { useSpecies } from '@/features/species/use-species';
-import { actionMessage } from '@/features/today/messages';
+import { actionMessage, fertilizedMessage } from '@/features/today/messages';
 import { useAnnounceUndo } from '@/features/undo/UndoProvider';
 import { Button } from '@/ui/Button';
 import { Screen } from '@/ui/Screen';
@@ -42,9 +50,10 @@ export default function PlantScreen() {
   // Libéré dès que la date du dernier arrosage change (arrosage enregistré, ou annulé).
   const watering = useRef(false);
   const lastWateredOn = plant?.lastWateredOn;
+  const lastFertilizedOn = plant?.lastFertilizedOn;
   useEffect(() => {
     watering.current = false;
-  }, [lastWateredOn]);
+  }, [lastWateredOn, lastFertilizedOn]);
   const close = () => (router.canGoBack() ? router.back() : router.replace('/plants'));
   const back = { label: 'Mes plantes', onPress: close };
 
@@ -75,15 +84,32 @@ export default function PlantScreen() {
     announce(actionMessage(action, [plant.name]), [eventId]);
   };
 
-  const confirmUndo = (entry: HistoryEntry) =>
+  const fertilize = () => {
+    if (watering.current) return;
+    watering.current = true;
+    let feeding: Feeding;
+    try {
+      feeding = recordFertilizedWatering(db, context, plant.id, toDay(new Date()));
+    } catch (error) {
+      watering.current = false;
+      throw error;
+    }
+    announce(fertilizedMessage(plant.name, feeding), feeding.eventIds);
+  };
+
+  const confirmUndo = (entry: HistoryEntry) => {
+    // Un geste double (arrosage avec engrais) s'annule en entier : la confirmation le dit.
+    const actions = listGesture(db, entry.id).map(({ type }) => formatAction(type));
+    const both = actions.length > 1;
     Alert.alert(
-      'Annuler cette action ?',
-      `${formatAction(entry.type)}, ${formatDay(entry.day, today).toLowerCase()}. Le prochain rappel redeviendra celui d’avant.`,
+      both ? 'Annuler ces deux actions ?' : 'Annuler cette action ?',
+      `${actions.join(' et ')}, ${formatDay(entry.day, today).toLowerCase()}. ${both ? 'Les prochains rappels redeviendront ceux' : 'Le prochain rappel redeviendra celui'} d’avant.`,
       [
         { text: 'Garder', style: 'cancel' },
-        { text: 'Annuler l’action', onPress: () => undoEvents(db, context, [entry.id]) },
+        { text: 'Annuler l’action', onPress: () => undoGesture(db, context, entry.id) },
       ],
     );
+  };
 
   const confirmDelete = () =>
     Alert.alert(
@@ -126,6 +152,13 @@ export default function PlantScreen() {
           disabled={wateredToday}
           onPress={water}
         />
+        <Button
+          label="Arrosée avec engrais"
+          variant="secondary"
+          disabled={wateredToday && plant.lastFertilizedOn === today}
+          onPress={fertilize}
+        />
+        <FertilizerSection key={plant.id} plant={plant} today={today} />
         <View style={styles.card}>
           <Text accessibilityRole="header" style={styles.cardTitle}>
             Historique

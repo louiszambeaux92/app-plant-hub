@@ -1,15 +1,20 @@
 import type { NewPlant } from '@/db/plant-repository';
+import {
+  readFertilizerForm,
+  type FertilizerFormValues,
+} from '@/features/fertilizer/fertilizer-form';
+import {
+  intervalDaysOf,
+  lastWateredDaysAgoOf,
+  maxIntervalDays,
+  type IntervalChoice,
+  type LastWateredChoice,
+} from './day-choices';
+
+export { intervalDaysOf, lastWateredDaysAgoOf, maxIntervalDays };
+export type { IntervalChoice, LastWateredChoice };
 
 export const presetIntervals = [7, 14, 21] as const;
-export const maxIntervalDays = 365;
-
-/** Rythme tel qu'il est saisi : une durée proposée, une autre durée tapée, ou aucun rappel. */
-export type IntervalChoice =
-  { kind: 'preset'; days: number } | { kind: 'custom'; text: string } | { kind: 'none' };
-
-/** Dernier arrosage tel qu'il est saisi : aujourd'hui, il y a quelques jours, ou inconnu. */
-export type LastWateredChoice =
-  { kind: 'today' } | { kind: 'daysAgo'; text: string } | { kind: 'unknown' };
 
 export interface PlantFormValues {
   name: string;
@@ -18,9 +23,13 @@ export interface PlantFormValues {
   speciesId: string | null;
   interval: IntervalChoice;
   lastWatered: LastWateredChoice;
+  /** Suivi de l'engrais à l'ajout ; null : pas demandé. */
+  fertilizer: FertilizerFormValues | null;
 }
 
-export type PlantFormErrors = Partial<Record<'name' | 'interval' | 'lastWatered', string>>;
+export type PlantFormErrors = Partial<
+  Record<'name' | 'interval' | 'lastWatered' | 'fertilizer', string>
+>;
 
 export const emptyPlantForm: PlantFormValues = {
   name: '',
@@ -28,6 +37,7 @@ export const emptyPlantForm: PlantFormValues = {
   speciesId: null,
   interval: { kind: 'preset', days: 14 },
   lastWatered: { kind: 'today' },
+  fertilizer: null,
 };
 
 /** Choix à afficher pour un rythme enregistré. */
@@ -36,26 +46,6 @@ export function intervalChoiceOf(days: number | null): IntervalChoice {
   return (presetIntervals as readonly number[]).includes(days)
     ? { kind: 'preset', days }
     : { kind: 'custom', text: String(days) };
-}
-
-/** Nombre de jours du rythme, null pour aucun rappel, undefined si la saisie est invalide. */
-export function intervalDaysOf(choice: IntervalChoice): number | null | undefined {
-  if (choice.kind === 'none') return null;
-  if (choice.kind === 'preset') return choice.days;
-  const text = choice.text.trim();
-  if (!/^\d+$/.test(text)) return undefined;
-  const days = Number(text);
-  return days >= 1 && days <= maxIntervalDays ? days : undefined;
-}
-
-/** Jours depuis le dernier arrosage, null s'il est inconnu, undefined si la saisie est invalide. */
-export function lastWateredDaysAgoOf(choice: LastWateredChoice): number | null | undefined {
-  if (choice.kind === 'unknown') return null;
-  if (choice.kind === 'today') return 0;
-  const text = choice.text.trim();
-  if (!/^\d+$/.test(text)) return undefined;
-  const days = Number(text);
-  return days >= 1 && days <= maxIntervalDays ? days : undefined;
 }
 
 /** Vrai si une durée a été tapée : on peut alors dire qu'elle est invalide (vide, le champ se remplit). */
@@ -90,8 +80,14 @@ export function readPlantForm(
   if (lastWateredDaysAgo === undefined) {
     errors.lastWatered = `Indiquez un nombre de jours entre 1 et ${maxIntervalDays}.`;
   }
-  if (errors.name || intervalDays === undefined || lastWateredDaysAgo === undefined) {
-    return { errors };
+  const fertilizer = values.fertilizer ? readFertilizerForm(values.fertilizer) : undefined;
+  if (
+    errors.name ||
+    intervalDays === undefined ||
+    lastWateredDaysAgo === undefined ||
+    fertilizer?.errors
+  ) {
+    return { errors: { ...errors, ...(fertilizer?.errors && { fertilizer: 'invalide' }) } };
   }
   return {
     plant: {
@@ -100,6 +96,7 @@ export function readPlantForm(
       speciesId: values.speciesId,
       intervalDays,
       lastWateredDaysAgo,
+      ...(fertilizer?.settings && { fertilizer: fertilizer.settings }),
     },
   };
 }

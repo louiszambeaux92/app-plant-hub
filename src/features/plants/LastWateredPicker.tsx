@@ -10,10 +10,17 @@ interface Props {
   value: LastWateredChoice;
   onChange: (choice: LastWateredChoice) => void;
   invalid?: boolean;
+  /** Nom du champ des jours, pour le lecteur d'écran. */
+  daysLabel?: string;
 }
 
 /** Dernier arrosage : aujourd'hui, il y a quelques jours, ou je ne sais pas. */
-export function LastWateredPicker({ value, onChange, invalid }: Props) {
+export function LastWateredPicker({
+  value,
+  onChange,
+  invalid,
+  daysLabel = 'Arrosée il y a combien de jours',
+}: Props) {
   return (
     <View style={styles.picker}>
       <View style={styles.row}>
@@ -43,7 +50,7 @@ export function LastWateredPicker({ value, onChange, invalid }: Props) {
               keyboardType="number-pad"
               maxLength={3}
               autoFocus
-              accessibilityLabel="Arrosée il y a combien de jours"
+              accessibilityLabel={daysLabel}
               invalid={invalid}
             />
           </View>

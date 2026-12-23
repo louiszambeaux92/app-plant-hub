@@ -17,6 +17,10 @@ it('affiche le nom et les dernières dates', async () => {
         nextDue: '2027-01-20',
         lastCheckedOn: '2027-01-06',
         lastWateredOn: null,
+        fertilizerIntervalDays: null,
+        fertilizerActive: null,
+        fertilizerNextDue: null,
+        lastFertilizedOn: null,
       }}
     />,
   );

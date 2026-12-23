@@ -4,6 +4,7 @@ import { StyleSheet, Text } from 'react-native';
 
 import { recordAction } from '@/db/care-repository';
 import { context, db } from '@/db/client';
+import { recordFertilizedWatering, type Feeding } from '@/db/fertilizer-repository';
 import { getPlant } from '@/db/plant-repository';
 import { listRooms } from '@/db/room-repository';
 import { events, plants, rooms, tasks } from '@/db/schema';
@@ -11,7 +12,7 @@ import { useDatabaseQuery } from '@/db/use-database-query';
 import type { Action } from '@/domain/care';
 import { toDay } from '@/domain/dates';
 import { CheckPanel } from '@/features/today/CheckPanel';
-import { actionMessage } from '@/features/today/messages';
+import { actionMessage, fertilizedMessage } from '@/features/today/messages';
 import { useAnnounceUndo } from '@/features/undo/UndoProvider';
 import { Screen } from '@/ui/Screen';
 import { colors } from '@/ui/theme';
@@ -54,6 +55,20 @@ export default function CheckScreen() {
     close();
   };
 
+  const onFertilize = () => {
+    if (done.current) return;
+    done.current = true;
+    let feeding: Feeding;
+    try {
+      feeding = recordFertilizedWatering(db, context, plant.id, toDay(new Date()));
+    } catch (error) {
+      done.current = false;
+      throw error;
+    }
+    announce(fertilizedMessage(plant.name, feeding), feeding.eventIds);
+    close();
+  };
+
   return (
     <Screen title={plant.name} back={back}>
       <CheckPanel
@@ -61,6 +76,7 @@ export default function CheckScreen() {
         roomName={roomName}
         today={today}
         onAction={onAction}
+        onFertilize={onFertilize}
         onEdit={() => router.push({ pathname: '/plants/[id]/edit', params: { id: plant.id } })}
       />
     </Screen>
