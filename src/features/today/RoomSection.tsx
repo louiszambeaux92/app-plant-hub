@@ -15,6 +15,8 @@ interface Props {
   today: Day;
   /** null : hors tournée. */
   marks: ReadonlyMap<string, Mark> | null;
+  /** Plantes choisies pendant une sélection ; null : pas de sélection. */
+  selectedIds: ReadonlySet<string> | null;
   onPress: (plant: PlantSummary) => void;
   onLongPress: (plant: PlantSummary) => void;
   onWater: (plant: PlantSummary) => void;
@@ -23,7 +25,15 @@ interface Props {
 }
 
 /** Plantes à voir d'une pièce, en grille à 2 colonnes. */
-export function RoomSection({ title, progress, plants, today, marks, ...handlers }: Props) {
+export function RoomSection({
+  title,
+  progress,
+  plants,
+  today,
+  marks,
+  selectedIds,
+  ...handlers
+}: Props) {
   // Une case vide complète la dernière ligne, pour garder des cartes de même largeur.
   const cells = plants.length % 2 === 1 ? [...plants, null] : plants;
   const rows = Array.from({ length: cells.length / 2 }, (_, i) => cells.slice(2 * i, 2 * i + 2));
@@ -49,6 +59,7 @@ export function RoomSection({ title, progress, plants, today, marks, ...handlers
                 plant={plant}
                 today={today}
                 mark={marks ? (marks.get(plant.id) ?? null) : undefined}
+                selected={selectedIds ? selectedIds.has(plant.id) : undefined}
                 onPress={() => handlers.onPress(plant)}
                 onLongPress={() => handlers.onLongPress(plant)}
                 onWater={() => handlers.onWater(plant)}

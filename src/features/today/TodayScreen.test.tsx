@@ -245,11 +245,87 @@ describe('tournée', () => {
     expect(due('monstera')).toBe(addDays(today, 14));
     expect(due('calathea')).toBe(today);
   });
+});
 
-  it('commence aussi par un appui long', async () => {
+describe('sélection', () => {
+  let monstera: string;
+  let pothos: string;
+
+  beforeEach(() => {
+    monstera = add({ name: 'Monstera' });
+    pothos = add({ name: 'Pothos' });
+  });
+
+  const card = (name: string) => screen.getByLabelText(new RegExp(`^${name}, `));
+  const select = (name: string) => fireEvent(card(name), 'longPress');
+
+  it('commence par un appui long, sans lancer la tournée', async () => {
     await renderScreen();
-    await fireEvent(card('Pothos'), 'longPress');
-    expect(screen.getByText('Pièce 1 sur 2')).toBeTruthy();
+    await select('Pothos');
+    expect(screen.getByText('1 plante')).toBeTruthy();
+    expect(card('Pothos')).toBeChecked();
+    expect(card('Monstera')).not.toBeChecked();
+    expect(screen.queryByText(/^Pièce 1 sur/)).toBeNull();
+    expect(screen.queryByText('Commencer mes vérifications')).toBeNull();
+
+    await fireEvent.press(card('Monstera'));
+    expect(screen.getByText('2 plantes')).toBeTruthy();
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it('se termine en décochant la dernière plante', async () => {
+    await renderScreen();
+    await select('Pothos');
+    await fireEvent.press(card('Pothos'));
+    expect(screen.getByText('Commencer mes vérifications')).toBeTruthy();
+    expect(screen.queryByText('Arrosées')).toBeNull();
+  });
+
+  it('« Tout sélectionner » prend toutes les plantes à voir, même sous le filtre « Engrais »', async () => {
+    add({ name: 'Ficus', fertilizer: { intervalDays: 30, lastFedDaysAgo: null } });
+    await renderScreen();
+    await fireEvent.press(screen.getByText('🧪 Engrais 1'));
+    await select('Ficus');
+    await fireEvent.press(screen.getByText('Tout sélectionner'));
+    expect(screen.getByText('3 plantes')).toBeTruthy();
+  });
+
+  it('arrose toutes les plantes, puis annule l’ensemble', async () => {
+    await renderScreen();
+    await select('Pothos');
+    await fireEvent.press(screen.getByText('Tout sélectionner'));
+    await fireEvent.press(screen.getByText('Arrosées'));
+
+    expect(getPlant(db, monstera)?.lastWateredOn).toBe(today);
+    expect(getPlant(db, pothos)?.lastWateredOn).toBe(today);
+    expect(screen.getByText('2 plantes arrosées')).toBeTruthy();
+    expect(screen.queryByText('Tout sélectionner')).toBeNull();
+
+    await fireEvent.press(screen.getByText('Annuler'));
+    expect(getPlant(db, monstera)?.lastWateredOn).toBeNull();
+    expect(getPlant(db, pothos)?.lastWateredOn).toBeNull();
+  });
+
+  it('ne change le rythme qu’après le récapitulatif', async () => {
+    await renderScreen();
+    await select('Pothos');
+    await fireEvent.press(screen.getByText('Vérification'));
+    await fireEvent.press(screen.getByText('21 jours'));
+    expect(getPlant(db, pothos)?.intervalDays).toBe(14);
+
+    await fireEvent.press(screen.getByText('Appliquer à 1 plante'));
+    expect(getPlant(db, pothos)?.intervalDays).toBe(21);
+    expect(getPlant(db, monstera)?.intervalDays).toBe(14);
+    expect(screen.queryByText('Appliquer à 1 plante')).toBeNull();
+  });
+
+  it('règle l’engrais des plantes choisies', async () => {
+    await renderScreen();
+    await select('Pothos');
+    await fireEvent.press(screen.getByText('Engrais'));
+    await fireEvent.press(screen.getByText('Appliquer à 1 plante'));
+    expect(getPlant(db, pothos)?.fertilizerIntervalDays).toBe(30);
+    expect(getPlant(db, monstera)?.fertilizerIntervalDays).toBeNull();
   });
 });
 

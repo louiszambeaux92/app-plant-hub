@@ -6,6 +6,7 @@ import { isFertilizerDue } from '@/domain/fertilizer';
 import { fertilizerStateOf } from '@/features/fertilizer/fertilizer-state';
 import { PlantPhoto } from '@/features/photos/PlantPhoto';
 import { formatNextDue } from '@/features/plants/format';
+import { SelectedMark } from '@/features/selection/SelectedMark';
 import { Chip } from '@/ui/Chip';
 import { colors } from '@/ui/theme';
 
@@ -16,6 +17,8 @@ interface Props {
   today: Day;
   /** undefined : hors tournée ; null : pas encore notée pendant la tournée. */
   mark?: Mark | null;
+  /** Défini pendant une sélection : un appui coche la plante. */
+  selected?: boolean;
   onPress: () => void;
   onLongPress: () => void;
   /** « Arrosée », pendant la tournée. */
@@ -35,10 +38,12 @@ function CardBody({
   detail,
   mark,
   feeding,
+  selected,
 }: {
   plant: PlantSummary;
   detail: string;
   mark?: Mark | null;
+  selected?: boolean;
   /** Vrai : la pastille de l'engrais s'affiche. */
   feeding: boolean;
 }) {
@@ -55,6 +60,7 @@ function CardBody({
             <Text style={styles.badgeText}>🧪</Text>
           </View>
         )}
+        {selected !== undefined && <SelectedMark selected={selected} />}
       </PlantPhoto>
       <View style={styles.text}>
         <Text style={styles.name} numberOfLines={1}>
@@ -73,6 +79,7 @@ export function DueCard({
   plant,
   today,
   mark,
+  selected,
   onPress,
   onLongPress,
   onWater,
@@ -93,7 +100,7 @@ export function DueCard({
         : mark?.kind === 'checked'
           ? `✓ Vérifiée, revoir dans ${ROUND_CHECK_DELAY} j`
           : formatNextDue(plant.nextDue, today);
-  const hint = 'Ouvre la vérification ; appui long pour commencer les vérifications';
+  const selecting = selected !== undefined;
 
   return (
     <View style={[styles.card, mark && styles.marked]}>
@@ -105,12 +112,21 @@ export function DueCard({
       ) : (
         <Pressable
           onPress={onPress}
-          onLongPress={onLongPress}
-          accessibilityRole="button"
+          onLongPress={selecting ? undefined : onLongPress}
+          accessibilityRole={selecting ? 'checkbox' : 'button'}
+          accessibilityState={selecting ? { checked: selected } : undefined}
           accessibilityLabel={`${plant.name}, ${detail}${spoken}`}
-          accessibilityHint={hint}
+          accessibilityHint={
+            selecting ? undefined : 'Ouvre la vérification ; appui long pour sélectionner'
+          }
         >
-          <CardBody plant={plant} detail={detail} mark={mark} feeding={feeding} />
+          <CardBody
+            plant={plant}
+            detail={detail}
+            mark={mark}
+            feeding={feeding}
+            selected={selected}
+          />
         </Pressable>
       )}
       {inRound && (
