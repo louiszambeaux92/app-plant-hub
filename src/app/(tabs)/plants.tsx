@@ -7,6 +7,9 @@ import { filterPlants, selectPlantSummaries, type RoomFilter } from '@/db/plant-
 import { listRooms } from '@/db/room-repository';
 import { events, plants, rooms, tasks } from '@/db/schema';
 import { useDatabaseQuery } from '@/db/use-database-query';
+import { formatPlantCount } from '@/features/selection/messages';
+import { SelectionBar } from '@/features/selection/SelectionBar';
+import { useSelection } from '@/features/selection/use-selection';
 import { useSpecies } from '@/features/species/use-species';
 import { PlantCard } from '@/features/plants/PlantCard';
 import { RoomFilterBar } from '@/features/plants/RoomFilterBar';
@@ -40,6 +43,8 @@ export default function PlantsScreen() {
     () => filterPlants(allPlants, { room, search, speciesOf }),
     [allPlants, room, search, speciesOf],
   );
+  const selection = useSelection(allPlants);
+  const { selectedIds, active: selecting } = selection;
   // Une case vide complète la dernière ligne, pour garder des cartes de même largeur.
   const cells = visible.length % 2 === 1 ? [...visible, null] : visible;
 
@@ -59,14 +64,16 @@ export default function PlantsScreen() {
 
   return (
     <Screen
-      title="Mes plantes"
+      title={selecting ? formatPlantCount(selectedIds.length) : 'Mes plantes'}
       action={
-        <Link href="/plants/new" asChild>
-          <Button label="+ Ajouter" size="small" />
-        </Link>
+        !selecting && (
+          <Link href="/plants/new" asChild>
+            <Button label="+ Ajouter" size="small" />
+          </Link>
+        )
       }
     >
-      {resume}
+      {!selecting && resume}
       <SearchField value={search} onChangeText={setSearch} placeholder="Rechercher une plante" />
       {allRooms.length > 0 && (
         <RoomFilterBar
@@ -83,11 +90,28 @@ export default function PlantsScreen() {
         columnWrapperStyle={styles.row}
         contentContainerStyle={styles.list}
         keyboardShouldPersistTaps="handled"
+        extraData={selection.ids}
         renderItem={({ item }) =>
-          item ? <PlantCard plant={item} today={today} /> : <View style={styles.filler} />
+          item ? (
+            <PlantCard
+              plant={item}
+              today={today}
+              selected={selecting ? selection.ids.has(item.id) : undefined}
+              onSelect={() => selection.toggle(item.id)}
+            />
+          ) : (
+            <View style={styles.filler} />
+          )
         }
         ListEmptyComponent={<Text style={styles.emptyText}>Aucune plante ne correspond.</Text>}
       />
+      {selecting && (
+        <SelectionBar
+          ids={selectedIds}
+          onSelectAll={() => selection.addAll(visible.map((plant) => plant.id))}
+          onDone={selection.clear}
+        />
+      )}
     </Screen>
   );
 }

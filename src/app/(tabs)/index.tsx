@@ -11,6 +11,9 @@ import { isFertilizerDue } from '@/domain/fertilizer';
 import { groupDueByRoom, nextUpcomingDue } from '@/domain/today';
 import { fertilizerStateOf } from '@/features/fertilizer/fertilizer-state';
 import { formatNextDue } from '@/features/plants/format';
+import { formatPlantCount } from '@/features/selection/messages';
+import { SelectionBar } from '@/features/selection/SelectionBar';
+import { useSelection } from '@/features/selection/use-selection';
 import { RoomSection } from '@/features/today/RoomSection';
 import { allMarked, formatRoomProgress, formatRoundSummary } from '@/features/today/round';
 import { RoundBar } from '@/features/today/RoundBar';
@@ -75,7 +78,14 @@ export default function TodayScreen() {
   const doneMarks = [...round.marks].flatMap(([id, mark]) => (byId.has(id) ? [mark] : []));
   const roundDone = round.groups !== null && (round.finished || groups.length === 0);
 
+  const selection = useSelection(allPlants);
+  const { selectedIds } = selection;
+  const selecting = selection.active && !round.groups;
+  // Plus rien à voir : la sélection n'a plus d'écran, elle tombe.
+  if (selection.active && dueCount === 0) selection.clear();
+
   const startRound = () => {
+    selection.clear();
     round.start(
       dueGroups.map((group) => ({
         roomId: group.roomId,
@@ -83,10 +93,9 @@ export default function TodayScreen() {
       })),
     );
   };
-  const onPress = (plant: PlantSummary) =>
-    router.push({ pathname: '/plants/[id]/check', params: { id: plant.id } });
-  const onLongPress = () => {
-    if (!round.groups) startRound();
+  const onPress = (plant: PlantSummary) => {
+    if (selecting) selection.toggle(plant.id);
+    else router.push({ pathname: '/plants/[id]/check', params: { id: plant.id } });
   };
 
   // Un appui sur la notification du jour ouvre l'écran avec ?tournee=1 : la tournée démarre.
@@ -162,7 +171,10 @@ export default function TodayScreen() {
   }
 
   return (
-    <Screen title="Aujourd’hui" action={addButton}>
+    <Screen
+      title={selecting ? formatPlantCount(selectedIds.length) : 'Aujourd’hui'}
+      action={!selecting && addButton}
+    >
       <ScrollView
         key={stepIndex}
         contentContainerStyle={styles.content}
@@ -193,7 +205,9 @@ export default function TodayScreen() {
                   />
                 )}
               </View>
-              <Button label="Commencer mes vérifications" size="small" onPress={startRound} />
+              {!selecting && (
+                <Button label="Commencer mes vérifications" size="small" onPress={startRound} />
+              )}
             </View>
           </View>
         )}
@@ -217,14 +231,25 @@ export default function TodayScreen() {
             plants={group.plants}
             today={today}
             marks={inRound ? round.marks : null}
+            selectedIds={selecting ? selection.ids : null}
             onPress={onPress}
-            onLongPress={onLongPress}
+            onLongPress={(plant) => selection.toggle(plant.id)}
             onWater={(plant) => round.toggle(plant, 'watered')}
             onFertilize={(plant) => round.toggle(plant, 'fertilized')}
             onSkip={(plant) => round.toggle(plant, 'checked')}
           />
         ))}
       </ScrollView>
+      {selecting && (
+        <SelectionBar
+          ids={selectedIds}
+          onSelectAll={() =>
+            // Toutes les plantes à voir, même masquées par le filtre « Engrais ».
+            selection.addAll(dueGroups.flatMap((group) => group.plants.map((plant) => plant.id)))
+          }
+          onDone={selection.clear}
+        />
+      )}
       {inRound && current && (
         <View style={styles.roundBar}>
           <RoundBar
