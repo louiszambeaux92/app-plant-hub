@@ -1,8 +1,8 @@
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 
 import { nextDueAfter, type Action, type ActionType } from '../domain/care';
 import type { Day } from '../domain/dates';
-import { events, tasks } from './schema';
+import { events, infestations, tasks } from './schema';
 import type { Context, Database } from './types';
 
 /** Enregistre l'action et replanifie la tâche, en une seule transaction. Renvoie l'événement créé. */
@@ -20,12 +20,24 @@ export function recordAction(
     const nextDue = nextDueAfter(task, action, today);
     const timestamp = context.now().toISOString();
     const eventId = context.newId();
+    // Un soin se rattache à l'infestation ouverte de la plante.
+    let infestationId: string | null = null;
+    if (task.kind === 'treatment') {
+      const open = tx
+        .select({ id: infestations.id })
+        .from(infestations)
+        .where(and(eq(infestations.plantId, task.plantId), isNull(infestations.closedOn)))
+        .get();
+      if (!open) throw new Error(`Aucune infestation ouverte : ${task.plantId}`);
+      infestationId = open.id;
+    }
 
     tx.insert(events)
       .values({
         id: eventId,
         plantId: task.plantId,
         taskId,
+        infestationId,
         type: action.type,
         day: today,
         previousDue: task.nextDue,
@@ -50,6 +62,14 @@ export function recordActions(
   );
 }
 
+/** Vrai si au moins un de ces événements est encore enregistré. */
+export function hasEvents(db: Database, eventIds: string[]): boolean {
+  return (
+    db.select({ id: events.id }).from(events).where(inArray(events.id, eventIds)).get() !==
+    undefined
+  );
+}
+
 /** Dernier événement d'une tâche. rowid départage deux actions enregistrées dans la même milliseconde. */
 function lastEvent(db: Database, taskId: string) {
   return db
@@ -59,6 +79,17 @@ function lastEvent(db: Database, taskId: string) {
     .orderBy(desc(events.createdAt), sql`rowid desc`)
     .limit(1)
     .get();
+}
+
+/** Une infestation clôturée ne se rouvre pas : ses soins ne s'annulent plus. */
+function isClosed(db: Database, event: typeof events.$inferSelect): boolean {
+  if (event.infestationId === null) return false;
+  const infestation = db
+    .select({ closedOn: infestations.closedOn })
+    .from(infestations)
+    .where(eq(infestations.id, event.infestationId))
+    .get();
+  return infestation !== undefined && infestation.closedOn !== null;
 }
 
 /** Efface l'événement et restaure l'échéance d'avant. */
@@ -74,7 +105,7 @@ function revert(db: Database, context: Context, event: typeof events.$inferSelec
 export function undoLastAction(db: Database, context: Context, taskId: string): boolean {
   return db.transaction((tx) => {
     const last = lastEvent(tx, taskId);
-    if (!last) return false;
+    if (!last || isClosed(tx, last)) return false;
     revert(tx, context, last);
     return true;
   });
@@ -90,7 +121,7 @@ export function undoEvents(db: Database, context: Context, eventIds: string[]): 
     let undone = 0;
     for (const eventId of eventIds) {
       const event = tx.select().from(events).where(eq(events.id, eventId)).get();
-      if (!event || lastEvent(tx, event.taskId)?.id !== eventId) continue;
+      if (!event || lastEvent(tx, event.taskId)?.id !== eventId || isClosed(tx, event)) continue;
       revert(tx, context, event);
       undone += 1;
     }
@@ -102,9 +133,7 @@ export function undoEvents(db: Database, context: Context, eventIds: string[]): 
 export function listGesture(db: Database, eventId: string): HistoryEntry[] {
   const event = db.select().from(events).where(eq(events.id, eventId)).get();
   if (!event) return [];
-  return db
-    .select({ id: events.id, taskId: events.taskId, type: events.type, day: events.day })
-    .from(events)
+  return selectHistory(db)
     .where(
       and(
         eq(events.plantId, event.plantId),
@@ -112,7 +141,7 @@ export function listGesture(db: Database, eventId: string): HistoryEntry[] {
         eq(events.day, event.day),
       ),
     )
-    .orderBy(sql`rowid`)
+    .orderBy(sql`${events}.rowid`)
     .all();
 }
 
@@ -150,14 +179,34 @@ export interface HistoryEntry {
   taskId: string;
   type: ActionType;
   day: Day;
+  createdAt: string;
+  /** Renseignés pour un soin seulement. */
+  infestationId: string | null;
+  pest: string | null;
+  /** Jour de clôture de l'infestation ; non null : le soin ne s'annule plus. */
+  closedOn: Day | null;
+}
+
+function selectHistory(db: Database) {
+  return db
+    .select({
+      id: events.id,
+      taskId: events.taskId,
+      type: events.type,
+      day: events.day,
+      createdAt: events.createdAt,
+      infestationId: events.infestationId,
+      pest: infestations.pest,
+      closedOn: infestations.closedOn,
+    })
+    .from(events)
+    .leftJoin(infestations, eq(infestations.id, events.infestationId));
 }
 
 /** Actions d'une plante, la plus récente en tête. */
 export function listHistory(db: Database, plantId: string): HistoryEntry[] {
-  return db
-    .select({ id: events.id, taskId: events.taskId, type: events.type, day: events.day })
-    .from(events)
+  return selectHistory(db)
     .where(eq(events.plantId, plantId))
-    .orderBy(desc(events.createdAt), sql`rowid desc`)
+    .orderBy(desc(events.createdAt), sql`${events}.rowid desc`)
     .all();
 }

@@ -22,7 +22,7 @@ it('deux appuis avant le rendu suivant s’annulent au lieu d’arroser deux foi
   const { result } = await renderHook(() => useRound());
 
   await act(() => {
-    result.current.start([{ roomId: null, plantIds: [id] }]);
+    result.current.start([{ roomId: null, plantIds: [id], waterIds: [id], careIds: [] }]);
   });
   await act(() => {
     // Même rendu : le second appui voit la marque du premier grâce à la ref.
@@ -45,7 +45,7 @@ it('garde la marque si une autre action a suivi entre-temps', async () => {
   if (!plant?.wateringTaskId) throw new Error('Plante absente');
   const { result } = await renderHook(() => useRound());
   await act(() => {
-    result.current.start([{ roomId: null, plantIds: [id] }]);
+    result.current.start([{ roomId: null, plantIds: [id], waterIds: [id], careIds: [] }]);
   });
   await act(() => {
     result.current.toggle(plant, 'watered');
@@ -62,7 +62,7 @@ it('garde la marque si une autre action a suivi entre-temps', async () => {
 it('se ferme quand la collection est remplacée par un import', async () => {
   const { result } = await renderHook(() => useRound());
   await act(() => {
-    result.current.start([{ roomId: null, plantIds: [] }]);
+    result.current.start([{ roomId: null, plantIds: [], waterIds: [], careIds: [] }]);
   });
   await act(() => {
     notifyCollectionReplaced();

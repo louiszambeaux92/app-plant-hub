@@ -9,7 +9,7 @@ import { db } from '@/db/client';
 import { syncReminders } from './sync-reminders';
 
 // Tables dont dépendent les notifications : les plantes à voir et leurs pièces.
-const watched = new Set(['plants', 'tasks', 'events', 'rooms']);
+const watched = new Set(['plants', 'tasks', 'events', 'rooms', 'infestations']);
 
 // Un appui déjà traité ne se rejoue pas (la dernière réponse reste disponible tant que l'application vit).
 let handledResponse: string | null = null;

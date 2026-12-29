@@ -4,6 +4,7 @@ import { inArray } from 'drizzle-orm';
 import type { Day } from '../domain/dates';
 import { recordAction } from './care-repository';
 import { recordFertilizedWatering, setFertilizer } from './fertilizer-repository';
+import { openInfestation, type InfestationReport } from './infestation-repository';
 import { changeWateringInterval, selectPlantSummaries } from './plant-repository';
 import { plants } from './schema';
 import type { Context, Database } from './types';
@@ -69,6 +70,21 @@ export function setWateringIntervals(
   db.transaction((tx) => {
     for (const plant of findPlants(tx, plantIds)) {
       changeWateringInterval(tx, context, plant.id, intervalDays, today);
+    }
+  });
+}
+
+/** Signale le même nuisible ; les plantes qui ont déjà une infestation ouverte sont laissées. */
+export function openInfestations(
+  db: Database,
+  context: Context,
+  plantIds: string[],
+  report: InfestationReport,
+  today: Day,
+): void {
+  db.transaction((tx) => {
+    for (const plant of findPlants(tx, plantIds)) {
+      openInfestation(tx, context, plant.id, report, today);
     }
   });
 }

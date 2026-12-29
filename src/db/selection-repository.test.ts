@@ -6,6 +6,7 @@ import { setFertilizer, setFertilizerActive } from './fertilizer-repository';
 import { createPlant, getPlant, type NewPlant } from './plant-repository';
 import {
   feedPlants,
+  openInfestations,
   setFertilizers,
   setWateringIntervals,
   waterPlants,
@@ -100,6 +101,18 @@ it('remplace le réglage de l’engrais, garde le dernier apport et reprend un s
     fertilizerNextDue: '2027-01-06',
   });
   expect(get(pothos)).toMatchObject({ fertilizerIntervalDays: 15, fertilizerNextDue: null });
+});
+
+it('ouvre une infestation par plante, sans toucher à celles déjà ouvertes', () => {
+  const { db, context, add, get } = setup();
+  const monstera = add('Monstera');
+  const pothos = add('Pothos');
+  openInfestations(db, context, [monstera], { pest: 'thrips', intervalDays: 7 }, today);
+
+  openInfestations(db, context, [monstera, pothos], { pest: 'pucerons', intervalDays: 3 }, today);
+
+  expect(get(monstera)).toMatchObject({ pest: 'thrips', treatmentIntervalDays: 7 });
+  expect(get(pothos)).toMatchObject({ pest: 'pucerons', treatmentNextDue: today });
 });
 
 it('ignore une plante supprimée entre-temps', () => {

@@ -1,6 +1,14 @@
-import { actionOf, allMarked, formatRoomProgress, formatRoundSummary, type Mark } from './round';
+import {
+  actionOf,
+  formatRoomProgress,
+  formatRoundSummary,
+  isNoted,
+  type CareMark,
+  type Mark,
+} from './round';
 
 const mark = (kind: Mark['kind']): Mark => ({ kind, eventIds: ['e'] });
+const care = (kind: CareMark['kind']): CareMark => ({ kind, eventIds: ['e'] });
 
 it('traduit la marque en action', () => {
   expect(actionOf('watered')).toEqual({ type: 'watered' });
@@ -16,16 +24,23 @@ it('résume la tournée en accordant au pluriel et en omettant les zéros', () =
   expect(formatRoundSummary([mark('watered'), mark('fertilized')], 0)).toBe(
     '2 arrosées (dont 1 avec engrais)',
   );
+  expect(formatRoundSummary([], 0, [care('treated'), care('treated'), care('postponed')])).toBe(
+    '2 traitements faits, 1 soin à demain',
+  );
 });
 
-it('ne valide une pièce que quand chaque plante a une action', () => {
+it('ne tient une plante pour notée que quand tout ce qui est prévu l’est', () => {
+  const planned = { waterIds: ['a', 'both'], careIds: ['b', 'both'] };
   const marks = new Map([
     ['a', mark('watered')],
-    ['b', mark('checked')],
+    ['both', mark('checked')],
   ]);
-  expect(allMarked(['a', 'b'], marks)).toBe(true);
-  expect(allMarked(['a', 'b', 'c'], marks)).toBe(false);
-  expect(allMarked([], marks)).toBe(true);
+  const careMarks = new Map([['b', care('treated')]]);
+  expect(isNoted('a', planned, marks, careMarks)).toBe(true);
+  expect(isNoted('b', planned, marks, careMarks)).toBe(true);
+  expect(isNoted('both', planned, marks, careMarks)).toBe(false);
+  careMarks.set('both', care('postponed'));
+  expect(isNoted('both', planned, marks, careMarks)).toBe(true);
 });
 
 it('compte les plantes notées d’une pièce', () => {

@@ -5,17 +5,18 @@ import { BackHandler, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { db } from '@/db/client';
 import { selectPlantSummaries, type PlantSummary } from '@/db/plant-repository';
 import { listRooms } from '@/db/room-repository';
-import { events, plants, rooms, tasks } from '@/db/schema';
+import { events, infestations, plants, rooms, tasks } from '@/db/schema';
 import { useDatabaseQuery } from '@/db/use-database-query';
 import { isFertilizerDue } from '@/domain/fertilizer';
-import { groupDueByRoom, nextUpcomingDue } from '@/domain/today';
+import { groupDueByRoom, isDue, nextUpcomingDue } from '@/domain/today';
 import { fertilizerStateOf } from '@/features/fertilizer/fertilizer-state';
+import { ReportPestSheet } from '@/features/pests/ReportPestSheet';
 import { formatNextDue } from '@/features/plants/format';
 import { formatPlantCount } from '@/features/selection/messages';
 import { SelectionBar } from '@/features/selection/SelectionBar';
 import { useSelection } from '@/features/selection/use-selection';
 import { RoomSection } from '@/features/today/RoomSection';
-import { allMarked, formatRoomProgress, formatRoundSummary } from '@/features/today/round';
+import { formatRoomProgress, formatRoundSummary, isNoted } from '@/features/today/round';
 import { RoundBar } from '@/features/today/RoundBar';
 import { useRound } from '@/features/today/use-round';
 import { Button } from '@/ui/Button';
@@ -25,7 +26,10 @@ import { colors } from '@/ui/theme';
 import { useToday } from '@/ui/use-today';
 
 export default function TodayScreen() {
-  const allPlants = useDatabaseQuery(() => selectPlantSummaries(db).all(), [plants, tasks, events]);
+  const allPlants = useDatabaseQuery(
+    () => selectPlantSummaries(db).all(),
+    [plants, tasks, events, infestations],
+  );
   const allRooms = useDatabaseQuery(() => listRooms(db), [rooms]);
   const today = useToday();
   const round = useRound();
@@ -51,21 +55,30 @@ export default function TodayScreen() {
         }))
         .filter((group) => group.plants.length > 0)
     : dueGroups;
-  // Parmi les plantes à voir, celles qui attendent aussi de l'engrais.
-  const needsFeeding = (plant: PlantSummary) => isFertilizerDue(fertilizerStateOf(plant), today);
-  const feedingCount = dueGroups.reduce(
-    (total, group) => total + group.plants.filter(needsFeeding).length,
-    0,
-  );
-  const [feedingOnly, setFeedingOnly] = useState(false);
-  // Le filtre tombe de lui-même quand plus aucune plante n'attend d'engrais, et ne revient pas seul.
-  if (feedingOnly && feedingCount === 0) setFeedingOnly(false);
-  const filtered = feedingOnly && !round.groups;
-  const shownGroups = filtered
-    ? groups
-        .map((group) => ({ ...group, plants: group.plants.filter(needsFeeding) }))
-        .filter((group) => group.plants.length > 0)
-    : groups;
+  // Parmi les plantes à voir, celles à arroser, à nourrir en même temps, et à traiter.
+  const needsWater = (plant: PlantSummary) => isDue(plant.nextDue, today);
+  const needsFeeding = (plant: PlantSummary) =>
+    needsWater(plant) && isFertilizerDue(fertilizerStateOf(plant), today);
+  const needsCare = (plant: PlantSummary) => isDue(plant.treatmentNextDue, today);
+  const countDue = (matches: (plant: PlantSummary) => boolean) =>
+    dueGroups.reduce((total, group) => total + group.plants.filter(matches).length, 0);
+  const feedingCount = countDue(needsFeeding);
+  const careCount = countDue(needsCare);
+  const [filter, setFilter] = useState<'all' | 'feeding' | 'care'>('all');
+  // Un filtre tombe de lui-même quand plus rien ne lui répond, et ne revient pas seul.
+  if ((filter === 'feeding' && feedingCount === 0) || (filter === 'care' && careCount === 0)) {
+    setFilter('all');
+  }
+  const shownFilter = round.groups ? 'all' : filter;
+  const shownGroups =
+    shownFilter === 'all'
+      ? groups
+      : groups
+          .map((group) => ({
+            ...group,
+            plants: group.plants.filter(shownFilter === 'care' ? needsCare : needsFeeding),
+          }))
+          .filter((group) => group.plants.length > 0);
   const dueCount = dueGroups.reduce((total, group) => total + group.plants.length, 0);
   const roomName = (roomId: string | null) =>
     allRooms.find((room) => room.id === roomId)?.name ?? 'Sans pièce';
@@ -76,8 +89,26 @@ export default function TodayScreen() {
   const isLast = stepIndex >= groups.length - 1;
   // Une plante supprimée en cours de tournée n'entre plus dans le bilan.
   const doneMarks = [...round.marks].flatMap(([id, mark]) => (byId.has(id) ? [mark] : []));
+  const doneCare = [...round.careMarks].flatMap(([id, mark]) => (byId.has(id) ? [mark] : []));
+  // Ce qui est prévu : figé au départ de la tournée, sinon d'après les échéances du moment.
+  const planned = round.groups
+    ? {
+        waterIds: round.groups.flatMap((group) => group.waterIds),
+        // Une infestation clôturée en cours de route ne bloque pas la tournée.
+        careIds: round.groups
+          .flatMap((group) => group.careIds)
+          .filter((id) => byId.get(id)?.pest || round.careMarks.has(id)),
+      }
+    : {
+        waterIds: allPlants.filter(needsWater).map((plant) => plant.id),
+        careIds: allPlants.filter(needsCare).map((plant) => plant.id),
+      };
+  const noted = (plant: PlantSummary) => isNoted(plant.id, planned, round.marks, round.careMarks);
   const roundDone = round.groups !== null && (round.finished || groups.length === 0);
 
+  // Plante dont on signale un nuisible pendant la tournée.
+  const [reportingId, setReportingId] = useState<string | null>(null);
+  const reporting = reportingId === null ? undefined : byId.get(reportingId);
   const selection = useSelection(allPlants);
   const { selectedIds } = selection;
   const selecting = selection.active && !round.groups;
@@ -90,6 +121,8 @@ export default function TodayScreen() {
       dueGroups.map((group) => ({
         roomId: group.roomId,
         plantIds: group.plants.map((plant) => plant.id),
+        waterIds: group.plants.filter(needsWater).map((plant) => plant.id),
+        careIds: group.plants.filter(needsCare).map((plant) => plant.id),
       })),
     );
   };
@@ -111,7 +144,9 @@ export default function TodayScreen() {
   // Le bouton retour d'Android ferme la tournée (les plantes pas vues restent à voir),
   // seulement quand cet onglet est affiché.
   const inRound = round.groups !== null;
-  const { stop } = round;
+  const { stop, prune } = round;
+  // De retour d'une fiche, une action a pu y être annulée.
+  useFocusEffect(prune);
   useFocusEffect(
     useCallback(() => {
       if (!inRound) return;
@@ -163,7 +198,7 @@ export default function TodayScreen() {
       <Screen title="Aujourd’hui" action={addButton}>
         <View style={styles.empty}>
           <Text style={styles.emptyTitle}>Tournée terminée</Text>
-          <Text style={styles.emptyText}>{formatRoundSummary(doneMarks, 0)}.</Text>
+          <Text style={styles.emptyText}>{formatRoundSummary(doneMarks, 0, doneCare)}.</Text>
           <Button label="Retour à Aujourd’hui" onPress={round.stop} />
         </View>
       </Screen>
@@ -194,14 +229,21 @@ export default function TodayScreen() {
               <View style={styles.counters}>
                 <Chip
                   label={`👁 À voir ${dueCount}`}
-                  selected={!filtered}
-                  onPress={() => setFeedingOnly(false)}
+                  selected={shownFilter === 'all'}
+                  onPress={() => setFilter('all')}
                 />
                 {feedingCount > 0 && (
                   <Chip
                     label={`🧪 Engrais ${feedingCount}`}
-                    selected={filtered}
-                    onPress={() => setFeedingOnly(true)}
+                    selected={shownFilter === 'feeding'}
+                    onPress={() => setFilter('feeding')}
+                  />
+                )}
+                {careCount > 0 && (
+                  <Chip
+                    label={`🐞 Soin ${careCount}`}
+                    selected={shownFilter === 'care'}
+                    onPress={() => setFilter('care')}
                   />
                 )}
               </View>
@@ -222,29 +264,38 @@ export default function TodayScreen() {
             title={roomName(group.roomId)}
             progress={
               inRound
-                ? formatRoomProgress(
-                    group.plants.filter((plant) => round.marks.has(plant.id)).length,
-                    group.plants.length,
-                  )
+                ? formatRoomProgress(group.plants.filter(noted).length, group.plants.length)
                 : undefined
             }
             plants={group.plants}
             today={today}
             marks={inRound ? round.marks : null}
+            careMarks={round.careMarks}
+            planned={planned}
             selectedIds={selecting ? selection.ids : null}
             onPress={onPress}
             onLongPress={(plant) => selection.toggle(plant.id)}
             onWater={(plant) => round.toggle(plant, 'watered')}
             onFertilize={(plant) => round.toggle(plant, 'fertilized')}
             onSkip={(plant) => round.toggle(plant, 'checked')}
+            onTreat={(plant) => round.toggleCare(plant, 'treated')}
+            onCareLater={(plant) => round.toggleCare(plant, 'postponed')}
+            onReportPest={(plant) => setReportingId(plant.id)}
           />
         ))}
       </ScrollView>
+      {reporting && (
+        <ReportPestSheet
+          plant={reporting}
+          onReported={() => round.addCare(reporting.id)}
+          onClose={() => setReportingId(null)}
+        />
+      )}
       {selecting && (
         <SelectionBar
           ids={selectedIds}
           onSelectAll={() =>
-            // Toutes les plantes à voir, même masquées par le filtre « Engrais ».
+            // Toutes les plantes à voir, même masquées par un filtre.
             selection.addAll(dueGroups.flatMap((group) => group.plants.map((plant) => plant.id)))
           }
           onDone={selection.clear}
@@ -254,10 +305,7 @@ export default function TodayScreen() {
         <View style={styles.roundBar}>
           <RoundBar
             isLast={isLast}
-            canContinue={allMarked(
-              current.plants.map((plant) => plant.id),
-              round.marks,
-            )}
+            canContinue={current.plants.every(noted)}
             onNext={isLast ? round.finish : round.next}
             onQuit={round.stop}
           />

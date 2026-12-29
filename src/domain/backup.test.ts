@@ -69,4 +69,22 @@ describe('parseBackup', () => {
       BackupError,
     );
   });
+
+  it('refuse deux infestations ouvertes sur la même plante', () => {
+    const open = {
+      id: 'i1',
+      plantId: 'p',
+      pest: 'thrips',
+      startedOn: '2027-01-01',
+      closedOn: null,
+      updatedAt: 'x',
+    };
+    const tasks = [...valid.tasks, { ...valid.tasks[0], id: 'care', kind: 'treatment' }];
+    expect(parse({ tasks, infestations: [open, { ...open, id: 'i2' }] })).toThrow(BackupError);
+    const closed = { ...open, id: 'i2', closedOn: '2027-01-02' };
+    expect(parse({ tasks, infestations: [open, closed] })).not.toThrow();
+    // Sans tâche de soin, ou sans nom de nuisible.
+    expect(parse({ infestations: [open] })).toThrow(BackupError);
+    expect(parse({ tasks, infestations: [{ ...open, pest: ' ' }] })).toThrow(BackupError);
+  });
 });
