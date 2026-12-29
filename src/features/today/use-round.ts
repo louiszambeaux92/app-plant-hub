@@ -1,19 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { recordAction, undoEvents } from '@/db/care-repository';
+import { hasEvents, recordAction, undoEvents } from '@/db/care-repository';
 import { context, db } from '@/db/client';
 import { recordFertilizedWatering } from '@/db/fertilizer-repository';
 import type { PlantSummary } from '@/db/plant-repository';
 import { toDay } from '@/domain/dates';
 import { onCollectionReplaced } from '@/features/backup/collection-replaced';
 
-import { actionOf, type Mark, type MarkKind } from './round';
+import { careDelayDays } from '@/domain/pests';
 
-/** Pièces et plantes à voir au début de la tournée : elles restent affichées une fois notées. */
-export interface RoundGroup {
-  roomId: string | null;
-  plantIds: string[];
-}
+import { actionOf, type CareMark, type Mark, type MarkKind, type RoundGroup } from './round';
 
 /**
  * Tournée : chaque appui enregistre l'action tout de suite.
@@ -29,10 +25,28 @@ export function useRound() {
   const [finished, setFinished] = useState(false);
   const marks = useRef(new Map<string, Mark>());
   const [shownMarks, setShownMarks] = useState<ReadonlyMap<string, Mark>>(new Map());
-  const refresh = () => setShownMarks(new Map(marks.current));
+  const careMarks = useRef(new Map<string, CareMark>());
+  const [shownCareMarks, setShownCareMarks] = useState<ReadonlyMap<string, CareMark>>(new Map());
+  const refresh = useCallback(() => {
+    setShownMarks(new Map(marks.current));
+    setShownCareMarks(new Map(careMarks.current));
+  }, []);
+  /** Retire les marques dont l'action a été annulée ailleurs (depuis la fiche, par exemple). */
+  const prune = useCallback(() => {
+    let removed = false;
+    for (const map of [marks.current, careMarks.current]) {
+      for (const [plantId, mark] of map) {
+        if (hasEvents(db, mark.eventIds)) continue;
+        map.delete(plantId);
+        removed = true;
+      }
+    }
+    if (removed) refresh();
+  }, [refresh]);
 
   const start = (startGroups: RoundGroup[]) => {
     marks.current = new Map();
+    careMarks.current = new Map();
     refresh();
     setStep(0);
     setFinished(false);
@@ -41,11 +55,24 @@ export function useRound() {
   // Stable : sert d'abonnement au bouton retour d'Android.
   const stop = useCallback(() => {
     marks.current = new Map();
+    careMarks.current = new Map();
     setShownMarks(new Map());
+    setShownCareMarks(new Map());
     setStep(0);
     setFinished(false);
     setGroups(null);
   }, []);
+  /** Un nuisible signalé en cours de tournée : son soin est à noter avec le reste. */
+  const addCare = (plantId: string) =>
+    setGroups(
+      (current) =>
+        current &&
+        current.map((group) =>
+          group.plantIds.includes(plantId) && !group.careIds.includes(plantId)
+            ? { ...group, careIds: [...group.careIds, plantId] }
+            : group,
+        ),
+    );
   /** Passe à la pièce suivante. */
   const next = () => setStep((current) => current + 1);
   /** Valide la dernière pièce : affiche le bilan. */
@@ -57,6 +84,7 @@ export function useRound() {
   const toggle = (plant: PlantSummary, kind: MarkKind) => {
     const taskId = plant.wateringTaskId;
     if (!taskId) return;
+    prune();
     const current = marks.current.get(plant.id);
     const today = toDay(new Date());
     if (current?.kind === kind) {
@@ -76,11 +104,38 @@ export function useRound() {
     refresh();
   };
 
+  /** Même principe que `toggle`, pour le soin. */
+  const toggleCare = (plant: PlantSummary, kind: CareMark['kind']) => {
+    const taskId = plant.treatmentTaskId;
+    // Infestation clôturée en cours de tournée : plus rien à noter.
+    if (!taskId || plant.pest === null) return;
+    prune();
+    const current = careMarks.current.get(plant.id);
+    const today = toDay(new Date());
+    if (current?.kind === kind) {
+      if (undoEvents(db, context, current.eventIds) === 0) return;
+      careMarks.current.delete(plant.id);
+    } else {
+      const eventId = db.transaction((tx) => {
+        if (current) undoEvents(tx, context, current.eventIds);
+        const action =
+          kind === 'treated' ? { type: kind } : { type: kind, delayDays: careDelayDays };
+        return recordAction(tx, context, taskId, action, today);
+      });
+      careMarks.current.set(plant.id, { kind, eventIds: [eventId] });
+    }
+    refresh();
+  };
+
   return {
     groups,
     step,
     finished,
     marks: shownMarks,
+    careMarks: shownCareMarks,
+    toggleCare,
+    prune,
+    addCare,
     start,
     stop,
     next,

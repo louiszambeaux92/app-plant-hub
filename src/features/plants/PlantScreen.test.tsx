@@ -38,7 +38,9 @@ const metrics = {
 /** Signale un changement de la base et laisse passer la relecture différée. */
 async function notify() {
   await act(async () => {
-    mockListeners.forEach((listener) => listener({ tableName: 'events' }));
+    for (const tableName of ['events', 'infestations']) {
+      mockListeners.forEach((listener) => listener({ tableName }));
+    }
     await new Promise((resolve) => setTimeout(resolve, 0));
   });
 }
@@ -63,6 +65,32 @@ beforeEach(() => {
     { name: 'Monstera', roomId: null, intervalDays: 14, lastWateredDaysAgo: null },
     addDays(today, -20),
   );
+});
+
+it('signale un nuisible, note un traitement, clôture et garde tout dans l’historique', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+  await renderScreen();
+  await fireEvent.press(screen.getByText('Signaler un nuisible'));
+  expect(screen.getByRole('button', { name: 'Signaler' })).toBeDisabled();
+  await fireEvent.press(screen.getByText('Thrips'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Signaler' }));
+  await notify();
+  expect(getPlant(db, mockId)).toMatchObject({ pest: 'thrips', treatmentNextDue: today });
+
+  await fireEvent.press(screen.getByText('Traitement fait'));
+  await notify();
+  expect(screen.getByText('✓ Traitement fait')).toBeTruthy();
+  expect(screen.getByText('Traitement fait : thrips')).toBeTruthy();
+
+  await fireEvent.press(screen.getByText('C’est réglé'));
+  expect(alert.mock.calls[0][0]).toBe('Plus de thrips sur Monstera ?');
+  await act(async () => alert.mock.calls[0][2]?.[1].onPress?.());
+  await notify();
+
+  expect(getPlant(db, mockId)?.pest).toBeNull();
+  expect(screen.getByText('Nuisible signalé : thrips')).toBeTruthy();
+  expect(screen.getByText('Infestation réglée : thrips')).toBeTruthy();
+  expect(screen.queryByLabelText(/^Annuler : Traitement fait/)).toBeNull();
 });
 
 it('affiche « Plante introuvable » pour un identifiant inconnu (lien profond)', async () => {

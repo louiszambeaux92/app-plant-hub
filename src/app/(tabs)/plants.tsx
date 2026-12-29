@@ -5,7 +5,7 @@ import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { db } from '@/db/client';
 import { filterPlants, selectPlantSummaries, type RoomFilter } from '@/db/plant-repository';
 import { listRooms } from '@/db/room-repository';
-import { events, plants, rooms, tasks } from '@/db/schema';
+import { events, infestations, plants, rooms, tasks } from '@/db/schema';
 import { useDatabaseQuery } from '@/db/use-database-query';
 import { formatPlantCount } from '@/features/selection/messages';
 import { SelectionBar } from '@/features/selection/SelectionBar';
@@ -21,7 +21,10 @@ import { colors } from '@/ui/theme';
 import { useToday } from '@/ui/use-today';
 
 export default function PlantsScreen() {
-  const allPlants = useDatabaseQuery(() => selectPlantSummaries(db).all(), [plants, tasks, events]);
+  const allPlants = useDatabaseQuery(
+    () => selectPlantSummaries(db).all(),
+    [plants, tasks, events, infestations],
+  );
   const allRooms = useDatabaseQuery(() => listRooms(db), [rooms]);
   const { speciesOf } = useSpecies();
   const [search, setSearch] = useState('');

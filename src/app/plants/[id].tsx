@@ -11,9 +11,10 @@ import {
 } from '@/db/care-repository';
 import { context, db } from '@/db/client';
 import { recordFertilizedWatering, type Feeding } from '@/db/fertilizer-repository';
+import { listInfestations } from '@/db/infestation-repository';
 import { deletePlant, getPlant, type PlantSummary } from '@/db/plant-repository';
 import { listRooms } from '@/db/room-repository';
-import { events, plants, rooms, tasks } from '@/db/schema';
+import { events, infestations, plants, rooms, tasks } from '@/db/schema';
 import { useDatabaseQuery } from '@/db/use-database-query';
 import { toDay } from '@/domain/dates';
 import {
@@ -24,6 +25,7 @@ import {
   formatNextDue,
 } from '@/features/plants/format';
 import { FertilizerSection } from '@/features/fertilizer/FertilizerSection';
+import { PestSection } from '@/features/pests/PestSection';
 import { deletePhotoFile } from '@/features/photos/photo-storage';
 import { PlantPhoto } from '@/features/photos/PlantPhoto';
 import { HistoryList } from '@/features/plants/HistoryList';
@@ -37,12 +39,17 @@ import { useToday } from '@/ui/use-today';
 
 export default function PlantScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const current = useDatabaseQuery(() => getPlant(db, id), [plants, tasks, events], [id]);
+  const current = useDatabaseQuery(
+    () => getPlant(db, id),
+    [plants, tasks, events, infestations],
+    [id],
+  );
   const allRooms = useDatabaseQuery(() => listRooms(db), [rooms]);
   // Gardée pendant l'animation de retour, pour ne pas afficher « Plante introuvable ».
   const [deleted, setDeleted] = useState<PlantSummary>();
   const plant = current ?? deleted;
-  const history = useDatabaseQuery(() => listHistory(db, id), [events], [id]);
+  const history = useDatabaseQuery(() => listHistory(db, id), [events, infestations], [id]);
+  const cases = useDatabaseQuery(() => listInfestations(db, id), [infestations], [id]);
   const { speciesOf } = useSpecies();
   const today = useToday();
   const announce = useAnnounceUndo();
@@ -99,7 +106,7 @@ export default function PlantScreen() {
 
   const confirmUndo = (entry: HistoryEntry) => {
     // Un geste double (arrosage avec engrais) s'annule en entier : la confirmation le dit.
-    const actions = listGesture(db, entry.id).map(({ type }) => formatAction(type));
+    const actions = listGesture(db, entry.id).map(({ type, pest }) => formatAction(type, pest));
     const both = actions.length > 1;
     Alert.alert(
       both ? 'Annuler ces deux actions ?' : 'Annuler cette action ?',
@@ -159,11 +166,12 @@ export default function PlantScreen() {
           onPress={fertilize}
         />
         <FertilizerSection key={plant.id} plant={plant} today={today} />
+        <PestSection key={`pest-${plant.id}`} plant={plant} today={today} />
         <View style={styles.card}>
           <Text accessibilityRole="header" style={styles.cardTitle}>
             Historique
           </Text>
-          <HistoryList entries={history} today={today} onUndo={confirmUndo} />
+          <HistoryList entries={history} infestations={cases} today={today} onUndo={confirmUndo} />
         </View>
         <Link href={{ pathname: '/plants/[id]/edit', params: { id: plant.id } }} asChild>
           <Button label="Modifier" variant="secondary" />

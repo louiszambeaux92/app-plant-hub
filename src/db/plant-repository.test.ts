@@ -51,6 +51,11 @@ describe('createPlant', () => {
       fertilizerActive: null,
       fertilizerNextDue: null,
       lastFertilizedOn: null,
+      pest: null,
+      treatmentTaskId: null,
+      treatmentIntervalDays: null,
+      treatmentNextDue: null,
+      lastTreatedOn: null,
     });
   });
 

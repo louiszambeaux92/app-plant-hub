@@ -57,7 +57,7 @@ it('« Tout sélectionner » prend les plantes affichées et garde celles déjà
   const ficus = add('Ficus');
   await renderScreen();
 
-  await fireEvent(screen.getByLabelText('Ficus'), 'longPress');
+  await fireEvent(screen.getByLabelText(/^Ficus/), 'longPress');
   await fireEvent.press(screen.getByRole('button', { name: 'Salon' }));
   await fireEvent.press(screen.getByText('Tout sélectionner'));
   expect(screen.getByText('3 plantes')).toBeTruthy();
@@ -72,7 +72,7 @@ it('« Tout sélectionner » prend les plantes affichées et garde celles déjà
 it('se ferme sans rien noter', async () => {
   const id = add('Monstera');
   await renderScreen();
-  await fireEvent(screen.getByLabelText('Monstera'), 'longPress');
+  await fireEvent(screen.getByLabelText(/^Monstera/), 'longPress');
   await fireEvent.press(screen.getByText('Fermer'));
   expect(screen.getByText('Mes plantes')).toBeTruthy();
   expect(getPlant(db, id)?.lastWateredOn).toBeNull();

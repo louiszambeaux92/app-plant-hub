@@ -10,13 +10,18 @@ import { SelectedMark } from '@/features/selection/SelectedMark';
 import { Chip } from '@/ui/Chip';
 import { colors } from '@/ui/theme';
 
-import { ROUND_CHECK_DELAY, type Mark } from './round';
+import { ROUND_CHECK_DELAY, type CareMark, type Mark } from './round';
 
 interface Props {
   plant: PlantSummary;
   today: Day;
   /** undefined : hors tournée ; null : pas encore notée pendant la tournée. */
   mark?: Mark | null;
+  careMark: CareMark | null;
+  /** L'arrosage est prévu. */
+  water: boolean;
+  /** Un soin est prévu. */
+  care: boolean;
   /** Défini pendant une sélection : un appui coche la plante. */
   selected?: boolean;
   onPress: () => void;
@@ -27,22 +32,33 @@ interface Props {
   onFertilize: () => void;
   /** « Pas besoin », pendant la tournée. */
   onSkip: () => void;
+  /** « Traitement fait » et « Plus tard », pendant la tournée. */
+  onTreat: () => void;
+  onCareLater: () => void;
+  /** Pendant la tournée, pour une plante sans infestation en cours. */
+  onReportPest: () => void;
 }
 
 // Pastilles provisoires, en attendant les icônes validées en SVG.
 const badges = { due: '👁', watered: '💧', fertilized: '💧', checked: '✓' } as const;
 
-/** Photo, pastille, nom et dernière information d'une carte. */
+/** Photo, pastilles, nom et dernières informations d'une carte. */
 function CardBody({
   plant,
-  detail,
+  lines,
   mark,
+  careMark,
+  water,
+  care,
   feeding,
   selected,
 }: {
   plant: PlantSummary;
-  detail: string;
+  lines: string[];
   mark?: Mark | null;
+  careMark: CareMark | null;
+  water: boolean;
+  care: boolean;
   selected?: boolean;
   /** Vrai : la pastille de l'engrais s'affiche. */
   feeding: boolean;
@@ -50,25 +66,42 @@ function CardBody({
   return (
     <>
       <PlantPhoto path={plant.photoPath} style={styles.photo}>
-        <View style={[styles.badge, mark && styles.badgeMarked]}>
-          <Text style={[styles.badgeText, mark && styles.badgeTextMarked]}>
-            {badges[mark?.kind ?? 'due']}
-          </Text>
+        <View style={styles.badges}>
+          {water && (
+            <View style={[styles.badge, mark && styles.badgeMarked]}>
+              <Text style={[styles.badgeText, mark && styles.badgeTextMarked]}>
+                {badges[mark?.kind ?? 'due']}
+              </Text>
+            </View>
+          )}
+          {feeding && (
+            <View style={[styles.badge, styles.feedingBadge]}>
+              <Text style={styles.badgeText}>🧪</Text>
+            </View>
+          )}
+          {care && (
+            <View style={[styles.badge, careMark && styles.badgeMarked]}>
+              <Text style={[styles.badgeText, careMark && styles.badgeTextMarked]}>
+                {careMark ? '✓' : '🐞'}
+              </Text>
+            </View>
+          )}
         </View>
-        {feeding && (
-          <View style={[styles.badge, styles.feedingBadge]}>
-            <Text style={styles.badgeText}>🧪</Text>
-          </View>
-        )}
         {selected !== undefined && <SelectedMark selected={selected} />}
       </PlantPhoto>
       <View style={styles.text}>
         <Text style={styles.name} numberOfLines={1}>
           {plant.name}
         </Text>
-        <Text style={[styles.detail, mark && styles.detailMarked]} numberOfLines={2}>
-          {detail}
-        </Text>
+        {lines.map((line) => (
+          <Text
+            key={line}
+            style={[styles.detail, line.startsWith('✓') && styles.detailMarked]}
+            numberOfLines={2}
+          >
+            {line}
+          </Text>
+        ))}
       </View>
     </>
   );
@@ -79,20 +112,27 @@ export function DueCard({
   plant,
   today,
   mark,
+  careMark,
+  water,
+  care,
   selected,
   onPress,
   onLongPress,
   onWater,
   onFertilize,
   onSkip,
+  onTreat,
+  onCareLater,
+  onReportPest,
 }: Props) {
   const inRound = mark !== undefined;
-  const due = isFertilizerDue(fertilizerStateOf(plant), today);
+  // L'engrais accompagne l'arrosage : pas d'arrosage prévu, pas d'engrais proposé.
+  const due = water && isFertilizerDue(fertilizerStateOf(plant), today);
   // Après « Avec engrais », l'engrais n'est plus prévu : le bouton reste, pour pouvoir annuler.
   const offerFertilizer = due || mark?.kind === 'fertilized';
   const feeding = offerFertilizer && mark?.kind !== 'checked';
   const spoken = due && !mark ? ', engrais prévu' : '';
-  const detail =
+  const waterLine =
     mark?.kind === 'fertilized'
       ? '✓ Arrosée avec engrais'
       : mark?.kind === 'watered'
@@ -100,14 +140,31 @@ export function DueCard({
         : mark?.kind === 'checked'
           ? `✓ Vérifiée, revoir dans ${ROUND_CHECK_DELAY} j`
           : formatNextDue(plant.nextDue, today);
+  const careLine =
+    careMark?.kind === 'treated'
+      ? '✓ Traitement fait'
+      : careMark?.kind === 'postponed'
+        ? '✓ Soin à demain'
+        : `Soin : ${plant.pest ?? 'réglé'}`;
+  const lines = [...(water ? [waterLine] : []), ...(care ? [careLine] : [])];
+  const detail = lines.join(', ');
+  const done = inRound && (!water || Boolean(mark)) && (!care || Boolean(careMark));
   const selecting = selected !== undefined;
 
   return (
-    <View style={[styles.card, mark && styles.marked]}>
+    <View style={[styles.card, done && styles.marked]}>
       {inRound ? (
         // Pendant la tournée, la photo ne note rien : seuls les deux boutons le font, une plante à la fois.
         <View accessible accessibilityLabel={`${plant.name}, ${detail}${spoken}`}>
-          <CardBody plant={plant} detail={detail} mark={mark} feeding={feeding} />
+          <CardBody
+            plant={plant}
+            lines={lines}
+            mark={mark}
+            careMark={careMark}
+            water={water}
+            care={care}
+            feeding={feeding}
+          />
         </View>
       ) : (
         <Pressable
@@ -122,14 +179,17 @@ export function DueCard({
         >
           <CardBody
             plant={plant}
-            detail={detail}
+            lines={lines}
             mark={mark}
+            careMark={careMark}
+            water={water}
+            care={care}
             feeding={feeding}
             selected={selected}
           />
         </Pressable>
       )}
-      {inRound && (
+      {inRound && water && (
         <View style={styles.actions}>
           <Chip
             label="Arrosée"
@@ -153,6 +213,33 @@ export function DueCard({
           />
         </View>
       )}
+      {inRound && plant.pest === null && (
+        <View style={styles.actions}>
+          <Chip
+            label="🐞 Nuisible ?"
+            accessibilityLabel={`${plant.name} : signaler un nuisible`}
+            selected={false}
+            onPress={onReportPest}
+          />
+        </View>
+      )}
+      {inRound && care && (
+        <View style={styles.actions}>
+          <Text style={styles.careTitle}>Soin</Text>
+          <Chip
+            label="Traitement fait"
+            accessibilityLabel={`${plant.name} : traitement fait`}
+            selected={careMark?.kind === 'treated'}
+            onPress={onTreat}
+          />
+          <Chip
+            label="Plus tard"
+            accessibilityLabel={`${plant.name} : soin plus tard`}
+            selected={careMark?.kind === 'postponed'}
+            onPress={onCareLater}
+          />
+        </View>
+      )}
     </View>
   );
 }
@@ -168,10 +255,8 @@ const styles = StyleSheet.create({
   },
   marked: { borderColor: colors.primary, borderWidth: 5 },
   photo: { aspectRatio: 1.2 },
+  badges: { position: 'absolute', top: 8, right: 8, gap: 8 },
   badge: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
     width: 40,
     height: 40,
     alignItems: 'center',
@@ -182,7 +267,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.dueSoft,
   },
   badgeMarked: { backgroundColor: colors.primary },
-  feedingBadge: { top: 56, backgroundColor: colors.soft },
+  feedingBadge: { backgroundColor: colors.soft },
+  careTitle: { fontSize: 14, fontWeight: '800', color: colors.text },
   badgeText: { fontSize: 18 },
   badgeTextMarked: { fontWeight: '800', color: colors.onPrimary },
   text: { gap: 2, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 10 },

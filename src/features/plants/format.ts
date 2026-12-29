@@ -68,7 +68,8 @@ const actionLabels: Record<ActionType, string> = {
   treated: 'Traitement fait',
 };
 
-/** Libellé d'une action dans l'historique. */
-export function formatAction(type: ActionType): string {
-  return actionLabels[type];
+/** Libellé d'une action dans l'historique ; un soin nomme son nuisible. */
+export function formatAction(type: ActionType, pest: string | null = null): string {
+  if (pest === null) return actionLabels[type];
+  return `${type === 'postponed' ? 'Soin reporté' : actionLabels[type]} : ${pest}`;
 }

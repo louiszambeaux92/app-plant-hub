@@ -11,6 +11,9 @@ export function fertilizedMessage(
   return watered ? `${plantName} arrosée` : `Engrais noté pour ${plantName}`;
 }
 
+/** « Plus tard » sur le soin : ce n'est pas l'arrosage qui est reporté. */
+export const careLaterMessage = (plantName: string) => `Soin de ${plantName} reporté à demain`;
+
 /** Message du bandeau d'annulation : « Monstera arrosée », « 3 plantes reportées à demain »… */
 export function actionMessage(action: Action, plantNames: string[]): string {
   const [first] = plantNames;

@@ -147,20 +147,30 @@ function checkReferences(data: BackupData): void {
   const roomIds = ids(data.rooms);
   const plantIds = ids(data.plants);
   const taskIds = ids(data.tasks);
-  const infestationIds = ids(data.infestations);
   const taskKinds = new Set(data.tasks.map((task) => JSON.stringify([task.plantId, task.kind])));
 
+  // Une seule infestation ouverte par plante.
+  const open = data.infestations.filter((infestation) => infestation.closedOn === null);
+
+  // Une infestation ouverte sans tâche de soin ne serait jamais rappelée.
+  const infested = new Map(data.infestations.map((row) => [row.id, row.plantId]));
+  const treated = new Set(
+    data.tasks.filter((task) => task.kind === 'treatment').map((task) => task.plantId),
+  );
+
   const valid =
+    open.every((infestation) => treated.has(infestation.plantId)) &&
+    data.infestations.every((infestation) => infestation.pest.trim() !== '') &&
+    data.events.every(
+      (event) =>
+        event.infestationId === null || infested.get(event.infestationId) === event.plantId,
+    ) &&
+    new Set(open.map((infestation) => infestation.plantId)).size === open.length &&
     data.plants.every((plant) => plant.roomId === null || roomIds.has(plant.roomId)) &&
     data.tasks.every((task) => plantIds.has(task.plantId)) &&
     taskKinds.size === data.tasks.length &&
     data.infestations.every((infestation) => plantIds.has(infestation.plantId)) &&
-    data.events.every(
-      (event) =>
-        plantIds.has(event.plantId) &&
-        taskIds.has(event.taskId) &&
-        (event.infestationId === null || infestationIds.has(event.infestationId)),
-    );
+    data.events.every((event) => plantIds.has(event.plantId) && taskIds.has(event.taskId));
   if (!valid) throw new BackupError(damaged);
 }
 

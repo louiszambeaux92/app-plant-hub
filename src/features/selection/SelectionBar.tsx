@@ -4,6 +4,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 import { context, db } from '@/db/client';
 import {
   feedPlants,
+  openInfestations,
   setFertilizers,
   setWateringIntervals,
   waterPlants,
@@ -41,8 +42,10 @@ export function SelectionBar({ ids, onSelectAll, onDone }: Props) {
     const today = toDay(new Date());
     if (chosen.kind === 'watering') {
       setWateringIntervals(db, context, ids, chosen.intervalDays, today);
-    } else {
+    } else if (chosen.kind === 'fertilizer') {
       setFertilizers(db, context, ids, chosen.intervalDays, today);
+    } else {
+      openInfestations(db, context, ids, chosen.report, today);
     }
     setSetting(null);
     onDone();
@@ -68,6 +71,12 @@ export function SelectionBar({ ids, onSelectAll, onDone }: Props) {
           size="small"
           variant="secondary"
           onPress={() => setSetting('fertilizer')}
+        />
+        <Button
+          label="Nuisible"
+          size="small"
+          variant="secondary"
+          onPress={() => setSetting('pest')}
         />
       </View>
       {setting && (

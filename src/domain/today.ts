@@ -7,6 +7,8 @@ export interface DueCandidate {
   roomId: string | null;
   /** null : aucun rappel. */
   nextDue: Day | null;
+  /** Prochain contrôle d'une infestation ouverte ; absent ou null : rien à traiter. */
+  treatmentNextDue?: Day | null;
 }
 
 /** Plantes à voir d'une pièce ; roomId null : sans pièce. */
@@ -18,6 +20,12 @@ export interface DueGroup<P extends DueCandidate> {
 /** Vrai si l'échéance est passée ou tombe aujourd'hui. Les jours AAAA-MM-JJ se comparent comme du texte. */
 export function isDue(nextDue: Day | null, today: Day): boolean {
   return nextDue !== null && nextDue <= today;
+}
+
+/** Échéance la plus ancienne d'une plante, arrosage et soin confondus ; null : aucune. */
+function earliestDue({ nextDue, treatmentNextDue = null }: DueCandidate): Day | null {
+  if (nextDue === null) return treatmentNextDue;
+  return treatmentNextDue !== null && treatmentNextDue < nextDue ? treatmentNextDue : nextDue;
 }
 
 /**
@@ -32,7 +40,7 @@ export function groupDueByRoom<P extends DueCandidate>(
   const known = new Set(roomOrder);
   const byRoom = new Map<string | null, P[]>();
   for (const plant of plants) {
-    if (!isDue(plant.nextDue, today)) continue;
+    if (!isDue(earliestDue(plant), today)) continue;
     // Une pièce inconnue (supprimée entre deux lectures) compte comme « sans pièce ».
     const roomId = plant.roomId !== null && known.has(plant.roomId) ? plant.roomId : null;
     byRoom.set(roomId, [...(byRoom.get(roomId) ?? []), plant]);
@@ -40,7 +48,7 @@ export function groupDueByRoom<P extends DueCandidate>(
 
   // Ici, toutes les échéances sont renseignées.
   const byOldestDue = (a: P, b: P) => {
-    const [left, right] = [a.nextDue ?? '', b.nextDue ?? ''];
+    const [left, right] = [earliestDue(a) ?? '', earliestDue(b) ?? ''];
     if (left !== right) return left < right ? -1 : 1;
     return compareNames(a.name, b.name);
   };
@@ -53,9 +61,10 @@ export function groupDueByRoom<P extends DueCandidate>(
 
 /** Prochaine échéance à venir après aujourd'hui, pour le tableau vide ; null s'il n'y en a pas. */
 export function nextUpcomingDue(plants: DueCandidate[], today: Day): Day | null {
-  return plants.reduce<Day | null>(
-    (next, { nextDue }) =>
-      nextDue !== null && nextDue > today && (next === null || nextDue < next) ? nextDue : next,
-    null,
-  );
+  return plants
+    .flatMap(({ nextDue, treatmentNextDue = null }) => [nextDue, treatmentNextDue])
+    .reduce<Day | null>(
+      (next, due) => (due !== null && due > today && (next === null || due < next) ? due : next),
+      null,
+    );
 }

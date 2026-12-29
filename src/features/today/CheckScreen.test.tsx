@@ -6,6 +6,7 @@ import CheckScreen from '@/app/plants/[id]/check';
 import { listHistory } from '@/db/care-repository';
 import { context, db } from '@/db/client';
 import { setFertilizer } from '@/db/fertilizer-repository';
+import { openInfestation } from '@/db/infestation-repository';
 import { createPlant, getPlant } from '@/db/plant-repository';
 import { createRoom } from '@/db/room-repository';
 import { plants, rooms } from '@/db/schema';
@@ -14,8 +15,13 @@ import { UNDO_DELAY_MS, UndoProvider } from '@/features/undo/UndoProvider';
 
 // Écran testé ici : tout fichier de src/app devient une route.
 jest.mock('@/db/client', () => jest.requireActual('@/db/test-database').createTestDatabase());
+// La base de test ne signale pas ses changements : notify() le fait à sa place.
+const mockListeners = new Set<(event: { tableName: string }) => void>();
 jest.mock('expo-sqlite', () => ({
-  addDatabaseChangeListener: () => ({ remove: () => undefined }),
+  addDatabaseChangeListener: (listener: (event: { tableName: string }) => void) => {
+    mockListeners.add(listener);
+    return { remove: () => mockListeners.delete(listener) };
+  },
 }));
 let mockId = '';
 jest.mock('expo-router', () => ({
@@ -117,6 +123,46 @@ it('ouvre la modification de la plante', async () => {
     pathname: '/plants/[id]/edit',
     params: { id: mockId },
   });
+});
+
+it('garde l’écran ouvert tant que l’arrosage ou le soin reste à noter', async () => {
+  openInfestation(db, context, mockId, { pest: 'thrips', intervalDays: 7 }, today);
+  await renderScreen();
+  await fireEvent.press(screen.getByText('Arrosée'));
+  expect(router.back).not.toHaveBeenCalled();
+  expect(screen.queryByText('Arrosée')).toBeNull();
+
+  await fireEvent.press(screen.getByText('Traitement fait'));
+  expect(getPlant(db, mockId)).toMatchObject({ lastWateredOn: today, lastTreatedOn: today });
+  expect(router.back).toHaveBeenCalledTimes(1);
+});
+
+it('« Plus tard » reporte le soin sans toucher à l’arrosage', async () => {
+  openInfestation(db, context, mockId, { pest: 'thrips', intervalDays: 7 }, today);
+  await renderScreen();
+  await fireEvent.press(screen.getByText('Plus tard'));
+  expect(getPlant(db, mockId)).toMatchObject({
+    nextDue: today,
+    treatmentNextDue: addDays(today, 1),
+  });
+  expect(screen.queryByText('Plus tard')).toBeNull();
+  expect(router.back).not.toHaveBeenCalled();
+});
+
+it('signale un nuisible sans quitter l’écran, et propose alors le soin', async () => {
+  await renderScreen();
+  await fireEvent.press(screen.getByText('Signaler un nuisible'));
+  await fireEvent.press(screen.getByText('Thrips'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Signaler' }));
+  await act(async () => {
+    mockListeners.forEach((listener) => listener({ tableName: 'infestations' }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+
+  expect(getPlant(db, mockId)).toMatchObject({ pest: 'thrips', treatmentNextDue: today });
+  expect(screen.getByText('Traitement fait')).toBeTruthy();
+  expect(screen.queryByText('Signaler un nuisible')).toBeNull();
+  expect(router.back).not.toHaveBeenCalled();
 });
 
 it('note l’arrosage avec engrais quand il est prévu', async () => {

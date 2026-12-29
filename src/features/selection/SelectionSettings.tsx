@@ -1,9 +1,11 @@
-import { useState } from 'react';
-import { Modal, ScrollView, StyleSheet, Text } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useState, type ReactNode } from 'react';
+import { StyleSheet, Text } from 'react-native';
 
+import type { InfestationReport } from '@/db/infestation-repository';
 import { defaultFertilizerInterval, presetFertilizerIntervals } from '@/domain/fertilizer';
 import { fertilizerChoiceOf } from '@/features/fertilizer/fertilizer-form';
+import { emptyPestForm, readPestForm } from '@/features/pests/pest-form';
+import { PestFields } from '@/features/pests/PestFields';
 import {
   intervalDaysOf,
   maxIntervalDays,
@@ -13,13 +15,15 @@ import { IntervalPicker } from '@/features/plants/IntervalPicker';
 import { hasTypedText, presetIntervals } from '@/features/plants/plant-form';
 import { Button } from '@/ui/Button';
 import { Field } from '@/ui/Field';
-import { Screen } from '@/ui/Screen';
+import { Sheet } from '@/ui/Sheet';
 import { colors } from '@/ui/theme';
 
 import { formatPlantCount } from './messages';
 
 export type Setting =
-  { kind: 'watering'; intervalDays: number | null } | { kind: 'fertilizer'; intervalDays: number };
+  | { kind: 'watering'; intervalDays: number | null }
+  | { kind: 'fertilizer'; intervalDays: number }
+  | { kind: 'pest'; report: InfestationReport };
 
 interface Props {
   kind: Setting['kind'];
@@ -45,7 +49,19 @@ const texts = {
 };
 
 /** Saisie d'un réglage commun aux plantes choisies, avec un récapitulatif avant d'appliquer. */
-export function SelectionSettings({ kind, count, onApply, onCancel }: Props) {
+export function SelectionSettings({ kind, ...props }: Props) {
+  if (kind === 'pest') return <PestSetting {...props} />;
+  return <IntervalSetting kind={kind} {...props} />;
+}
+
+type SettingProps = Omit<Props, 'kind'>;
+
+function IntervalSetting({
+  kind,
+  count,
+  onApply,
+  onCancel,
+}: SettingProps & { kind: keyof typeof texts }) {
   const [value, setValue] = useState<IntervalChoice>(() =>
     kind === 'watering'
       ? { kind: 'preset', days: presetIntervals[0] }
@@ -65,35 +81,78 @@ export function SelectionSettings({ kind, count, onApply, onCancel }: Props) {
   };
 
   return (
-    <Modal animationType="slide" onRequestClose={onCancel}>
-      {/* Un Modal est hors de l'arbre de l'application : il lui faut ses propres zones sûres. */}
-      <SafeAreaProvider>
-        <Screen title={title} back={{ label: 'Retour', onPress: onCancel }}>
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-            <Field label={label} error={error}>
-              <IntervalPicker
-                value={value}
-                onChange={setValue}
-                invalid={Boolean(error)}
-                presets={kind === 'watering' ? presetIntervals : presetFertilizerIntervals}
-                allowNone={kind === 'watering'}
-                customLabel={custom}
-              />
-            </Field>
-            <Text style={styles.effect}>{effect}</Text>
-            <Button
-              label={`Appliquer à ${formatPlantCount(count)}`}
-              onPress={apply}
-              disabled={days === undefined}
-            />
-          </ScrollView>
-        </Screen>
-      </SafeAreaProvider>
-    </Modal>
+    <SelectionSheet
+      title={title}
+      effect={effect}
+      count={count}
+      disabled={days === undefined}
+      onApply={apply}
+      onCancel={onCancel}
+    >
+      <Field label={label} error={error}>
+        <IntervalPicker
+          value={value}
+          onChange={setValue}
+          invalid={Boolean(error)}
+          presets={kind === 'watering' ? presetIntervals : presetFertilizerIntervals}
+          allowNone={kind === 'watering'}
+          customLabel={custom}
+        />
+      </Field>
+    </SelectionSheet>
+  );
+}
+
+function PestSetting({ count, onApply, onCancel }: SettingProps) {
+  const [form, setForm] = useState(emptyPestForm);
+  const report = readPestForm(form);
+  return (
+    <SelectionSheet
+      title="Nuisible"
+      effect="Les plantes qui ont déjà une infestation en cours sont laissées telles quelles. Chaque infestation se clôture séparément."
+      count={count}
+      disabled={!report}
+      onApply={() => report && onApply({ kind: 'pest', report })}
+      onCancel={onCancel}
+    >
+      <PestFields value={form} onChange={setForm} />
+    </SelectionSheet>
+  );
+}
+
+interface SheetProps {
+  title: string;
+  /** Ce que l'application du réglage va changer. */
+  effect: string;
+  count: number;
+  disabled: boolean;
+  onApply: () => void;
+  onCancel: () => void;
+  children: ReactNode;
+}
+
+function SelectionSheet({
+  title,
+  effect,
+  count,
+  disabled,
+  onApply,
+  onCancel,
+  children,
+}: SheetProps) {
+  return (
+    <Sheet title={title} onClose={onCancel}>
+      {children}
+      <Text style={styles.effect}>{effect}</Text>
+      <Button
+        label={`Appliquer à ${formatPlantCount(count)}`}
+        onPress={onApply}
+        disabled={disabled}
+      />
+    </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 20, paddingBottom: 24 },
   effect: { fontSize: 15, color: colors.muted },
 });

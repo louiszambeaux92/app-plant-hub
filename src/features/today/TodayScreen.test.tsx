@@ -3,8 +3,9 @@ import { router } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import TodayScreen from '@/app/(tabs)/index';
-import { listHistory, recordAction } from '@/db/care-repository';
+import { listHistory, recordAction, undoLastAction } from '@/db/care-repository';
 import { context, db } from '@/db/client';
+import { openInfestation } from '@/db/infestation-repository';
 import { createPlant, getPlant, type NewPlant } from '@/db/plant-repository';
 import { createRoom } from '@/db/room-repository';
 import { plants, rooms } from '@/db/schema';
@@ -13,8 +14,13 @@ import { UndoProvider } from '@/features/undo/UndoProvider';
 
 // Écran testé ici : tout fichier de src/app devient une route.
 jest.mock('@/db/client', () => jest.requireActual('@/db/test-database').createTestDatabase());
+// La base de test ne signale pas ses changements : un test peut le faire à sa place.
+const mockListeners = new Set<(event: { tableName: string }) => void>();
 jest.mock('expo-sqlite', () => ({
-  addDatabaseChangeListener: () => ({ remove: () => undefined }),
+  addDatabaseChangeListener: (listener: (event: { tableName: string }) => void) => {
+    mockListeners.add(listener);
+    return { remove: () => mockListeners.delete(listener) };
+  },
 }));
 let mockParams: { tournee?: string } = {};
 jest.mock('expo-router', () => ({
@@ -343,6 +349,95 @@ it('n’ouvre pas de tournée quand plus aucune plante n’est à voir', async (
   await renderScreen();
   expect(screen.getByText('Tout le monde est à jour.')).toBeTruthy();
   expect(screen.queryByText('Terminer')).toBeNull();
+});
+
+describe('soin', () => {
+  const report = { pest: 'thrips', intervalDays: 7 };
+  const infest = (name: string, plant: Partial<NewPlant> = {}) => {
+    const id = add({ name, ...plant });
+    openInfestation(db, context, id, report, today);
+    return id;
+  };
+
+  it('montre une plante à traiter sans arrosage prévu, et la filtre', async () => {
+    infest('Monstera', { lastWateredDaysAgo: 0 });
+    add({ name: 'Pothos' });
+    await renderScreen();
+    expect(screen.getByLabelText('Monstera, Soin : thrips')).toBeTruthy();
+    await fireEvent.press(screen.getByText('🐞 Soin 1'));
+    expect(screen.queryByText('Pothos')).toBeNull();
+  });
+
+  it('ne passe à la suite qu’une fois l’arrosage et le soin notés', async () => {
+    const id = infest('Monstera');
+    await renderScreen();
+    await fireEvent.press(screen.getByText('Commencer mes vérifications'));
+    const finish = () => screen.getByRole('button', { name: 'Terminer' });
+
+    await fireEvent.press(screen.getByLabelText('Monstera : arrosée'));
+    expect(finish()).toBeDisabled();
+    await fireEvent.press(screen.getByLabelText('Monstera : traitement fait'));
+    expect(finish()).toBeEnabled();
+    expect(getPlant(db, id)).toMatchObject({ lastTreatedOn: today });
+
+    await fireEvent.press(screen.getByLabelText('Monstera : traitement fait'));
+    expect(getPlant(db, id)).toMatchObject({ lastTreatedOn: null, treatmentNextDue: today });
+  });
+
+  it('ne propose pas les boutons d’arrosage pour un soin seul, et le résume', async () => {
+    const id = infest('Monstera', { lastWateredDaysAgo: 0 });
+    await renderScreen();
+    await fireEvent.press(screen.getByText('Commencer mes vérifications'));
+    expect(screen.queryByLabelText('Monstera : arrosée')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Monstera : soin plus tard'));
+    expect(getPlant(db, id)?.treatmentNextDue).toBe(addDays(today, 1));
+    await fireEvent.press(screen.getByText('Terminer'));
+    expect(screen.getByText('1 soin à demain.')).toBeTruthy();
+  });
+
+  it('retire la marque d’un soin annulé ailleurs, et le note de nouveau', async () => {
+    const id = infest('Monstera');
+    await renderScreen();
+    await fireEvent.press(screen.getByText('Commencer mes vérifications'));
+    await fireEvent.press(screen.getByLabelText('Monstera : traitement fait'));
+    undoLastAction(db, context, getPlant(db, id)?.treatmentTaskId ?? '');
+
+    await fireEvent.press(screen.getByLabelText('Monstera : traitement fait'));
+    expect(getPlant(db, id)?.lastTreatedOn).toBe(today);
+  });
+
+  it('signale un nuisible pendant la tournée et ajoute son soin à noter', async () => {
+    const id = add({ name: 'Monstera' });
+    await renderScreen();
+    await fireEvent.press(screen.getByText('Commencer mes vérifications'));
+    await fireEvent.press(screen.getByLabelText('Monstera : arrosée'));
+    await fireEvent.press(screen.getByLabelText('Monstera : signaler un nuisible'));
+    await fireEvent.press(screen.getByText('Thrips'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Signaler' }));
+    await act(async () => {
+      mockListeners.forEach((listener) => listener({ tableName: 'infestations' }));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(getPlant(db, id)).toMatchObject({ pest: 'thrips' });
+    expect(screen.getByRole('button', { name: 'Terminer' })).toBeDisabled();
+    await fireEvent.press(screen.getByLabelText('Monstera : traitement fait'));
+    expect(screen.getByRole('button', { name: 'Terminer' })).toBeEnabled();
+  });
+
+  it('signale un nuisible sur toute la sélection', async () => {
+    const monstera = add({ name: 'Monstera' });
+    const pothos = add({ name: 'Pothos' });
+    await renderScreen();
+    await fireEvent(screen.getByLabelText(/^Pothos, /), 'longPress');
+    await fireEvent.press(screen.getByText('Tout sélectionner'));
+    await fireEvent.press(screen.getByText('Nuisible'));
+    await fireEvent.press(screen.getByText('Cochenilles'));
+    await fireEvent.press(screen.getByText('Appliquer à 2 plantes'));
+    for (const id of [monstera, pothos]) {
+      expect(getPlant(db, id)).toMatchObject({ pest: 'cochenilles', treatmentNextDue: today });
+    }
+  });
 });
 
 describe('engrais', () => {

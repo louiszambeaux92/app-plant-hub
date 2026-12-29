@@ -11,7 +11,7 @@ import { addDays, type Day } from '../domain/dates';
 import { speciesMatchesSearch, type SpeciesChoice } from '../domain/catalog';
 import { compareNames, matchesSearch, requireName } from '../domain/text';
 import { setFertilizer, type FertilizerSettings } from './fertilizer-repository';
-import { events, plants, tasks } from './schema';
+import { events, infestations, plants, tasks } from './schema';
 import type { Context, Database } from './types';
 
 export interface NewPlant {
@@ -48,6 +48,13 @@ export interface PlantSummary {
   fertilizerActive: boolean | null;
   fertilizerNextDue: Day | null;
   lastFertilizedOn: Day | null;
+  /** Nuisible de l'infestation ouverte ; null : aucune. */
+  pest: string | null;
+  treatmentTaskId: string | null;
+  /** Rythme de contrôle et prochain contrôle ; sans effet hors infestation. */
+  treatmentIntervalDays: number | null;
+  treatmentNextDue: Day | null;
+  lastTreatedOn: Day | null;
 }
 
 /** Toutes, sans pièce, ou une pièce donnée. */
@@ -255,6 +262,7 @@ const lastEventDay = (types: ActionType[]) =>
 /** Requête des plantes avec leur rythme et leurs dernières dates, à exécuter ou à observer. */
 export function selectPlantSummaries(db: Database, condition?: SQL) {
   const fertilizing = alias(tasks, 'fertilizing');
+  const treatment = alias(tasks, 'treatment');
   return db
     .select({
       id: plants.id,
@@ -272,6 +280,12 @@ export function selectPlantSummaries(db: Database, condition?: SQL) {
       fertilizerNextDue: fertilizing.nextDue,
       lastFertilizedOn: sql<Day | null>`(select max(${events.day}) from ${events}
         where ${events.taskId} = ${fertilizing.id} and ${events.type} = 'fertilized')`,
+      pest: infestations.pest,
+      treatmentTaskId: treatment.id,
+      treatmentIntervalDays: treatment.intervalDays,
+      treatmentNextDue: treatment.nextDue,
+      lastTreatedOn: sql<Day | null>`(select max(${events.day}) from ${events}
+        where ${events.infestationId} = ${infestations.id} and ${events.type} = 'treated')`,
     })
     .from(plants)
     .leftJoin(tasks, and(eq(tasks.plantId, plants.id), eq(tasks.kind, 'watering')))
@@ -279,6 +293,8 @@ export function selectPlantSummaries(db: Database, condition?: SQL) {
       fertilizing,
       and(eq(fertilizing.plantId, plants.id), eq(fertilizing.kind, 'fertilizing')),
     )
+    .leftJoin(treatment, and(eq(treatment.plantId, plants.id), eq(treatment.kind, 'treatment')))
+    .leftJoin(infestations, and(eq(infestations.plantId, plants.id), isNull(infestations.closedOn)))
     .where(and(isNull(plants.archivedAt), condition));
 }
 
