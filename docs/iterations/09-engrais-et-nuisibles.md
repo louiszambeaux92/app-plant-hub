@@ -18,7 +18,7 @@ Suivre l'engrais (US7) comme un « arrosage avec engrais », suivre les infestat
 | 6   | Vérification et tournée | Noter en un geste, avec annulation                                                                                                                        |
 | 7   | Historique et rappels   | Les traitements affichent le nuisible. La notification quotidienne compte aussi les plantes à traiter                                                     |
 
-**Reporté (au backlog) :** pause générale de l'engrais, zones dans une pièce, dosage et type d'engrais. Les notes restent en V1.1, les photos d'une infestation vont au backlog, les icônes en SVG à l'itération 11.
+**Reporté (au backlog) :** pause générale de l'engrais, zones dans une pièce, dosage et type d'engrais. Les notes restent en V1.1, les photos d'une infestation vont au backlog, les icônes en SVG à l’itération 10.
 
 ## Règles
 
