@@ -6,9 +6,12 @@ import { plants, rooms } from './schema';
 import { useDatabaseQuery } from './use-database-query';
 
 const mockListeners = new Set<(event: { tableName: string }) => void>();
+/** Joué à l’abonnement, pour placer une écriture à cet instant précis. */
+let mockOnSubscribe: (() => void) | undefined;
 jest.mock('expo-sqlite', () => ({
   addDatabaseChangeListener: (listener: (event: { tableName: string }) => void) => {
     mockListeners.add(listener);
+    mockOnSubscribe?.();
     return { remove: () => mockListeners.delete(listener) };
   },
 }));
@@ -37,6 +40,7 @@ beforeEach(() => {
   reads = 0;
   value = 'a';
   mockListeners.clear();
+  mockOnSubscribe = undefined;
 });
 
 it('relit une seule fois pour plusieurs lignes d’une table observée', async () => {
@@ -58,9 +62,12 @@ it('ignore les tables non observées', async () => {
 });
 
 it('voit une écriture faite entre le premier rendu et l’abonnement', async () => {
-  await render(<Probe param="" />);
   // Aucun signal reçu : seule la relecture qui suit l'abonnement peut la voir.
-  value = 'b';
+  // Écrire après `render` serait instable : la relecture différée peut déjà être passée.
+  mockOnSubscribe = () => {
+    value = 'b';
+  };
+  await render(<Probe param="" />);
   await notify();
   expect(screen.getByText('b')).toBeTruthy();
 });
