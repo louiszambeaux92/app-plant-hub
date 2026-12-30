@@ -24,9 +24,22 @@ type Props = Omit<PressableProps, 'children' | 'style'> & {
   variant?: keyof typeof variants;
   /** Icône devant le libellé. */
   icon?: IconName;
+  /** Action secondaire, côte à côte avec une autre : petite, et de la hauteur de la rangée. */
+  paired?: boolean;
+  /** L'action principale d'un écran qui en propose plusieurs. */
+  prominent?: boolean;
 };
 
-export function Button({ label, icon, size = 'large', variant = 'primary', ...props }: Props) {
+export function Button(allProps: Props) {
+  const {
+    label,
+    icon,
+    size = 'large',
+    variant = 'primary',
+    paired,
+    prominent,
+    ...props
+  } = allProps;
   const { background, color } = variants[variant];
   return (
     // Les props passent avant le style : Link (asChild) transmet un style vide qui l'écraserait.
@@ -37,12 +50,21 @@ export function Button({ label, icon, size = 'large', variant = 'primary', ...pr
         styles.button,
         { backgroundColor: background },
         size === 'small' && styles.small,
+        paired && styles.paired,
+        prominent && styles.prominent,
         props.disabled && styles.disabled,
       ]}
     >
       <View style={styles.content}>
         {icon && <Icon name={icon} size={size === 'small' ? 18 : 20} color={color} />}
-        <Text style={[styles.label, { color }, size === 'small' && styles.smallLabel]}>
+        <Text
+          style={[
+            styles.label,
+            { color },
+            size === 'small' && styles.smallLabel,
+            prominent && styles.prominentLabel,
+          ]}
+        >
           {label}
         </Text>
       </View>
@@ -61,8 +83,11 @@ const styles = StyleSheet.create({
   },
   // 44 px au moins : taille minimale conseillée pour une cible tactile.
   small: { minHeight: 44, paddingHorizontal: spacing.l, paddingVertical: spacing.s },
+  paired: { flexGrow: 1, paddingHorizontal: spacing.s },
+  prominent: { minHeight: 64 },
   disabled: { opacity: 0.4 },
   content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.s },
   label: { flexShrink: 1, fontFamily: fonts.semibold, fontSize: 16, textAlign: 'center' },
   smallLabel: { fontSize: 14 },
+  prominentLabel: { fontSize: 18 },
 });

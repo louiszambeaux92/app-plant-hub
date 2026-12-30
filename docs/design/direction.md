@@ -9,7 +9,7 @@ Choisie par Louis à l'étape 2 de l'itération 10. Sources dans `maquettes/dire
 | Base | Piste A « Serre » : en-tête vert profond, feuille blanche arrondie, police Poppins |
 | Navigation | Barre flottante à icônes et libellés |
 | Ajout | Bouton « Ajouter » dans l'en-tête, à côté du titre : il ne se rattache à aucune pièce |
-| Fiche | Un bouton principal « Arrosée », « Avec engrais » et « Nuisible » secondaires, puis les informations |
+| Fiche | Un bouton principal « Noter un arrosage », « Noter avec engrais » et « Signaler un nuisible » secondaires, puis les informations. Un bouton d’action commence par un verbe |
 | Photo de la fiche | Pleine largeur au format 3:4, quitte à recadrer les photos horizontales |
 | Soins | Arrosage bleu, engrais ambre, nuisible corail, chacun avec son icône |
 | Avatar | Petit, posé sur le bord de l’en-tête de « Aujourd’hui », et plus grand sur l’écran « Tout est à jour » |

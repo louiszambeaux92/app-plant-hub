@@ -4,7 +4,7 @@ import type { HistoryEntry } from '@/db/care-repository';
 import type { Infestation } from '@/db/infestation-repository';
 import type { Day } from '@/domain/dates';
 import { Button } from '@/ui/Button';
-import { colors } from '@/ui/theme';
+import { colors, fonts } from '@/ui/theme';
 
 import { formatAction, formatDay } from './format';
 
@@ -86,7 +86,7 @@ export function HistoryList({ entries, infestations, today, onUndo }: Props) {
                 label="Annuler"
                 accessibilityLabel={`Annuler : ${label}, ${when.toLowerCase()}`}
                 size="small"
-                variant="secondary"
+                variant="soft"
                 onPress={() => onUndo(undo)}
               />
             )}
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
   list: { gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
   text: { flex: 1 },
-  action: { fontSize: 16, fontWeight: '700', color: colors.text },
-  day: { fontSize: 14, color: colors.muted },
-  empty: { fontSize: 15, color: colors.muted },
+  action: { fontFamily: fonts.semibold, fontSize: 14, color: colors.text },
+  day: { fontFamily: fonts.regular, fontSize: 13, color: colors.muted },
+  empty: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted },
 });

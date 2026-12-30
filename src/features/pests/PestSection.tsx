@@ -3,7 +3,7 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { recordAction } from '@/db/care-repository';
 import { context, db } from '@/db/client';
-import { closeInfestation, openInfestation, setControlInterval } from '@/db/infestation-repository';
+import { closeInfestation, setControlInterval } from '@/db/infestation-repository';
 import type { PlantSummary } from '@/db/plant-repository';
 import { toDay, type Day } from '@/domain/dates';
 import { formatPest } from '@/domain/pests';
@@ -12,19 +12,17 @@ import { intervalDaysOf, type IntervalChoice } from '@/features/plants/day-choic
 import { actionMessage } from '@/features/today/messages';
 import { useAnnounceUndo } from '@/features/undo/UndoProvider';
 import { Button } from '@/ui/Button';
-import { colors } from '@/ui/theme';
+import { Card, cardText } from '@/ui/Card';
+import { spacing } from '@/ui/theme';
 
 import { ControlIntervalField } from './ControlIntervalField';
-import { controlChoiceOf, emptyPestForm, readPestForm, type PestFormValues } from './pest-form';
-import { PestFields } from './PestFields';
+import { controlChoiceOf } from './pest-form';
 
 /** « de cochenilles », « d’acariens ». */
 const of = (pest: string) => (/^[aàâeéèêiîoôuùûh]/i.test(pest) ? `d’${pest}` : `de ${pest}`);
 
-/** Carte « Nuisibles » de la fiche : signaler, noter un traitement, clôturer. */
+/** Carte « Nuisibles » de la fiche : noter un traitement, clôturer. */
 export function PestSection({ plant, today }: { plant: PlantSummary; today: Day }) {
-  // null : formulaire fermé.
-  const [form, setForm] = useState<PestFormValues | null>(null);
   const [rhythm, setRhythm] = useState<IntervalChoice | null>(null);
   const announce = useAnnounceUndo();
   // Un second appui avant la relecture de la base noterait deux traitements.
@@ -34,13 +32,6 @@ export function PestSection({ plant, today }: { plant: PlantSummary; today: Day 
     treating.current = false;
   }, [lastTreatedOn]);
   const treatedToday = lastTreatedOn === today;
-
-  const report = form ? readPestForm(form) : undefined;
-  const save = () => {
-    if (!report) return;
-    openInfestation(db, context, plant.id, report, toDay(new Date()));
-    setForm(null);
-  };
 
   const treat = () => {
     if (!plant.treatmentTaskId || treating.current) return;
@@ -73,34 +64,13 @@ export function PestSection({ plant, today }: { plant: PlantSummary; today: Day 
   };
 
   return (
-    <View style={styles.card}>
-      <Text accessibilityRole="header" style={styles.title}>
-        Nuisibles
-      </Text>
+    <Card title="Nuisibles" kind="pest">
       {pest === null ? (
-        <>
-          <Text style={styles.detail}>Aucune infestation en cours</Text>
-          {form ? (
-            <View style={styles.form}>
-              <PestFields value={form} onChange={setForm} />
-              <Button label="Signaler" disabled={!report} onPress={save} />
-              <Button label="Annuler" variant="secondary" onPress={() => setForm(null)} />
-            </View>
-          ) : (
-            <View style={styles.actions}>
-              <Button
-                label="Signaler un nuisible"
-                size="small"
-                variant="secondary"
-                onPress={() => setForm(emptyPestForm)}
-              />
-            </View>
-          )}
-        </>
+        <Text style={cardText.detail}>Aucune infestation en cours</Text>
       ) : (
         <>
-          <Text style={styles.pest}>{formatPest(pest)}</Text>
-          <Text style={styles.detail}>
+          <Text style={cardText.strong}>{formatPest(pest)}</Text>
+          <Text style={cardText.detail}>
             Contrôle{' '}
             {plant.treatmentIntervalDays === 1
               ? 'tous les jours'
@@ -108,7 +78,7 @@ export function PestSection({ plant, today }: { plant: PlantSummary; today: Day 
             · {formatNextDue(plant.treatmentNextDue, today).toLowerCase()}
           </Text>
           {lastTreatedOn && (
-            <Text style={styles.detail}>
+            <Text style={cardText.detail}>
               Dernier traitement : {formatDay(lastTreatedOn, today).toLowerCase()}
             </Text>
           )}
@@ -116,12 +86,12 @@ export function PestSection({ plant, today }: { plant: PlantSummary; today: Day 
             <View style={styles.form}>
               <ControlIntervalField value={rhythm} onChange={setRhythm} />
               <Button label="Enregistrer" disabled={newDays == null} onPress={saveRhythm} />
-              <Button label="Annuler" variant="secondary" onPress={() => setRhythm(null)} />
+              <Button label="Annuler" variant="soft" onPress={() => setRhythm(null)} />
             </View>
           ) : (
             <View style={styles.actions}>
               <Button
-                label={treatedToday ? '✓ Traitement fait' : 'Traitement fait'}
+                label={treatedToday ? '✓ Traitement noté aujourd’hui' : 'Noter un traitement'}
                 size="small"
                 disabled={treatedToday}
                 onPress={treat}
@@ -129,28 +99,24 @@ export function PestSection({ plant, today }: { plant: PlantSummary; today: Day 
               <Button
                 label="C’est réglé"
                 size="small"
-                variant="secondary"
+                variant="soft"
                 onPress={() => confirmClose(pest)}
               />
               <Button
                 label="Modifier le contrôle"
                 size="small"
-                variant="secondary"
+                variant="soft"
                 onPress={() => setRhythm(controlChoiceOf(plant.treatmentIntervalDays ?? 7))}
               />
             </View>
           )}
         </>
       )}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { gap: 4, padding: 16, borderWidth: 2, borderColor: colors.soft, borderRadius: 24 },
-  title: { fontSize: 18, fontWeight: '800', color: colors.text },
-  pest: { fontSize: 16, fontWeight: '800', color: colors.text },
-  detail: { fontSize: 15, color: colors.muted },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
-  form: { gap: 16, marginTop: 12 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s, marginTop: spacing.s },
+  form: { gap: spacing.l, marginTop: spacing.m },
 });
