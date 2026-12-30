@@ -27,7 +27,8 @@ const plant = {
 it('signale ce que la plante attend, et rien quand tout va bien', async () => {
   await render(<PlantCard today="2027-01-10" plant={plant} />);
   expect(screen.getByLabelText('Monstera')).toBeTruthy();
-  expect(screen.queryByText(/👁|🧪|🐞/)).toBeNull();
+  const hidden = { includeHiddenElements: true };
+  expect(screen.queryByTestId(/^icon-/, hidden)).toBeNull();
 
   await render(
     <PlantCard
@@ -44,6 +45,9 @@ it('signale ce que la plante attend, et rien quand tout va bien', async () => {
   expect(
     screen.getByLabelText('Monstera, à vérifier, engrais prévu, infestée : thrips'),
   ).toBeTruthy();
+  for (const icon of ['search', 'flask', 'bug']) {
+    expect(screen.getByTestId(`icon-${icon}`, hidden)).toBeTruthy();
+  }
 });
 
 it('affiche le nom et les dernières dates', async () => {

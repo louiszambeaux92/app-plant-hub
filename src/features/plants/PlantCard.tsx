@@ -8,6 +8,7 @@ import { isDue } from '@/domain/today';
 import { fertilizerStateOf } from '@/features/fertilizer/fertilizer-state';
 import { PlantPhoto } from '@/features/photos/PlantPhoto';
 import { SelectedMark } from '@/features/selection/SelectedMark';
+import { CareBadge, type CareKind } from '@/ui/CareBadge';
 import { colors } from '@/ui/theme';
 
 import { formatLast } from './format';
@@ -24,15 +25,14 @@ interface Props {
 /** Ce que la plante attend, avec la pastille et ce que lit le lecteur d'écran. */
 function statusOf(plant: PlantSummary, today: Day) {
   return [
-    isDue(plant.nextDue, today) && { icon: '👁', label: 'à vérifier', style: styles.due },
+    isDue(plant.nextDue, today) && { kind: 'due' as CareKind, label: 'à vérifier' },
     // Sans rappel d'arrosage, l'engrais n'est jamais proposé.
     plant.intervalDays !== null &&
       isFertilizerDue(fertilizerStateOf(plant), today) && {
-        icon: '🧪',
+        kind: 'feed' as CareKind,
         label: 'engrais prévu',
-        style: styles.feeding,
       },
-    plant.pest !== null && { icon: '🐞', label: `infestée : ${plant.pest}`, style: styles.pest },
+    plant.pest !== null && { kind: 'pest' as CareKind, label: `infestée : ${plant.pest}` },
   ].filter((status) => status !== false);
 }
 
@@ -44,10 +44,8 @@ export function PlantCard({ plant, today, selected, onSelect }: Props) {
     <>
       <PlantPhoto path={plant.photoPath} style={styles.photo}>
         <View style={styles.badges}>
-          {statuses.map(({ icon, label, style }) => (
-            <View key={label} style={[styles.badge, style]}>
-              <Text style={styles.badgeText}>{icon}</Text>
-            </View>
+          {statuses.map(({ kind, label }) => (
+            <CareBadge key={label} kind={kind} size={36} />
           ))}
         </View>
         {selecting && <SelectedMark selected={selected} />}
@@ -94,17 +92,4 @@ const styles = StyleSheet.create({
   name: { fontSize: 17, fontWeight: '800', color: colors.text },
   detail: { fontSize: 13, color: colors.muted },
   badges: { position: 'absolute', top: 8, right: 8, gap: 6 },
-  badge: {
-    width: 36,
-    height: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 3,
-    borderColor: colors.background,
-    borderRadius: 999,
-  },
-  due: { backgroundColor: colors.dueSoft },
-  feeding: { backgroundColor: colors.soft },
-  pest: { backgroundColor: colors.background, borderColor: colors.error },
-  badgeText: { fontSize: 16 },
 });

@@ -1,7 +1,7 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors } from './theme';
+import { colors, fonts } from './theme';
 
 /** Barre d'onglets en texte, l'onglet actif dans une pastille (maquettes « Main » et « Liste »). */
 export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
@@ -59,6 +59,6 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   focused: { backgroundColor: colors.primary },
-  label: { fontSize: 15, fontWeight: '800', color: colors.primary },
+  label: { fontFamily: fonts.semibold, fontSize: 14, color: colors.primary },
   focusedLabel: { color: colors.onPrimary },
 });

@@ -1,6 +1,12 @@
+import { Poppins_400Regular } from '@expo-google-fonts/poppins/400Regular';
+import { Poppins_600SemiBold } from '@expo-google-fonts/poppins/600SemiBold';
+import { Poppins_700Bold } from '@expo-google-fonts/poppins/700Bold';
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import { db } from '@/db/client';
@@ -10,8 +16,24 @@ import { UndoProvider } from '@/features/undo/UndoProvider';
 import { Screen } from '@/ui/Screen';
 import { colors } from '@/ui/theme';
 
+// L'écran de démarrage reste affiché le temps de charger la police.
+SplashScreen.preventAutoHideAsync();
+
 export default function RootLayout() {
   const { success, error } = useMigrations(db, migrations);
+  const [fontsLoaded, fontError] = useFonts({
+    Poppins_400Regular,
+    Poppins_600SemiBold,
+    Poppins_700Bold,
+  });
+  // En cas d'échec, l'application s'ouvre avec la police du système.
+  const fontsReady = fontsLoaded || fontError !== null;
+  const ready = fontsReady && (success || error !== undefined);
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) return null;
 
   if (error) {
     return (
@@ -26,8 +48,6 @@ export default function RootLayout() {
       </Screen>
     );
   }
-  if (!success) return null;
-
   return (
     <UndoProvider>
       {/* Fonds blancs : on impose des icônes sombres plutôt que de dépendre du réglage par défaut. */}

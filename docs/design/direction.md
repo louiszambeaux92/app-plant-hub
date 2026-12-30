@@ -35,7 +35,7 @@ Les maquettes fixent le style, pas la liste des fonctions : **tout ce que l’ap
 - fiche : historique et annulation, prochaine échéance, dernière vérification, réglages de l’engrais, actions d’une infestation en cours ;
 - « Aujourd’hui » : filtres « À voir », « Engrais » et « Soin », plusieurs pastilles sur une même carte, tournée, sélection multiple.
 
-## À trancher à l’étape 3
+## Choix de l’étape 3
 
-- **Icône et couleur de « à vérifier ».** Les maquettes montrent une goutte, qui dit « à arroser » alors que l’application demande d’aller voir sans imposer d’arroser.
-- **Couleur de « Faire la tournée ».** L’orange est proche du corail des nuisibles, et le cadrage réserve les couleurs vives aux soins.
+- **« À vérifier » :** une loupe, en violet (`#5B3FA0` sur `#ECE6FA`), pour se distinguer des trois soins.
+- **« Faire la tournée » :** bouton orange (`#B8481A`), seule exception à la règle des couleurs vives réservées aux soins.

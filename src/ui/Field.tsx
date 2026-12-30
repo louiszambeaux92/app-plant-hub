@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors } from './theme';
+import { colors, fonts } from './theme';
 
 /** Libellé, contenu et message d'erreur éventuel d'un champ de formulaire. */
 export function Field({
@@ -28,6 +28,6 @@ export function Field({
 
 const styles = StyleSheet.create({
   field: { gap: 8 },
-  label: { fontSize: 17, fontWeight: '800', color: colors.text },
-  error: { fontSize: 14, fontWeight: '700', color: colors.error },
+  label: { fontFamily: fonts.bold, fontSize: 16, color: colors.text },
+  error: { fontFamily: fonts.semibold, fontSize: 14, color: colors.error },
 });

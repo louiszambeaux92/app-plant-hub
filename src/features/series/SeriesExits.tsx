@@ -18,9 +18,9 @@ export function SeriesExits({ onNextRoom, onStop }: Props) {
     <View style={styles.group}>
       {onNextRoom && <Text style={styles.title}>Cette pièce est terminée ?</Text>}
       {onNextRoom && (
-        <Button label="Pièce suivante" icon="➡️" variant="soft" onPress={onNextRoom} />
+        <Button label="Pièce suivante" icon="arrowRight" variant="soft" onPress={onNextRoom} />
       )}
-      <Button label="Terminer les ajouts" icon="🏁" variant="soft" onPress={onStop} />
+      <Button label="Terminer les ajouts" icon="flag" variant="soft" onPress={onStop} />
     </View>
   );
 }

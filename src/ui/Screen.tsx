@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors } from './theme';
+import { colors, fonts } from './theme';
 
 interface Props {
   title: string;
@@ -35,7 +35,7 @@ export function Screen({ title, action, back, children }: Props) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, gap: 12, paddingHorizontal: 16, backgroundColor: colors.background },
-  back: { marginTop: 16, fontSize: 17, fontWeight: '800', color: colors.primary },
+  back: { marginTop: 16, fontFamily: fonts.semibold, fontSize: 16, color: colors.primary },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -43,5 +43,5 @@ const styles = StyleSheet.create({
     gap: 12,
     marginTop: 16,
   },
-  title: { flexShrink: 1, fontSize: 30, fontWeight: '800', color: colors.text },
+  title: { flexShrink: 1, fontFamily: fonts.bold, fontSize: 26, color: colors.text },
 });

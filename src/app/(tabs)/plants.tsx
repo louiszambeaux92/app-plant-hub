@@ -33,7 +33,7 @@ export default function PlantsScreen() {
   const inProgress = useSeriesInProgress();
   const resume = inProgress && (
     <Link href="/plants/series" asChild>
-      <Button label={resumeLabel(inProgress)} icon="▶️" variant="secondary" />
+      <Button label={resumeLabel(inProgress)} icon="play" variant="secondary" />
     </Link>
   );
 

@@ -1,6 +1,6 @@
 import { StyleSheet, TextInput } from 'react-native';
 
-import { colors } from './theme';
+import { colors, fonts, radius } from './theme';
 
 interface Props {
   value: string;
@@ -26,11 +26,12 @@ export function SearchField({ value, onChangeText, placeholder }: Props) {
 
 const styles = StyleSheet.create({
   input: {
-    borderWidth: 2,
+    borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 999,
+    borderRadius: radius.pill,
     paddingHorizontal: 18,
     paddingVertical: 10,
+    fontFamily: fonts.regular,
     fontSize: 16,
     color: colors.text,
   },
