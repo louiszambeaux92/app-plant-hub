@@ -1,5 +1,6 @@
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text } from 'react-native';
 
 import { db } from '@/db/client';
@@ -15,6 +16,7 @@ export default function RootLayout() {
   if (error) {
     return (
       <Screen title="Un problème est survenu">
+        <StatusBar style="dark" />
         <Text style={styles.text}>
           Vos plantes n’ont pas pu être chargées. Fermez l’application et rouvrez-la ; si le
           problème continue, une mise à jour le corrigera.
@@ -28,6 +30,8 @@ export default function RootLayout() {
 
   return (
     <UndoProvider>
+      {/* Fonds blancs : on impose des icônes sombres plutôt que de dépendre du réglage par défaut. */}
+      <StatusBar style="dark" />
       <RemindersBridge />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
