@@ -4,6 +4,7 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { colors } from '@/ui/theme';
 
+import { PhotoPlaceholder } from './PhotoPlaceholder';
 import { photoUri } from './photo-storage';
 
 interface Props {
@@ -15,14 +16,16 @@ interface Props {
   children?: ReactNode;
 }
 
-/** Photo d'une plante, ou un fond doux quand il n'y en a pas. Les enfants se posent par-dessus. */
+/** Photo d'une plante, ou un motif sur fond doux quand il n'y en a pas. Les enfants se posent par-dessus. */
 export function PlantPhoto({ path, uri, style, children }: Props) {
   const source = uri ?? (path ? photoUri(path) : undefined);
   return (
     <View style={[styles.frame, style]}>
-      {source && (
+      {source ? (
         // Décorative : le nom de la plante est lu à côté.
         <Image source={{ uri: source }} style={StyleSheet.absoluteFill} contentFit="cover" />
+      ) : (
+        <PhotoPlaceholder />
       )}
       {children}
     </View>

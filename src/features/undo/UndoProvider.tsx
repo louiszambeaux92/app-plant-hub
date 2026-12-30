@@ -1,16 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { undoEvents } from '@/db/care-repository';
 import { context, db } from '@/db/client';
+import { useTabBarSpace } from '@/ui/TabBar';
 import { UndoBanner } from '@/ui/UndoBanner';
 
 /** Durée d'affichage du bandeau d'annulation. */
 export const UNDO_DELAY_MS = 6000;
-
-/** Hauteur de la barre d'onglets, que le bandeau ne doit pas recouvrir. */
-const TAB_BAR_HEIGHT = 70;
 
 type Announce = (message: string, eventIds: string[]) => void;
 
@@ -32,7 +29,8 @@ interface Pending {
  */
 export function UndoProvider({ children }: { children: ReactNode }) {
   const [pending, setPending] = useState<Pending | null>(null);
-  const insets = useSafeAreaInsets();
+  // Le bandeau se pose au-dessus de la barre d'onglets.
+  const tabBarSpace = useTabBarSpace();
 
   useEffect(() => {
     if (!pending) return;
@@ -56,10 +54,7 @@ export function UndoProvider({ children }: { children: ReactNode }) {
     <UndoContext.Provider value={announce}>
       {children}
       {pending && (
-        <View
-          pointerEvents="box-none"
-          style={[styles.overlay, { bottom: insets.bottom + TAB_BAR_HEIGHT + 8 }]}
-        >
+        <View pointerEvents="box-none" style={[styles.overlay, { bottom: tabBarSpace + 8 }]}>
           <UndoBanner message={pending.message} onUndo={undo} />
         </View>
       )}

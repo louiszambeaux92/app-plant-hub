@@ -13,10 +13,9 @@ export const colors = {
   // Réservé à « Faire la tournée » : les autres couleurs vives désignent un soin.
   accent: '#B8481A',
   error: '#A3271C',
-  // Plantes à vérifier (violet) : texte, fond doux, bordure.
-  due: '#5B3FA0',
-  dueSoft: '#ECE6FA',
-  dueBorder: '#7B62BC',
+  // Plantes à vérifier (violet) : texte et fond doux.
+  due: '#5F5482',
+  dueSoft: '#EDEBF3',
   water: '#14568F',
   waterSoft: '#DCEEFF',
   feed: '#754800',

@@ -90,7 +90,7 @@ it('envoie le dernier arrosage saisi et annonce le premier rappel', async () => 
 it('rend la plante à voir aujourd’hui si le dernier arrosage est inconnu', async () => {
   const onSubmit = await renderForm({ ...emptyPlantForm, name: 'Monstera' });
   await fireEvent.press(screen.getByText('Je ne sais pas'));
-  expect(screen.getByText('La plante sera à voir dès aujourd’hui.')).toBeTruthy();
+  expect(screen.getByText('La plante sera à vérifier dès aujourd’hui.')).toBeTruthy();
   await fireEvent.press(screen.getByText('Ajouter'));
   expect(onSubmit).toHaveBeenCalledWith(
     expect.objectContaining({ lastWateredDaysAgo: null }),

@@ -75,10 +75,10 @@ it('invite à ajouter des plantes quand il n’y en a aucune', async () => {
 it('propose d’ajouter une plante depuis l’accueil, avec ou sans plante à voir', async () => {
   add({ name: 'Ficus', intervalDays: 3, lastWateredDaysAgo: 0 });
   await renderScreen();
-  expect(screen.getByText('+ Ajouter')).toBeTruthy();
+  expect(screen.getByText('Ajouter')).toBeTruthy();
   add({ name: 'Monstera', intervalDays: 3, lastWateredDaysAgo: 5 });
   await renderScreen();
-  expect(screen.getAllByText('+ Ajouter').length).toBeGreaterThan(0);
+  expect(screen.getAllByText('Ajouter').length).toBeGreaterThan(0);
 });
 
 it('annonce le prochain rappel quand tout est à jour', async () => {
@@ -100,8 +100,8 @@ it('groupe les plantes à voir par pièce, la plus en retard en tête', async ()
   recordAction(db, context, getPlant(db, ficus)?.wateringTaskId ?? '', { type: 'watered' }, today);
 
   await renderScreen();
-  expect(screen.getByText('4 d’entre elles vous attendent')).toBeTruthy();
-  expect(screen.getByText('À voir 4')).toBeTruthy();
+  expect(screen.getByText('4 plantes vous attendent')).toBeTruthy();
+  expect(screen.getByLabelText('À vérifier 4')).toBeTruthy();
   expect(screen.getAllByRole('header').map((header) => header.props.children)).toEqual([
     'Aujourd’hui',
     'Salon',
@@ -110,10 +110,10 @@ it('groupe les plantes à voir par pièce, la plus en retard en tête', async ()
   ]);
   const cards = screen.getAllByRole('button').filter((button) => button.props.accessibilityHint);
   expect(cards.map((card) => card.props.accessibilityLabel)).toEqual([
-    'Calathea, À voir depuis 3 jours',
-    'Monstera, À voir aujourd’hui',
-    'Hoya, À voir aujourd’hui',
-    'Pothos, À voir aujourd’hui',
+    'Calathea, À vérifier depuis 3 jours',
+    'Monstera, À vérifier aujourd’hui',
+    'Hoya, À vérifier aujourd’hui',
+    'Pothos, À vérifier aujourd’hui',
   ]);
   expect(screen.queryByText('Ficus')).toBeNull();
 });
@@ -121,7 +121,7 @@ it('groupe les plantes à voir par pièce, la plus en retard en tête', async ()
 it('ouvre la vérification d’un appui sur une carte', async () => {
   const id = add({ name: 'Monstera' });
   await renderScreen();
-  await fireEvent.press(screen.getByLabelText('Monstera, À voir aujourd’hui'));
+  await fireEvent.press(screen.getByLabelText('Monstera, À vérifier aujourd’hui'));
   expect(router.push).toHaveBeenCalledWith({ pathname: '/plants/[id]/check', params: { id } });
 });
 
@@ -151,8 +151,8 @@ describe('tournée', () => {
     await startRound();
     expect(screen.getByText('Pièce 1 sur 2')).toBeTruthy();
     expect(screen.getByText('0 sur 2 notées')).toBeTruthy();
-    expect(screen.getByLabelText('Monstera, À voir aujourd’hui')).toBeTruthy();
-    expect(screen.getByLabelText('Calathea, À voir aujourd’hui')).toBeTruthy();
+    expect(screen.getByLabelText('Monstera, À vérifier aujourd’hui')).toBeTruthy();
+    expect(screen.getByLabelText('Calathea, À vérifier aujourd’hui')).toBeTruthy();
     expect(screen.queryByLabelText(/^Pothos, /)).toBeNull();
     expect(screen.queryByText(/✓/)).toBeNull();
     expect(screen.queryByText('Toutes arrosées')).toBeNull();
@@ -206,7 +206,7 @@ describe('tournée', () => {
 
     await fireEvent.press(next());
     expect(screen.getByText('Pièce 2 sur 2')).toBeTruthy();
-    expect(screen.getByLabelText('Pothos, À voir aujourd’hui')).toBeTruthy();
+    expect(screen.getByLabelText('Pothos, À vérifier aujourd’hui')).toBeTruthy();
     expect(screen.queryByLabelText(/^Monstera, /)).toBeNull();
     // Dernière pièce : « Terminer » remplace « Pièce suivante », avec la même condition.
     expect(screen.queryByText('Pièce suivante')).toBeNull();
@@ -290,7 +290,7 @@ describe('sélection', () => {
   it('« Tout sélectionner » prend toutes les plantes à voir, même sous le filtre « Engrais »', async () => {
     add({ name: 'Ficus', fertilizer: { intervalDays: 30, lastFedDaysAgo: null } });
     await renderScreen();
-    await fireEvent.press(screen.getByText('Engrais 1'));
+    await fireEvent.press(screen.getByLabelText('Engrais 1'));
     await select('Ficus');
     await fireEvent.press(screen.getByText('Tout sélectionner'));
     expect(screen.getByText('3 plantes')).toBeTruthy();
@@ -364,7 +364,7 @@ describe('soin', () => {
     add({ name: 'Pothos' });
     await renderScreen();
     expect(screen.getByLabelText('Monstera, Soin : thrips')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Soin 1'));
+    await fireEvent.press(screen.getByLabelText('Soin 1'));
     expect(screen.queryByText('Pothos')).toBeNull();
   });
 
@@ -447,10 +447,10 @@ describe('engrais', () => {
     add({ name: 'Monstera', fertilizer: fed });
     add({ name: 'Pothos' });
     await renderScreen();
-    expect(screen.getByLabelText('Monstera, À voir aujourd’hui, engrais prévu')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Engrais 1'));
+    expect(screen.getByLabelText('Monstera, À vérifier aujourd’hui, engrais prévu')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Engrais 1'));
     expect(screen.queryByText('Pothos')).toBeNull();
-    await fireEvent.press(screen.getByText('À voir 2'));
+    await fireEvent.press(screen.getByLabelText('À vérifier 2'));
     expect(screen.getByText('Pothos')).toBeTruthy();
   });
 

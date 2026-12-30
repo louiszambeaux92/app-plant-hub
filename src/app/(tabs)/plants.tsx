@@ -17,6 +17,7 @@ import { resumeLabel, useSeriesInProgress } from '@/features/series/use-series-i
 import { Button } from '@/ui/Button';
 import { Screen } from '@/ui/Screen';
 import { SearchField } from '@/ui/SearchField';
+import { useTabBarSpace } from '@/ui/TabBar';
 import { colors } from '@/ui/theme';
 import { useToday } from '@/ui/use-today';
 
@@ -30,6 +31,7 @@ export default function PlantsScreen() {
   const [search, setSearch] = useState('');
   const [selectedRoom, setSelectedRoom] = useState<RoomFilter>('all');
   const today = useToday();
+  const tabBarSpace = useTabBarSpace();
   const inProgress = useSeriesInProgress();
   const resume = inProgress && (
     <Link href="/plants/series" asChild>
@@ -54,7 +56,7 @@ export default function PlantsScreen() {
   if (allPlants.length === 0) {
     return (
       <Screen title="Mes plantes">
-        <View style={styles.empty}>
+        <View style={[styles.empty, { paddingBottom: tabBarSpace }]}>
           <Text style={styles.emptyText}>Aucune plante pour l’instant.</Text>
           <Link href="/plants/new" asChild>
             <Button label="Ajouter une plante" />
@@ -71,7 +73,7 @@ export default function PlantsScreen() {
       action={
         !selecting && (
           <Link href="/plants/new" asChild>
-            <Button label="+ Ajouter" size="small" />
+            <Button label="Ajouter" icon="plus" size="small" />
           </Link>
         )
       }
@@ -91,7 +93,7 @@ export default function PlantsScreen() {
         keyExtractor={(plant) => plant?.id ?? 'filler'}
         numColumns={2}
         columnWrapperStyle={styles.row}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, { paddingBottom: selecting ? 24 : tabBarSpace + 24 }]}
         keyboardShouldPersistTaps="handled"
         extraData={selection.ids}
         renderItem={({ item }) =>
@@ -109,18 +111,20 @@ export default function PlantsScreen() {
         ListEmptyComponent={<Text style={styles.emptyText}>Aucune plante ne correspond.</Text>}
       />
       {selecting && (
-        <SelectionBar
-          ids={selectedIds}
-          onSelectAll={() => selection.addAll(visible.map((plant) => plant.id))}
-          onDone={selection.clear}
-        />
+        <View style={{ marginBottom: tabBarSpace }}>
+          <SelectionBar
+            ids={selectedIds}
+            onSelectAll={() => selection.addAll(visible.map((plant) => plant.id))}
+            onDone={selection.clear}
+          />
+        </View>
       )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { gap: 20, paddingBottom: 24 },
+  list: { gap: 20 },
   row: { gap: 16 },
   filler: { flex: 1 },
   empty: { flex: 1, justifyContent: 'center', gap: 20 },

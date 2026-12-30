@@ -26,16 +26,16 @@ Choisie par Louis à l'étape 2 de l'itération 10. Sources dans `maquettes/dire
 | Engrais (fort / doux) | `#754800` / `#FFEDB8` |
 | Nuisible (fort / doux) | `#9E2F22` / `#FFE0DA` |
 
-Autres valeurs des maquettes : onglet actif `#1B6B4F` sur `#DFF1E8`, sous-titre de l’en-tête `#CDE8DC`, bordure de la barre `#DCE3DD`, suppression `#A3271C`.
+Autres valeurs des maquettes : onglet actif en capsule pleine `#17553F`, texte blanc, sous-titre de l’en-tête `#CDE8DC`, bordure de la barre `#DCE3DD`, suppression `#A3271C`.
 
 ## Ce que les maquettes ne montrent pas
 
 Les maquettes fixent le style, pas la liste des fonctions : **tout ce que l’application fait aujourd’hui est conservé.** La place de chaque élément se décide à l’étape 3, avant de reprendre les écrans :
 
 - fiche : historique et annulation, prochaine échéance, dernière vérification, réglages de l’engrais, actions d’une infestation en cours ;
-- « Aujourd’hui » : filtres « À voir », « Engrais » et « Soin », plusieurs pastilles sur une même carte, tournée, sélection multiple.
+- « Aujourd’hui » : filtres « À vérifier », « Engrais » et « Soin », plusieurs pastilles sur une même carte, tournée, sélection multiple.
 
 ## Choix de l’étape 3
 
-- **« À vérifier » :** une loupe, en violet (`#5B3FA0` sur `#ECE6FA`), pour se distinguer des trois soins.
+- **« À vérifier » :** une loupe, en violet (violet adouci, `#5F5482` sur `#EDEBF3`), pour se distinguer des trois soins.
 - **« Faire la tournée » :** bouton orange (`#B8481A`), seule exception à la règle des couleurs vives réservées aux soins.

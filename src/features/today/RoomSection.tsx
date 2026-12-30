@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import type { PlantSummary } from '@/db/plant-repository';
 import type { Day } from '@/domain/dates';
-import { colors } from '@/ui/theme';
+import { colors, fonts } from '@/ui/theme';
 
 import { DueCard } from './DueCard';
 import type { CareMark, Mark, RoundGroup } from './round';
@@ -99,8 +99,8 @@ const styles = StyleSheet.create({
     gap: 8,
     minHeight: 44,
   },
-  title: { flexShrink: 1, fontSize: 20, fontWeight: '800', color: colors.text },
-  progress: { fontSize: 15, fontWeight: '800', color: colors.primary },
-  row: { flexDirection: 'row', gap: 16 },
+  title: { flexShrink: 1, fontFamily: fonts.bold, fontSize: 18, color: colors.text },
+  progress: { fontFamily: fonts.semibold, fontSize: 14, color: colors.primary },
+  row: { flexDirection: 'row', gap: 12 },
   filler: { flex: 1 },
 });

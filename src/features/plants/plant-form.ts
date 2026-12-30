@@ -60,7 +60,7 @@ export function firstReminderHint(
 ): string | undefined {
   if (intervalDays == null || lastWateredDaysAgo === undefined) return undefined;
   const remaining = lastWateredDaysAgo === null ? 0 : intervalDays - lastWateredDaysAgo;
-  if (remaining <= 0) return 'La plante sera à voir dès aujourd’hui.';
+  if (remaining <= 0) return 'La plante sera à vérifier dès aujourd’hui.';
   if (remaining === 1) return 'Premier rappel demain.';
   return `Premier rappel dans ${remaining} jours.`;
 }

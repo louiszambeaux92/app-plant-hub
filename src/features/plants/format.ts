@@ -30,8 +30,8 @@ export function formatNextDue(nextDue: Day | null, today: Day): string {
   const days = daysBetween(today, nextDue);
   if (days > 1) return `Prochain rappel dans ${plural(days, 'jour')}`;
   if (days === 1) return 'Prochain rappel demain';
-  if (days === 0) return 'À voir aujourd’hui';
-  return `À voir depuis ${plural(-days, 'jour')}`;
+  if (days === 0) return 'À vérifier aujourd’hui';
+  return `À vérifier depuis ${plural(-days, 'jour')}`;
 }
 
 const months = [

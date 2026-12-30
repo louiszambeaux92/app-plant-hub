@@ -71,8 +71,8 @@ describe('firstReminderHint', () => {
   it('annonce le premier rappel', () => {
     expect(firstReminderHint(14, 0)).toBe('Premier rappel dans 14 jours.');
     expect(firstReminderHint(14, 13)).toBe('Premier rappel demain.');
-    expect(firstReminderHint(7, 10)).toBe('La plante sera à voir dès aujourd’hui.');
-    expect(firstReminderHint(14, null)).toBe('La plante sera à voir dès aujourd’hui.');
+    expect(firstReminderHint(7, 10)).toBe('La plante sera à vérifier dès aujourd’hui.');
+    expect(firstReminderHint(14, null)).toBe('La plante sera à vérifier dès aujourd’hui.');
   });
 
   it('ne dit rien sans rythme ou si la saisie est invalide', () => {

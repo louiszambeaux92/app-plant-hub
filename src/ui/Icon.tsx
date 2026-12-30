@@ -17,6 +17,9 @@ const paths = {
   flag: 'M6 21V4h11l-2 4 2 4H6',
   play: 'M8 5l11 7-11 7z',
   plus: 'M12 5v14M5 12h14',
+  home: 'M4 11l8-7 8 7v9H4z',
+  leaf: 'M5 19C5 9 12 4 20 4c0 9-5 15-12 15M5 21c2-6 6-9 10-11',
+  sliders: 'M4 7h10M18 7h2M4 17h2M10 17h10',
 } as const;
 
 export type IconName = keyof typeof paths;
@@ -45,6 +48,12 @@ export function Icon({ name, size = 20, color = colors.text }: Props) {
       {name === 'bug' && <Rect x={8} y={7} width={8} height={12} rx={4} />}
       {name === 'search' && <Circle cx={10.5} cy={10.5} r={6.5} />}
       {name === 'camera' && <Circle cx={12} cy={13} r={3.5} />}
+      {name === 'sliders' && (
+        <>
+          <Circle cx={16} cy={7} r={2} />
+          <Circle cx={8} cy={17} r={2} />
+        </>
+      )}
       {name === 'ban' && <Circle cx={12} cy={12} r={9} />}
     </Svg>
   );
