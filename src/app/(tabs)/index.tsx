@@ -18,11 +18,13 @@ import { useSelection } from '@/features/selection/use-selection';
 import { RoomSection } from '@/features/today/RoomSection';
 import { formatRoomProgress, formatRoundSummary, isNoted } from '@/features/today/round';
 import { RoundBar } from '@/features/today/RoundBar';
+import { TodayLayout } from '@/features/today/TodayLayout';
 import { useRound } from '@/features/today/use-round';
 import { Button } from '@/ui/Button';
 import { Chip } from '@/ui/Chip';
-import { Screen } from '@/ui/Screen';
-import { colors } from '@/ui/theme';
+import { Monty } from '@/ui/Monty';
+import { useTabBarSpace } from '@/ui/TabBar';
+import { colors, fonts, spacing } from '@/ui/theme';
 import { useToday } from '@/ui/use-today';
 
 export default function TodayScreen() {
@@ -158,16 +160,19 @@ export default function TodayScreen() {
     }, [inRound, stop]),
   );
 
+  const tabBarSpace = useTabBarSpace();
   const addButton = (
     <Link href="/plants/new" asChild>
-      <Button label="+ Ajouter" size="small" />
+      <Button label="Ajouter" icon="plus" size="small" variant="onHeader" />
     </Link>
   );
+  const emptySpace = { paddingBottom: tabBarSpace };
 
   if (allPlants.length === 0) {
     return (
-      <Screen title="Aujourd’hui">
-        <View style={styles.empty}>
+      <TodayLayout title="Aujourd’hui">
+        <View style={[styles.empty, emptySpace]}>
+          <Monty size={132} />
           <Text style={styles.emptyText}>
             Ajoutez vos plantes : celles à aller voir s’afficheront ici.
           </Text>
@@ -175,91 +180,110 @@ export default function TodayScreen() {
             <Button label="Ajouter une plante" />
           </Link>
         </View>
-      </Screen>
+      </TodayLayout>
     );
   }
 
   if (!inRound && dueCount === 0) {
     const next = nextUpcomingDue(allPlants, today);
     return (
-      <Screen title="Aujourd’hui" action={addButton}>
-        <View style={styles.empty}>
+      <TodayLayout title="Aujourd’hui" action={addButton}>
+        <View style={[styles.empty, emptySpace]}>
+          <Monty size={132} />
           <Text style={styles.emptyTitle}>Tout le monde est à jour.</Text>
           <Text style={styles.emptyText}>
             {next ? formatNextDue(next, today) : 'Aucun rappel prévu.'}
           </Text>
         </View>
-      </Screen>
+      </TodayLayout>
     );
   }
 
   if (roundDone) {
     return (
-      <Screen title="Aujourd’hui" action={addButton}>
-        <View style={styles.empty}>
+      <TodayLayout title="Aujourd’hui" action={addButton}>
+        <View style={[styles.empty, emptySpace]}>
+          <Monty size={132} />
           <Text style={styles.emptyTitle}>Tournée terminée</Text>
           <Text style={styles.emptyText}>{formatRoundSummary(doneMarks, 0, doneCare)}.</Text>
           <Button label="Retour à Aujourd’hui" onPress={round.stop} />
         </View>
-      </Screen>
+      </TodayLayout>
     );
   }
 
+  const waiting = dueCount === 1 ? '1 plante vous attend' : `${dueCount} plantes vous attendent`;
+
   return (
-    <Screen
+    <TodayLayout
       title={selecting ? formatPlantCount(selectedIds.length) : 'Aujourd’hui'}
+      subtitle={
+        inRound
+          ? current
+            ? `Pièce ${stepIndex + 1} sur ${groups.length}`
+            : undefined
+          : // Pendant une sélection, le titre compte les plantes choisies.
+            selecting
+            ? undefined
+            : waiting
+      }
+      subtitleIsHeading={inRound}
       action={!selecting && addButton}
+      mainAction={
+        !inRound &&
+        !selecting && (
+          <Button
+            label="Commencer mes vérifications"
+            icon="arrowRight"
+            size="small"
+            variant="accent"
+            onPress={startRound}
+          />
+        )
+      }
+      // Pendant la tournée, l’en-tête est trop bas : Monty recouvrirait « Ajouter ».
+      perched={!inRound}
     >
       <ScrollView
         key={stepIndex}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[
+          styles.content,
+          // Les barres du bas prennent déjà la place de la barre d’onglets.
+          { paddingBottom: selecting || inRound ? 96 : tabBarSpace + 96 },
+        ]}
         showsVerticalScrollIndicator={false}
       >
         {!inRound && (
-          <View style={styles.banner}>
-            <Text style={styles.bannerTitle}>Coucou, les plantes !</Text>
-            <Text style={styles.bannerText}>
-              {dueCount === 0
-                ? 'Plus personne ne vous attend'
-                : dueCount === 1
-                  ? 'Une d’entre elles vous attend'
-                  : `${dueCount} d’entre elles vous attendent`}
-            </Text>
-            <View style={styles.bannerFooter}>
-              <View style={styles.counters}>
-                <Chip
-                  icon="search"
-                  label={`À voir ${dueCount}`}
-                  selected={shownFilter === 'all'}
-                  onPress={() => setFilter('all')}
-                />
-                {feedingCount > 0 && (
-                  <Chip
-                    icon="flask"
-                    label={`Engrais ${feedingCount}`}
-                    selected={shownFilter === 'feeding'}
-                    onPress={() => setFilter('feeding')}
-                  />
-                )}
-                {careCount > 0 && (
-                  <Chip
-                    icon="bug"
-                    label={`Soin ${careCount}`}
-                    selected={shownFilter === 'care'}
-                    onPress={() => setFilter('care')}
-                  />
-                )}
-              </View>
-              {!selecting && (
-                <Button label="Commencer mes vérifications" size="small" onPress={startRound} />
-              )}
-            </View>
+          <View style={styles.counters}>
+            <Chip
+              icon="search"
+              label="À vérifier"
+              count={dueCount}
+              tone="due"
+              selected={shownFilter === 'all'}
+              onPress={() => setFilter('all')}
+            />
+            {feedingCount > 0 && (
+              <Chip
+                icon="flask"
+                label="Engrais"
+                count={feedingCount}
+                tone="feed"
+                selected={shownFilter === 'feeding'}
+                onPress={() => setFilter('feeding')}
+              />
+            )}
+            {careCount > 0 && (
+              <Chip
+                icon="bug"
+                label="Soin"
+                count={careCount}
+                tone="pest"
+                selected={shownFilter === 'care'}
+                onPress={() => setFilter('care')}
+              />
+            )}
           </View>
-        )}
-        {inRound && current && (
-          <Text accessibilityRole="header" style={styles.step}>
-            Pièce {stepIndex + 1} sur {groups.length}
-          </Text>
         )}
         {(inRound ? (current ? [current] : []) : shownGroups).map((group) => (
           <RoomSection
@@ -295,17 +319,19 @@ export default function TodayScreen() {
         />
       )}
       {selecting && (
-        <SelectionBar
-          ids={selectedIds}
-          onSelectAll={() =>
-            // Toutes les plantes à voir, même masquées par un filtre.
-            selection.addAll(dueGroups.flatMap((group) => group.plants.map((plant) => plant.id)))
-          }
-          onDone={selection.clear}
-        />
+        <View style={{ marginBottom: tabBarSpace }}>
+          <SelectionBar
+            ids={selectedIds}
+            onSelectAll={() =>
+              // Toutes les plantes à voir, même masquées par un filtre.
+              selection.addAll(dueGroups.flatMap((group) => group.plants.map((plant) => plant.id)))
+            }
+            onDone={selection.clear}
+          />
+        </View>
       )}
       {inRound && current && (
-        <View style={styles.roundBar}>
+        <View style={[styles.roundBar, { marginBottom: tabBarSpace }]}>
           <RoundBar
             isLast={isLast}
             canContinue={current.plants.every(noted)}
@@ -314,29 +340,16 @@ export default function TodayScreen() {
           />
         </View>
       )}
-    </Screen>
+    </TodayLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  // Marge du bas : place pour le bandeau d'annulation.
-  content: { gap: 24, paddingBottom: 96 },
-  banner: { gap: 6, padding: 20, borderRadius: 32, backgroundColor: colors.soft },
-  bannerTitle: { fontSize: 24, fontWeight: '800', color: colors.text },
-  bannerText: { fontSize: 16, fontWeight: '700', color: colors.text },
-  bannerFooter: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-    marginTop: 8,
-  },
-  counters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  step: { fontSize: 15, fontWeight: '800', color: colors.muted },
-  // Toute la largeur, malgré la marge de Screen.
-  roundBar: { marginHorizontal: -16 },
-  empty: { flex: 1, justifyContent: 'center', gap: 20 },
-  emptyTitle: { fontSize: 20, fontWeight: '800', color: colors.text, textAlign: 'center' },
-  emptyText: { fontSize: 16, color: colors.muted, textAlign: 'center' },
+  content: { gap: spacing.l, paddingTop: spacing.l },
+  counters: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s },
+  // Toute la largeur, malgré la marge de la feuille.
+  roundBar: { marginHorizontal: -spacing.l },
+  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.l },
+  emptyTitle: { fontFamily: fonts.bold, fontSize: 20, color: colors.text, textAlign: 'center' },
+  emptyText: { fontFamily: fonts.regular, fontSize: 15, color: colors.muted, textAlign: 'center' },
 });

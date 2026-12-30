@@ -24,9 +24,9 @@ it.each([
   [null, 'Pas de rappel prévu'],
   ['2027-01-15', 'Prochain rappel dans 5 jours'],
   ['2027-01-11', 'Prochain rappel demain'],
-  ['2027-01-10', 'À voir aujourd’hui'],
-  ['2027-01-09', 'À voir depuis 1 jour'],
-  ['2027-01-07', 'À voir depuis 3 jours'],
+  ['2027-01-10', 'À vérifier aujourd’hui'],
+  ['2027-01-09', 'À vérifier depuis 1 jour'],
+  ['2027-01-07', 'À vérifier depuis 3 jours'],
 ] as const)('formate l’échéance %s : « %s »', (nextDue, expected) => {
   expect(formatNextDue(nextDue, today)).toBe(expected);
 });

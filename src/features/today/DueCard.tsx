@@ -9,7 +9,7 @@ import { formatNextDue } from '@/features/plants/format';
 import { SelectedMark } from '@/features/selection/SelectedMark';
 import { CareBadge } from '@/ui/CareBadge';
 import { Chip } from '@/ui/Chip';
-import { colors } from '@/ui/theme';
+import { colors, fonts, radius } from '@/ui/theme';
 
 import { ROUND_CHECK_DELAY, type CareMark, type Mark } from './round';
 
@@ -231,21 +231,22 @@ export function DueCard({
 }
 
 const styles = StyleSheet.create({
+  // La bordure transparente garde la même taille quand la carte est notée.
   card: {
     flex: 1,
     overflow: 'hidden',
     borderWidth: 3,
-    borderColor: colors.dueBorder,
-    borderRadius: 28,
-    backgroundColor: colors.background,
+    borderColor: colors.surface,
+    borderRadius: radius.l,
+    backgroundColor: colors.surface,
   },
-  marked: { borderColor: colors.primary, borderWidth: 5 },
+  marked: { borderColor: colors.primary },
   photo: { aspectRatio: 1.2 },
   badges: { position: 'absolute', top: 8, right: 8, gap: 8 },
-  careTitle: { fontSize: 14, fontWeight: '800', color: colors.text },
+  careTitle: { fontFamily: fonts.bold, fontSize: 13, color: colors.text },
   text: { gap: 2, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 10 },
-  name: { fontSize: 17, fontWeight: '800', color: colors.text },
-  detail: { fontSize: 14, color: colors.muted },
-  detailMarked: { fontWeight: '800', color: colors.primary },
+  name: { fontFamily: fonts.bold, fontSize: 14, color: colors.text },
+  detail: { fontFamily: fonts.regular, fontSize: 12, color: colors.muted },
+  detailMarked: { fontFamily: fonts.semibold, color: colors.primary },
   actions: { gap: 8, paddingHorizontal: 14, paddingBottom: 12, alignItems: 'flex-start' },
 });
