@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from './Button';
-import { colors } from './theme';
+import { colors, fonts, radius } from './theme';
 
 /** Bandeau « 3 plantes arrosées · Annuler », affiché quelques secondes après une action. */
 export function UndoBanner({ message, onUndo }: { message: string; onUndo: () => void }) {
@@ -24,10 +24,8 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingLeft: 20,
     paddingRight: 8,
-    borderWidth: 2,
-    borderColor: colors.border,
-    borderRadius: 999,
+    borderRadius: radius.l,
     backgroundColor: colors.soft,
   },
-  message: { flex: 1, fontSize: 16, fontWeight: '700', color: colors.text },
+  message: { flex: 1, fontFamily: fonts.semibold, fontSize: 15, color: colors.text },
 });

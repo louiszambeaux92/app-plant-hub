@@ -13,7 +13,7 @@ it('garde son fond quand Link (asChild) lui passe un style vide', async () => {
 });
 
 it('garde l’icône hors du nom du bouton', async () => {
-  await render(<Button label="Ajouter la plante" icon="🌱" onPress={() => undefined} />);
+  await render(<Button label="Ajouter la plante" icon="sprout" onPress={() => undefined} />);
   expect(screen.getByRole('button', { name: 'Ajouter la plante' })).toBeTruthy();
-  expect(screen.getByText('🌱')).toBeTruthy();
+  expect(screen.getByTestId('icon-sprout', { includeHiddenElements: true })).toBeTruthy();
 });

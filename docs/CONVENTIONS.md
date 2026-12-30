@@ -15,7 +15,7 @@
 
 - TypeScript strict, pas de `any`.
 - Code en anglais, textes affichés et documentation en français.
-- Les couleurs viennent de `src/ui/theme.ts`.
+- Les couleurs, espacements, rayons et polices viennent de `src/ui/theme.ts` ; les icônes de `src/ui/Icon.tsx`, jamais d’emoji.
 - Dépendances Expo ajoutées avec `npx expo install`.
 
 ## Formulaires
@@ -57,3 +57,4 @@ Expo SDK 58, Expo Router et Drizzle. Chaque piège est aussi signalé en comment
 - **Double appui** : une navigation animée laisse le temps d’un second appui. Un formulaire qui écrit en base ignore les envois après le premier (`PlantForm`), et se déverrouille si l’enregistrement échoue.
 - **`ScrollView` horizontale** au-dessus d’une liste : lui donner `flexShrink: 0`, sinon elle rétrécit quand la liste déborde et ses éléments sont coupés (`RoomFilterBar`).
 - **Tests d’écran** : tout fichier de `src/app` devient une route. Les tests d’un écran vont donc dans `src/features/` (exemple : `RoomsScreen.test.tsx`), avec `expo-router` simulé.
+- **Police** : Poppins est chargée dans `src/app/_layout.tsx`. Sur Android, `fontWeight` ne s’applique pas à une police chargée : choisir la graisse par `fontFamily` (`fonts` dans `src/ui/theme.ts`).

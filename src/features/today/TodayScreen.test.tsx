@@ -101,7 +101,7 @@ it('groupe les plantes à voir par pièce, la plus en retard en tête', async ()
 
   await renderScreen();
   expect(screen.getByText('4 d’entre elles vous attendent')).toBeTruthy();
-  expect(screen.getByText('👁 À voir 4')).toBeTruthy();
+  expect(screen.getByText('À voir 4')).toBeTruthy();
   expect(screen.getAllByRole('header').map((header) => header.props.children)).toEqual([
     'Aujourd’hui',
     'Salon',
@@ -290,7 +290,7 @@ describe('sélection', () => {
   it('« Tout sélectionner » prend toutes les plantes à voir, même sous le filtre « Engrais »', async () => {
     add({ name: 'Ficus', fertilizer: { intervalDays: 30, lastFedDaysAgo: null } });
     await renderScreen();
-    await fireEvent.press(screen.getByText('🧪 Engrais 1'));
+    await fireEvent.press(screen.getByText('Engrais 1'));
     await select('Ficus');
     await fireEvent.press(screen.getByText('Tout sélectionner'));
     expect(screen.getByText('3 plantes')).toBeTruthy();
@@ -364,7 +364,7 @@ describe('soin', () => {
     add({ name: 'Pothos' });
     await renderScreen();
     expect(screen.getByLabelText('Monstera, Soin : thrips')).toBeTruthy();
-    await fireEvent.press(screen.getByText('🐞 Soin 1'));
+    await fireEvent.press(screen.getByText('Soin 1'));
     expect(screen.queryByText('Pothos')).toBeNull();
   });
 
@@ -448,9 +448,9 @@ describe('engrais', () => {
     add({ name: 'Pothos' });
     await renderScreen();
     expect(screen.getByLabelText('Monstera, À voir aujourd’hui, engrais prévu')).toBeTruthy();
-    await fireEvent.press(screen.getByText('🧪 Engrais 1'));
+    await fireEvent.press(screen.getByText('Engrais 1'));
     expect(screen.queryByText('Pothos')).toBeNull();
-    await fireEvent.press(screen.getByText('👁 À voir 2'));
+    await fireEvent.press(screen.getByText('À voir 2'));
     expect(screen.getByText('Pothos')).toBeTruthy();
   });
 

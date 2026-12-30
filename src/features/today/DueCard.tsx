@@ -7,6 +7,7 @@ import { fertilizerStateOf } from '@/features/fertilizer/fertilizer-state';
 import { PlantPhoto } from '@/features/photos/PlantPhoto';
 import { formatNextDue } from '@/features/plants/format';
 import { SelectedMark } from '@/features/selection/SelectedMark';
+import { CareBadge } from '@/ui/CareBadge';
 import { Chip } from '@/ui/Chip';
 import { colors } from '@/ui/theme';
 
@@ -39,8 +40,8 @@ interface Props {
   onReportPest: () => void;
 }
 
-// Pastilles provisoires, en attendant les icônes validées en SVG.
-const badges = { due: '👁', watered: '💧', fertilized: '💧', checked: '✓' } as const;
+// Ce qui vient d'être noté pendant la tournée.
+const marks = { watered: 'drop', fertilized: 'drop', checked: 'check' } as const;
 
 /** Photo, pastilles, nom et dernières informations d'une carte. */
 function CardBody({
@@ -67,25 +68,10 @@ function CardBody({
     <>
       <PlantPhoto path={plant.photoPath} style={styles.photo}>
         <View style={styles.badges}>
-          {water && (
-            <View style={[styles.badge, mark && styles.badgeMarked]}>
-              <Text style={[styles.badgeText, mark && styles.badgeTextMarked]}>
-                {badges[mark?.kind ?? 'due']}
-              </Text>
-            </View>
-          )}
-          {feeding && (
-            <View style={[styles.badge, styles.feedingBadge]}>
-              <Text style={styles.badgeText}>🧪</Text>
-            </View>
-          )}
-          {care && (
-            <View style={[styles.badge, careMark && styles.badgeMarked]}>
-              <Text style={[styles.badgeText, careMark && styles.badgeTextMarked]}>
-                {careMark ? '✓' : '🐞'}
-              </Text>
-            </View>
-          )}
+          {water &&
+            (mark ? <CareBadge kind="done" icon={marks[mark.kind]} /> : <CareBadge kind="due" />)}
+          {feeding && <CareBadge kind="feed" />}
+          {care && <CareBadge kind={careMark ? 'done' : 'pest'} />}
         </View>
         {selected !== undefined && <SelectedMark selected={selected} />}
       </PlantPhoto>
@@ -216,7 +202,7 @@ export function DueCard({
       {inRound && plant.pest === null && (
         <View style={styles.actions}>
           <Chip
-            label="🐞 Nuisible ?"
+            label="Nuisible ?"
             accessibilityLabel={`${plant.name} : signaler un nuisible`}
             selected={false}
             onPress={onReportPest}
@@ -256,21 +242,7 @@ const styles = StyleSheet.create({
   marked: { borderColor: colors.primary, borderWidth: 5 },
   photo: { aspectRatio: 1.2 },
   badges: { position: 'absolute', top: 8, right: 8, gap: 8 },
-  badge: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 3,
-    borderColor: colors.background,
-    borderRadius: 999,
-    backgroundColor: colors.dueSoft,
-  },
-  badgeMarked: { backgroundColor: colors.primary },
-  feedingBadge: { backgroundColor: colors.soft },
   careTitle: { fontSize: 14, fontWeight: '800', color: colors.text },
-  badgeText: { fontSize: 18 },
-  badgeTextMarked: { fontWeight: '800', color: colors.onPrimary },
   text: { gap: 2, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 10 },
   name: { fontSize: 17, fontWeight: '800', color: colors.text },
   detail: { fontSize: 14, color: colors.muted },

@@ -1,6 +1,6 @@
 import { StyleSheet, TextInput, type TextInputProps } from 'react-native';
 
-import { colors } from './theme';
+import { colors, fonts, radius } from './theme';
 
 type Props = Omit<TextInputProps, 'style'> & { invalid?: boolean };
 
@@ -17,12 +17,13 @@ export function TextField({ invalid, ...props }: Props) {
 
 const styles = StyleSheet.create({
   input: {
-    borderWidth: 2,
+    borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 16,
+    borderRadius: radius.m,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    fontSize: 17,
+    fontFamily: fonts.regular,
+    fontSize: 16,
     color: colors.text,
   },
   invalid: { borderColor: colors.error },

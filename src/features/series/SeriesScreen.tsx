@@ -132,7 +132,7 @@ export function SeriesScreen({ onClose }: { onClose: () => void }) {
           </Text>
           <Button
             label="Continuer cette pièce"
-            icon="▶️"
+            icon="play"
             onPress={() => {
               finishing.current = false;
               setState({ step: 'capture', series: state.series });

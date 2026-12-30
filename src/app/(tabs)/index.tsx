@@ -228,20 +228,23 @@ export default function TodayScreen() {
             <View style={styles.bannerFooter}>
               <View style={styles.counters}>
                 <Chip
-                  label={`👁 À voir ${dueCount}`}
+                  icon="search"
+                  label={`À voir ${dueCount}`}
                   selected={shownFilter === 'all'}
                   onPress={() => setFilter('all')}
                 />
                 {feedingCount > 0 && (
                   <Chip
-                    label={`🧪 Engrais ${feedingCount}`}
+                    icon="flask"
+                    label={`Engrais ${feedingCount}`}
                     selected={shownFilter === 'feeding'}
                     onPress={() => setFilter('feeding')}
                   />
                 )}
                 {careCount > 0 && (
                   <Chip
-                    label={`🐞 Soin ${careCount}`}
+                    icon="bug"
+                    label={`Soin ${careCount}`}
                     selected={shownFilter === 'care'}
                     onPress={() => setFilter('care')}
                   />

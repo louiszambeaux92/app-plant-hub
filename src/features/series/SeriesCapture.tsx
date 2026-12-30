@@ -117,12 +117,12 @@ export function SeriesCapture({ initialInterval, onAdd, onNextRoom, onStop }: Pr
     >
       {step === 'photo' ? (
         <>
-          <Button label="Prendre une photo" icon="📷" onPress={() => choose('camera')} />
+          <Button label="Prendre une photo" icon="camera" onPress={() => choose('camera')} />
           <View style={styles.pair}>
             <View style={styles.half}>
               <Button
                 label="Galerie"
-                icon="🖼️"
+                icon="image"
                 variant="secondary"
                 onPress={() => choose('library')}
               />
@@ -130,7 +130,7 @@ export function SeriesCapture({ initialInterval, onAdd, onNextRoom, onStop }: Pr
             <View style={styles.half}>
               <Button
                 label="Sans photo"
-                icon="🚫"
+                icon="ban"
                 variant="secondary"
                 onPress={() => {
                   setMessage(undefined);
@@ -143,7 +143,7 @@ export function SeriesCapture({ initialInterval, onAdd, onNextRoom, onStop }: Pr
           {changing && (
             <Button
               label="Revenir au nom"
-              icon="↩️"
+              icon="undo"
               variant="secondary"
               onPress={() => setStep('name')}
             />
@@ -155,7 +155,7 @@ export function SeriesCapture({ initialInterval, onAdd, onNextRoom, onStop }: Pr
             <View style={styles.photoButton}>
               <Button
                 label={uri ? 'Changer' : 'Photo'}
-                icon="📷"
+                icon="camera"
                 accessibilityLabel={uri ? 'Changer la photo' : 'Ajouter une photo'}
                 variant="secondary"
                 size="small"
@@ -181,7 +181,7 @@ export function SeriesCapture({ initialInterval, onAdd, onNextRoom, onStop }: Pr
               invalid={Boolean(intervalError)}
             />
           </Field>
-          <Button label="Ajouter la plante" icon="🌱" disabled={!canAdd} onPress={add} />
+          <Button label="Ajouter la plante" icon="sprout" disabled={!canAdd} onPress={add} />
         </>
       )}
       {message && (

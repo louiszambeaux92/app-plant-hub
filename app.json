@@ -42,7 +42,8 @@
         }
       ],
       "expo-sharing",
-      "./plugins/with-backup-rules"
+      "./plugins/with-backup-rules",
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true,

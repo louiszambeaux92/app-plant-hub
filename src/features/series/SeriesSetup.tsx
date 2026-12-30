@@ -110,7 +110,7 @@ export function SeriesSetup({ onStart, summary, onStop }: Props) {
           )}
         </View>
       )}
-      <Button label="Commencer" icon="▶️" onPress={start} />
+      <Button label="Commencer" icon="play" onPress={start} />
       {onStop && <SeriesExits onStop={onStop} />}
     </ScrollView>
   );
