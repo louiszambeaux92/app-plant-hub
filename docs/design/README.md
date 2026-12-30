@@ -3,7 +3,7 @@
 ## Direction
 
 Interface claire, aérée et joyeuse, sans ombres marquées, pas une « liste de courses ».
-Fond blanc, fond doux `#DDF6E6` (voir `src/ui/theme.ts`, qui fait foi : le vert principal est `#238658` et le texte `#1F4A37` depuis l'itération 8). Une passe design complète est au backlog.
+Fond blanc, fond doux `#DDF6E6` (voir `src/ui/theme.ts`, qui fait foi : le vert principal est `#238658` et le texte `#1F4A37` depuis l'itération 8). Passe design complète : itération 10 (`docs/iterations/10-design-et-visuel.md`).
 Police Nunito dans les maquettes.
 
 Tableau de bord : grille à 2 colonnes de photos, pastilles rondes par tâche
