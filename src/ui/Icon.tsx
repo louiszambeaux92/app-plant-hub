@@ -17,6 +17,8 @@ const paths = {
   flag: 'M6 21V4h11l-2 4 2 4H6',
   play: 'M8 5l11 7-11 7z',
   plus: 'M12 5v14M5 12h14',
+  back: 'M15 5l-7 7 7 7',
+  pencil: 'M4 20l4-1L19 8l-3-3L5 16z',
   home: 'M4 11l8-7 8 7v9H4z',
   leaf: 'M5 19C5 9 12 4 20 4c0 9-5 15-12 15M5 21c2-6 6-9 10-11',
   sliders: 'M4 7h10M18 7h2M4 17h2M10 17h10',

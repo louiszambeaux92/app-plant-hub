@@ -1,9 +1,8 @@
-import { useFocusEffect } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import { useCallback, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { LightStatusBar } from '@/ui/LightStatusBar';
 import { Monty } from '@/ui/Monty';
 import { colors, fonts, radius, spacing } from '@/ui/theme';
 
@@ -25,18 +24,9 @@ interface Props {
 export function TodayLayout(props: Props) {
   const { title, subtitle, subtitleIsHeading, action, mainAction, perched, children } = props;
   const insets = useSafeAreaInsets();
-  // Icônes claires sur le vert, seulement quand cet écran est devant : il reste monté derrière.
-  const [focused, setFocused] = useState(false);
-  useFocusEffect(
-    useCallback(() => {
-      setFocused(true);
-      return () => setFocused(false);
-    }, []),
-  );
-
   return (
     <View style={styles.container}>
-      {focused && <StatusBar style="light" />}
+      <LightStatusBar />
       <View style={[styles.header, { paddingTop: insets.top + spacing.l }]}>
         <View style={styles.titleRow}>
           <Text accessibilityRole="header" style={styles.title}>

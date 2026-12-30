@@ -8,7 +8,8 @@ import { toDay, type Day } from '@/domain/dates';
 import { isFertilizerDue } from '@/domain/fertilizer';
 import { formatDay } from '@/features/plants/format';
 import { Button } from '@/ui/Button';
-import { colors } from '@/ui/theme';
+import { Card, cardText } from '@/ui/Card';
+import { spacing } from '@/ui/theme';
 
 import { fertilizerStateOf } from './fertilizer-state';
 import {
@@ -49,49 +50,43 @@ export function FertilizerSection({ plant, today }: { plant: PlantSummary; today
   };
 
   return (
-    <View style={styles.card}>
-      <Text accessibilityRole="header" style={styles.title}>
-        Engrais
-      </Text>
-      <Text style={styles.detail}>{tracked ? `Tous les ${interval} jours` : 'Pas de suivi'}</Text>
+    <Card title="Engrais" kind="feed">
+      <Text style={cardText.detail}>{tracked ? `Tous les ${interval} jours` : 'Pas de suivi'}</Text>
       {lastFertilizedOn && (
-        <Text style={styles.detail}>
+        <Text style={cardText.detail}>
           Dernier apport : {formatDay(lastFertilizedOn, today).toLowerCase()}
         </Text>
       )}
-      {tracked && <Text style={styles.detail}>{nextFeeding()}</Text>}
+      {tracked && <Text style={cardText.detail}>{nextFeeding()}</Text>}
       {form ? (
         <View style={styles.form}>
           <FertilizerFields value={form} onChange={setForm} askLastFed={!tracked} />
           <Button label="Enregistrer" disabled={!result?.settings} onPress={save} />
-          <Button label="Annuler" variant="secondary" onPress={() => setForm(null)} />
+          <Button label="Annuler" variant="soft" onPress={() => setForm(null)} />
         </View>
       ) : (
         <View style={styles.actions}>
           <Button
             label={tracked ? 'Modifier le rythme' : 'Suivre l’engrais'}
             size="small"
-            variant="secondary"
+            variant="soft"
             onPress={open}
           />
           {tracked && (
             <Button
               label={suspended ? 'Reprendre' : 'Suspendre'}
               size="small"
-              variant="secondary"
+              variant="soft"
               onPress={() => setFertilizerActive(db, context, plant.id, suspended)}
             />
           )}
         </View>
       )}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { gap: 4, padding: 16, borderWidth: 2, borderColor: colors.soft, borderRadius: 24 },
-  title: { fontSize: 18, fontWeight: '800', color: colors.text },
-  detail: { fontSize: 15, color: colors.muted },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
-  form: { gap: 16, marginTop: 12 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s, marginTop: spacing.s },
+  form: { gap: spacing.l, marginTop: spacing.m },
 });

@@ -25,6 +25,8 @@ jest.mock('expo-router', () => ({
   router: { canGoBack: () => false, back: jest.fn(), replace: jest.fn() },
   useLocalSearchParams: () => ({ id: mockId }),
   Link: ({ children }: { children: unknown }) => children,
+  useFocusEffect: (effect: () => void | (() => void)) =>
+    jest.requireActual('react').useEffect(effect, [effect]),
 }));
 
 const today = toDay(new Date());
@@ -76,10 +78,12 @@ it('signale un nuisible, note un traitement, clôture et garde tout dans l’his
   await fireEvent.press(screen.getByRole('button', { name: 'Signaler' }));
   await notify();
   expect(getPlant(db, mockId)).toMatchObject({ pest: 'thrips', treatmentNextDue: today });
+  // Une seule infestation à la fois : le bouton disparaît tant qu'elle est ouverte.
+  expect(screen.queryByText('Signaler un nuisible')).toBeNull();
 
-  await fireEvent.press(screen.getByText('Traitement fait'));
+  await fireEvent.press(screen.getByText('Noter un traitement'));
   await notify();
-  expect(screen.getByText('✓ Traitement fait')).toBeTruthy();
+  expect(screen.getByText('✓ Traitement noté aujourd’hui')).toBeTruthy();
   expect(screen.getByText('Traitement fait : thrips')).toBeTruthy();
 
   await fireEvent.press(screen.getByText('C’est réglé'));
@@ -88,6 +92,7 @@ it('signale un nuisible, note un traitement, clôture et garde tout dans l’his
   await notify();
 
   expect(getPlant(db, mockId)?.pest).toBeNull();
+  expect(screen.getByText('Signaler un nuisible')).toBeTruthy();
   expect(screen.getByText('Nuisible signalé : thrips')).toBeTruthy();
   expect(screen.getByText('Infestation réglée : thrips')).toBeTruthy();
   expect(screen.queryByLabelText(/^Annuler : Traitement fait/)).toBeNull();
@@ -104,14 +109,14 @@ it('arrose la plante hors rappel, une seule fois par jour', async () => {
   await renderScreen();
   expect(screen.getByText('Aucune action notée pour l’instant.')).toBeTruthy();
 
-  await fireEvent.press(screen.getByText('Arrosée aujourd’hui'));
-  await fireEvent.press(screen.getByText('Arrosée aujourd’hui'));
+  await fireEvent.press(screen.getByText('Noter un arrosage'));
+  await fireEvent.press(screen.getByText('Noter un arrosage'));
   expect(listHistory(db, mockId)).toHaveLength(1);
   expect(getPlant(db, mockId)?.nextDue).toBe(addDays(today, 14));
   expect(screen.getByText('Monstera arrosée')).toBeTruthy();
 
   await notify();
-  expect(screen.getByText('✓ Arrosée aujourd’hui')).toBeTruthy();
+  expect(screen.getByText('✓ Arrosage noté aujourd’hui')).toBeTruthy();
   expect(screen.getByText('Arrosée')).toBeTruthy();
 });
 
@@ -155,7 +160,7 @@ it('active le suivi de l’engrais, le suspend et le reprend', async () => {
 
 it('note un arrosage avec engrais sur une plante sans suivi', async () => {
   await renderScreen();
-  await fireEvent.press(screen.getByText('Arrosée avec engrais'));
+  await fireEvent.press(screen.getByLabelText('Noter un arrosage avec engrais'));
   await notify();
   expect(getPlant(db, mockId)).toMatchObject({
     lastFertilizedOn: today,
@@ -167,7 +172,7 @@ it('note un arrosage avec engrais sur une plante sans suivi', async () => {
 it('annonce puis annule les deux actions d’un arrosage avec engrais', async () => {
   const alert = jest.spyOn(Alert, 'alert');
   await renderScreen();
-  await fireEvent.press(screen.getByText('Arrosée avec engrais'));
+  await fireEvent.press(screen.getByLabelText('Noter un arrosage avec engrais'));
   await notify();
 
   await fireEvent.press(screen.getByLabelText('Annuler : Engrais donné, aujourd’hui'));
