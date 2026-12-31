@@ -24,7 +24,7 @@ jest.mock('expo-sqlite', () => ({
 }));
 let mockParams: { tournee?: string } = {};
 jest.mock('expo-router', () => ({
-  router: { push: jest.fn(), setParams: jest.fn() },
+  router: { navigate: jest.fn(), setParams: jest.fn() },
   useLocalSearchParams: () => mockParams,
   Link: ({ children }: { children: unknown }) => children,
   // L'onglet est toujours affiché pendant le test.
@@ -62,7 +62,7 @@ async function renderScreen() {
 beforeEach(() => {
   db.delete(plants).run();
   db.delete(rooms).run();
-  jest.mocked(router.push).mockClear();
+  jest.mocked(router.navigate).mockClear();
   jest.mocked(router.setParams).mockClear();
   mockParams = {};
 });
@@ -122,7 +122,7 @@ it('ouvre la vérification d’un appui sur une carte', async () => {
   const id = add({ name: 'Monstera' });
   await renderScreen();
   await fireEvent.press(screen.getByLabelText('Monstera, À vérifier aujourd’hui'));
-  expect(router.push).toHaveBeenCalledWith({ pathname: '/plants/[id]/check', params: { id } });
+  expect(router.navigate).toHaveBeenCalledWith({ pathname: '/plants/[id]/check', params: { id } });
 });
 
 describe('tournée', () => {
@@ -170,7 +170,7 @@ describe('tournée', () => {
     await water('Monstera');
     expect(due('monstera')).toBe(today);
     expect(history('monstera')).toEqual([]);
-    expect(router.push).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('ne rend pas la photo pressable : seuls les deux boutons notent la plante', async () => {
@@ -276,7 +276,7 @@ describe('sélection', () => {
 
     await fireEvent.press(card('Monstera'));
     expect(screen.getByText('2 plantes')).toBeTruthy();
-    expect(router.push).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('se termine en décochant la dernière plante', async () => {
@@ -284,7 +284,7 @@ describe('sélection', () => {
     await select('Pothos');
     await fireEvent.press(card('Pothos'));
     expect(screen.getByText('Commencer mes vérifications')).toBeTruthy();
-    expect(screen.queryByText('Arrosées')).toBeNull();
+    expect(screen.queryByText('Noter un arrosage')).toBeNull();
   });
 
   it('« Tout sélectionner » prend toutes les plantes à voir, même sous le filtre « Engrais »', async () => {
@@ -300,7 +300,7 @@ describe('sélection', () => {
     await renderScreen();
     await select('Pothos');
     await fireEvent.press(screen.getByText('Tout sélectionner'));
-    await fireEvent.press(screen.getByText('Arrosées'));
+    await fireEvent.press(screen.getByText('Noter un arrosage'));
 
     expect(getPlant(db, monstera)?.lastWateredOn).toBe(today);
     expect(getPlant(db, pothos)?.lastWateredOn).toBe(today);
@@ -315,7 +315,7 @@ describe('sélection', () => {
   it('ne change le rythme qu’après le récapitulatif', async () => {
     await renderScreen();
     await select('Pothos');
-    await fireEvent.press(screen.getByText('Vérification'));
+    await fireEvent.press(screen.getByText('Régler l’arrosage'));
     await fireEvent.press(screen.getByText('21 jours'));
     expect(getPlant(db, pothos)?.intervalDays).toBe(14);
 
@@ -328,7 +328,7 @@ describe('sélection', () => {
   it('règle l’engrais des plantes choisies', async () => {
     await renderScreen();
     await select('Pothos');
-    await fireEvent.press(screen.getByText('Engrais'));
+    await fireEvent.press(screen.getByText('Régler l’engrais'));
     await fireEvent.press(screen.getByText('Appliquer à 1 plante'));
     expect(getPlant(db, pothos)?.fertilizerIntervalDays).toBe(30);
     expect(getPlant(db, monstera)?.fertilizerIntervalDays).toBeNull();
@@ -431,7 +431,7 @@ describe('soin', () => {
     await renderScreen();
     await fireEvent(screen.getByLabelText(/^Pothos, /), 'longPress');
     await fireEvent.press(screen.getByText('Tout sélectionner'));
-    await fireEvent.press(screen.getByText('Nuisible'));
+    await fireEvent.press(screen.getByText('Signaler un nuisible'));
     await fireEvent.press(screen.getByText('Cochenilles'));
     await fireEvent.press(screen.getByText('Appliquer à 2 plantes'));
     for (const id of [monstera, pothos]) {

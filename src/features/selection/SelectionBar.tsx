@@ -53,31 +53,59 @@ export function SelectionBar({ ids, onSelectAll, onDone }: Props) {
 
   return (
     <View style={styles.bar}>
-      <View style={styles.row}>
-        <Button label="Tout sélectionner" size="small" variant="soft" onPress={onSelectAll} />
-        <Button label="Fermer" size="small" variant="secondary" onPress={onDone} />
+      {/* Comme sur la fiche : des verbes, et une action principale. */}
+      <Button
+        label="Noter un arrosage"
+        icon="drop"
+        variant="water"
+        onPress={() => water(waterPlants)}
+      />
+      <View style={styles.pair}>
+        <View style={styles.half}>
+          <Button
+            label="Noter avec engrais"
+            accessibilityLabel="Noter un arrosage avec engrais"
+            icon="flask"
+            variant="feed"
+            size="small"
+            paired
+            onPress={() => water(feedPlants)}
+          />
+        </View>
+        <View style={styles.half}>
+          <Button
+            label="Signaler un nuisible"
+            icon="bug"
+            variant="pest"
+            size="small"
+            paired
+            onPress={() => setSetting('pest')}
+          />
+        </View>
+      </View>
+      <View style={styles.pair}>
+        <View style={styles.half}>
+          <Button
+            label="Régler l’arrosage"
+            size="small"
+            variant="soft"
+            paired
+            onPress={() => setSetting('watering')}
+          />
+        </View>
+        <View style={styles.half}>
+          <Button
+            label="Régler l’engrais"
+            size="small"
+            variant="soft"
+            paired
+            onPress={() => setSetting('fertilizer')}
+          />
+        </View>
       </View>
       <View style={styles.row}>
-        <Button label="Arrosées" size="small" onPress={() => water(waterPlants)} />
-        <Button label="Arrosées avec engrais" size="small" onPress={() => water(feedPlants)} />
-        <Button
-          label="Vérification"
-          size="small"
-          variant="secondary"
-          onPress={() => setSetting('watering')}
-        />
-        <Button
-          label="Engrais"
-          size="small"
-          variant="secondary"
-          onPress={() => setSetting('fertilizer')}
-        />
-        <Button
-          label="Nuisible"
-          size="small"
-          variant="secondary"
-          onPress={() => setSetting('pest')}
-        />
+        <Button label="Tout sélectionner" size="small" variant="secondary" onPress={onSelectAll} />
+        <Button label="Fermer" size="small" variant="secondary" onPress={onDone} />
       </View>
       {setting && (
         <SelectionSettings
@@ -92,7 +120,7 @@ export function SelectionBar({ ids, onSelectAll, onDone }: Props) {
 }
 
 const styles = StyleSheet.create({
-  // Toute la largeur, malgré la marge de Screen.
+  // Toute la largeur, malgré la marge de la feuille.
   bar: {
     marginHorizontal: -16,
     gap: 8,
@@ -101,5 +129,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.soft,
     backgroundColor: colors.background,
   },
+  pair: { flexDirection: 'row', gap: 8 },
+  half: { flex: 1 },
   row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
 });

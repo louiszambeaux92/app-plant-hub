@@ -27,7 +27,7 @@ interface Props {
   /** L'arrosage vient d'être noté, il reste le soin : ses boutons disparaissent. */
   wateringNoted: boolean;
   onAction: (action: Action) => void;
-  /** « Arrosée avec engrais », proposé quand l'engrais est prévu. */
+  /** « Noter avec engrais », proposé quand l'engrais est prévu. */
   onFertilize: () => void;
   onEdit: () => void;
   onReportPest: () => void;
@@ -59,15 +59,20 @@ export function CheckPanel({
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Soin</Text>
           <Text style={styles.detail}>{formatPest(plant.pest)}</Text>
-          <Button label="Traitement fait" onPress={() => onCare('treated')} />
+          <Button label="Noter un traitement" onPress={() => onCare('treated')} />
           <Button label="Plus tard" variant="secondary" onPress={() => onCare('postponed')} />
         </View>
       )}
       {!wateringNoted && (
         <>
-          <Button label="Arrosée" onPress={() => onAction({ type: 'watered' })} />
+          <Button label="Noter un arrosage" onPress={() => onAction({ type: 'watered' })} />
           {isFertilizerDue(fertilizerStateOf(plant), today) && (
-            <Button label="Arrosée avec engrais" variant="secondary" onPress={onFertilize} />
+            <Button
+              label="Noter avec engrais"
+              accessibilityLabel="Noter un arrosage avec engrais"
+              variant="secondary"
+              onPress={onFertilize}
+            />
           )}
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Vérifiée, pas arrosée</Text>

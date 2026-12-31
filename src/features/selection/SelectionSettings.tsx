@@ -16,7 +16,7 @@ import { hasTypedText, presetIntervals } from '@/features/plants/plant-form';
 import { Button } from '@/ui/Button';
 import { Field } from '@/ui/Field';
 import { Sheet } from '@/ui/Sheet';
-import { colors } from '@/ui/theme';
+import { colors, fonts } from '@/ui/theme';
 
 import { formatPlantCount } from './messages';
 
@@ -154,5 +154,5 @@ function SelectionSheet({
 }
 
 const styles = StyleSheet.create({
-  effect: { fontSize: 15, color: colors.muted },
+  effect: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted },
 });

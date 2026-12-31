@@ -18,10 +18,10 @@ import { useSelection } from '@/features/selection/use-selection';
 import { RoomSection } from '@/features/today/RoomSection';
 import { formatRoomProgress, formatRoundSummary, isNoted } from '@/features/today/round';
 import { RoundBar } from '@/features/today/RoundBar';
-import { TodayLayout } from '@/features/today/TodayLayout';
 import { useRound } from '@/features/today/use-round';
 import { Button } from '@/ui/Button';
 import { Chip } from '@/ui/Chip';
+import { HeaderLayout } from '@/ui/HeaderLayout';
 import { Monty } from '@/ui/Monty';
 import { useTabBarSpace } from '@/ui/TabBar';
 import { colors, fonts, spacing } from '@/ui/theme';
@@ -130,7 +130,7 @@ export default function TodayScreen() {
   };
   const onPress = (plant: PlantSummary) => {
     if (selecting) selection.toggle(plant.id);
-    else router.push({ pathname: '/plants/[id]/check', params: { id: plant.id } });
+    else router.navigate({ pathname: '/plants/[id]/check', params: { id: plant.id } });
   };
 
   // Un appui sur la notification du jour ouvre l'écran avec ?tournee=1 : la tournée démarre.
@@ -170,7 +170,7 @@ export default function TodayScreen() {
 
   if (allPlants.length === 0) {
     return (
-      <TodayLayout title="Aujourd’hui">
+      <HeaderLayout title="Aujourd’hui">
         <View style={[styles.empty, emptySpace]}>
           <Monty size={132} />
           <Text style={styles.emptyText}>
@@ -180,14 +180,14 @@ export default function TodayScreen() {
             <Button label="Ajouter une plante" />
           </Link>
         </View>
-      </TodayLayout>
+      </HeaderLayout>
     );
   }
 
   if (!inRound && dueCount === 0) {
     const next = nextUpcomingDue(allPlants, today);
     return (
-      <TodayLayout title="Aujourd’hui" action={addButton}>
+      <HeaderLayout title="Aujourd’hui" action={addButton}>
         <View style={[styles.empty, emptySpace]}>
           <Monty size={132} />
           <Text style={styles.emptyTitle}>Tout le monde est à jour.</Text>
@@ -195,27 +195,27 @@ export default function TodayScreen() {
             {next ? formatNextDue(next, today) : 'Aucun rappel prévu.'}
           </Text>
         </View>
-      </TodayLayout>
+      </HeaderLayout>
     );
   }
 
   if (roundDone) {
     return (
-      <TodayLayout title="Aujourd’hui" action={addButton}>
+      <HeaderLayout title="Aujourd’hui" action={addButton}>
         <View style={[styles.empty, emptySpace]}>
           <Monty size={132} />
           <Text style={styles.emptyTitle}>Tournée terminée</Text>
           <Text style={styles.emptyText}>{formatRoundSummary(doneMarks, 0, doneCare)}.</Text>
           <Button label="Retour à Aujourd’hui" onPress={round.stop} />
         </View>
-      </TodayLayout>
+      </HeaderLayout>
     );
   }
 
   const waiting = dueCount === 1 ? '1 plante vous attend' : `${dueCount} plantes vous attendent`;
 
   return (
-    <TodayLayout
+    <HeaderLayout
       title={selecting ? formatPlantCount(selectedIds.length) : 'Aujourd’hui'}
       subtitle={
         inRound
@@ -340,7 +340,7 @@ export default function TodayScreen() {
           />
         </View>
       )}
-    </TodayLayout>
+    </HeaderLayout>
   );
 }
 

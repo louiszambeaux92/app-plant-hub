@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import PlantsScreen from '@/app/(tabs)/plants';
@@ -18,6 +19,7 @@ jest.mock('@/features/series/use-series-in-progress', () => ({
   useSeriesInProgress: () => null,
 }));
 jest.mock('expo-router', () => ({
+  router: { navigate: jest.fn() },
   Link: ({ children }: { children: unknown }) => children,
   useFocusEffect: (effect: () => void | (() => void)) =>
     jest.requireActual('react').useEffect(effect, [effect]),
@@ -62,7 +64,7 @@ it('« Tout sélectionner » prend les plantes affichées et garde celles déjà
   await fireEvent.press(screen.getByText('Tout sélectionner'));
   expect(screen.getByText('3 plantes')).toBeTruthy();
 
-  await fireEvent.press(screen.getByText('Arrosées avec engrais'));
+  await fireEvent.press(screen.getByLabelText('Noter un arrosage avec engrais'));
   for (const id of [monstera, calathea, ficus]) {
     expect(getPlant(db, id)).toMatchObject({ lastWateredOn: today, lastFertilizedOn: today });
   }
@@ -76,4 +78,35 @@ it('se ferme sans rien noter', async () => {
   await fireEvent.press(screen.getByText('Fermer'));
   expect(screen.getByText('Mes plantes')).toBeTruthy();
   expect(getPlant(db, id)?.lastWateredOn).toBeNull();
+});
+
+it('coche une autre plante par un appui ou un appui long, sans recréer les cartes', async () => {
+  add('Monstera');
+  add('Ficus');
+  add('Pothos');
+  // Une quatrième, pour que « 3 plantes » ne vienne que du titre de la sélection.
+  add('Calathea');
+  await renderScreen();
+  const ficus = screen.getByLabelText(/^Ficus/);
+  await fireEvent(screen.getByLabelText(/^Monstera/), 'longPress');
+  expect(screen.getByLabelText(/^Ficus/)).toBe(ficus);
+  await fireEvent.press(ficus);
+  expect(screen.getByText('2 plantes')).toBeTruthy();
+  // La carte garde son appui long : sans lui, relâcher décocherait la plante sur Android.
+  await fireEvent(screen.getByLabelText(/^Pothos/), 'longPress');
+  expect(screen.getByText('3 plantes')).toBeTruthy();
+});
+
+// Jest ne reproduit pas l'appui perdu sur Android : on vérifie le réglage qui l'évite.
+it('ne détache pas les cartes hors écran', async () => {
+  add('Monstera');
+  await renderScreen();
+  expect(screen.getByTestId('plant-list').props.removeClippedSubviews).toBe(false);
+});
+
+it('ouvre la fiche d’un appui hors sélection', async () => {
+  const id = add('Monstera');
+  await renderScreen();
+  await fireEvent.press(screen.getByLabelText(/^Monstera/));
+  expect(router.navigate).toHaveBeenCalledWith({ pathname: '/plants/[id]', params: { id } });
 });

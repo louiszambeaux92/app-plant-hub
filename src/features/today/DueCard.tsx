@@ -155,7 +155,8 @@ export function DueCard({
       ) : (
         <Pressable
           onPress={onPress}
-          onLongPress={selecting ? undefined : onLongPress}
+          // Toujours défini : sinon, relâcher l'appui long compte comme un appui et décoche.
+          onLongPress={onLongPress}
           accessibilityRole={selecting ? 'checkbox' : 'button'}
           accessibilityState={selecting ? { checked: selected } : undefined}
           accessibilityLabel={`${plant.name}, ${detail}${spoken}`}

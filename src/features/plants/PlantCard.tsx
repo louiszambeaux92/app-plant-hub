@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { PlantSummary } from '@/db/plant-repository';
@@ -9,7 +9,7 @@ import { fertilizerStateOf } from '@/features/fertilizer/fertilizer-state';
 import { PlantPhoto } from '@/features/photos/PlantPhoto';
 import { SelectedMark } from '@/features/selection/SelectedMark';
 import { CareBadge, type CareKind } from '@/ui/CareBadge';
-import { colors } from '@/ui/theme';
+import { colors, fonts, radius } from '@/ui/theme';
 
 import { formatLast } from './format';
 
@@ -50,46 +50,52 @@ export function PlantCard({ plant, today, selected, onSelect }: Props) {
         </View>
         {selecting && <SelectedMark selected={selected} />}
       </PlantPhoto>
-      <Text style={styles.name} numberOfLines={1}>
-        {plant.name}
-      </Text>
-      <Text style={styles.detail}>{formatLast('checked', plant.lastCheckedOn, today)}</Text>
-      <Text style={styles.detail}>{formatLast('watered', plant.lastWateredOn, today)}</Text>
+      <View style={styles.text}>
+        <Text style={styles.name} numberOfLines={1}>
+          {plant.name}
+        </Text>
+        <Text style={styles.detail}>{formatLast('checked', plant.lastCheckedOn, today)}</Text>
+        <Text style={styles.detail}>{formatLast('watered', plant.lastWateredOn, today)}</Text>
+      </View>
     </>
   );
 
-  if (selecting) {
-    return (
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: selected }}
-        accessibilityLabel={spoken}
-        onPress={onSelect}
-        style={styles.card}
-      >
-        {body}
-      </Pressable>
-    );
-  }
+  // Un seul élément dans les deux modes : la carte n'est pas recréée sous le doigt pendant
+  // l'appui long.
   return (
-    <Link href={{ pathname: '/plants/[id]', params: { id: plant.id } }} asChild>
-      <Pressable
-        accessibilityRole="link"
-        accessibilityLabel={spoken}
-        accessibilityHint="Ouvre la fiche ; appui long pour sélectionner"
-        onLongPress={onSelect}
-        style={styles.card}
-      >
-        {body}
-      </Pressable>
-    </Link>
+    <Pressable
+      accessibilityRole={selecting ? 'checkbox' : 'link'}
+      accessibilityState={selecting ? { checked: selected } : undefined}
+      accessibilityLabel={spoken}
+      accessibilityHint={selecting ? undefined : 'Ouvre la fiche ; appui long pour sélectionner'}
+      onPress={
+        selecting
+          ? onSelect
+          : () => router.navigate({ pathname: '/plants/[id]', params: { id: plant.id } })
+      }
+      // Toujours défini : sinon, relâcher l'appui long compte comme un appui et décoche la plante.
+      onLongPress={onSelect}
+      style={[styles.card, selected && styles.checked]}
+    >
+      {body}
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { flex: 1, gap: 2 },
-  photo: { aspectRatio: 1, marginBottom: 6, borderRadius: 24 },
-  name: { fontSize: 17, fontWeight: '800', color: colors.text },
-  detail: { fontSize: 13, color: colors.muted },
+  card: {
+    flex: 1,
+    overflow: 'hidden',
+    // La bordure transparente garde la même taille quand la carte est cochée.
+    borderWidth: 3,
+    borderColor: colors.surface,
+    borderRadius: radius.l,
+    backgroundColor: colors.surface,
+  },
+  checked: { borderColor: colors.primary },
+  photo: { aspectRatio: 1 },
+  text: { gap: 2, paddingHorizontal: 14, paddingVertical: 10 },
+  name: { fontFamily: fonts.bold, fontSize: 14, color: colors.text },
+  detail: { fontFamily: fonts.regular, fontSize: 12, color: colors.muted },
   badges: { position: 'absolute', top: 8, right: 8, gap: 6 },
 });
