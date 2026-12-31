@@ -59,3 +59,4 @@ Expo SDK 58, Expo Router et Drizzle. Chaque piège est aussi signalé en comment
 - **Tests d’écran** : tout fichier de `src/app` devient une route. Les tests d’un écran vont donc dans `src/features/` (exemple : `RoomsScreen.test.tsx`), avec `expo-router` simulé.
 - **Police** : Poppins est chargée dans `src/app/_layout.tsx`. Sur Android, `fontWeight` ne s’applique pas à une police chargée : choisir la graisse par `fontFamily` (`fonts` dans `src/ui/theme.ts`).
 - **Barre d’onglets flottante** : elle recouvre le bas de l’écran. Tout écran d’onglet réserve la place avec `useTabBarSpace()` (`src/ui/TabBar.tsx`).
+- **`FlatList` sur Android** : `removeClippedSubviews` y est activé par défaut et a fait perdre le premier appui après un appui long (« Mes plantes »). Le désactiver sur les listes qui ont des appuis longs.

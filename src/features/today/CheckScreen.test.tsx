@@ -68,7 +68,7 @@ it('affiche la pièce et le rythme', async () => {
 
 it('note l’arrosage, ferme l’écran et propose d’annuler', async () => {
   await renderScreen();
-  await fireEvent.press(screen.getByText('Arrosée'));
+  await fireEvent.press(screen.getByText('Noter un arrosage'));
   expect(getPlant(db, mockId)?.nextDue).toBe(addDays(today, 14));
   expect(router.back).toHaveBeenCalledTimes(1);
   expect(screen.getByText('Monstera arrosée')).toBeTruthy();
@@ -96,15 +96,15 @@ it('reporte à demain sans compter de vérification', async () => {
 
 it('ne note qu’une action malgré un double appui', async () => {
   await renderScreen();
-  await fireEvent.press(screen.getByText('Arrosée'));
-  await fireEvent.press(screen.getByText('Arrosée'));
+  await fireEvent.press(screen.getByText('Noter un arrosage'));
+  await fireEvent.press(screen.getByText('Noter un arrosage'));
   expect(listHistory(db, mockId)).toHaveLength(1);
 });
 
 it('retire le bandeau après quelques secondes', async () => {
   jest.useFakeTimers();
   await renderScreen();
-  await fireEvent.press(screen.getByText('Arrosée'));
+  await fireEvent.press(screen.getByText('Noter un arrosage'));
   expect(screen.getByText('Monstera arrosée')).toBeTruthy();
   await act(() => jest.advanceTimersByTime(UNDO_DELAY_MS));
   expect(screen.queryByText('Monstera arrosée')).toBeNull();
@@ -128,11 +128,11 @@ it('ouvre la modification de la plante', async () => {
 it('garde l’écran ouvert tant que l’arrosage ou le soin reste à noter', async () => {
   openInfestation(db, context, mockId, { pest: 'thrips', intervalDays: 7 }, today);
   await renderScreen();
-  await fireEvent.press(screen.getByText('Arrosée'));
+  await fireEvent.press(screen.getByText('Noter un arrosage'));
   expect(router.back).not.toHaveBeenCalled();
-  expect(screen.queryByText('Arrosée')).toBeNull();
+  expect(screen.queryByText('Noter un arrosage')).toBeNull();
 
-  await fireEvent.press(screen.getByText('Traitement fait'));
+  await fireEvent.press(screen.getByText('Noter un traitement'));
   expect(getPlant(db, mockId)).toMatchObject({ lastWateredOn: today, lastTreatedOn: today });
   expect(router.back).toHaveBeenCalledTimes(1);
 });
@@ -160,7 +160,7 @@ it('signale un nuisible sans quitter l’écran, et propose alors le soin', asyn
   });
 
   expect(getPlant(db, mockId)).toMatchObject({ pest: 'thrips', treatmentNextDue: today });
-  expect(screen.getByText('Traitement fait')).toBeTruthy();
+  expect(screen.getByText('Noter un traitement')).toBeTruthy();
   expect(screen.queryByText('Signaler un nuisible')).toBeNull();
   expect(router.back).not.toHaveBeenCalled();
 });
@@ -168,7 +168,7 @@ it('signale un nuisible sans quitter l’écran, et propose alors le soin', asyn
 it('note l’arrosage avec engrais quand il est prévu', async () => {
   setFertilizer(db, context, mockId, { intervalDays: 30, lastFedDaysAgo: null }, today);
   await renderScreen();
-  await fireEvent.press(screen.getByText('Arrosée avec engrais'));
+  await fireEvent.press(screen.getByText('Noter avec engrais'));
   expect(getPlant(db, mockId)).toMatchObject({ lastWateredOn: today, lastFertilizedOn: today });
   expect(screen.getByText('Monstera arrosée avec engrais')).toBeTruthy();
   expect(router.back).toHaveBeenCalledTimes(1);

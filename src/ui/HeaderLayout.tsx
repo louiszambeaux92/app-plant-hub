@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { LightStatusBar } from '@/ui/LightStatusBar';
-import { Monty } from '@/ui/Monty';
-import { colors, fonts, radius, spacing } from '@/ui/theme';
+import { LightStatusBar } from './LightStatusBar';
+import { Monty } from './Monty';
+import { colors, fonts, radius, spacing } from './theme';
 
 interface Props {
   title: string;
@@ -20,8 +20,8 @@ interface Props {
   children: ReactNode;
 }
 
-/** « Aujourd'hui » : en-tête vert fixe, et une feuille blanche arrondie pour le contenu. */
-export function TodayLayout(props: Props) {
+/** Écran d'onglet : en-tête vert fixe, et une feuille blanche arrondie pour le contenu. */
+export function HeaderLayout(props: Props) {
   const { title, subtitle, subtitleIsHeading, action, mainAction, perched, children } = props;
   const insets = useSafeAreaInsets();
   return (

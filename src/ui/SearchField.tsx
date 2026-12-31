@@ -26,8 +26,7 @@ export function SearchField({ value, onChangeText, placeholder }: Props) {
 
 const styles = StyleSheet.create({
   input: {
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: colors.surface,
     borderRadius: radius.pill,
     paddingHorizontal: 18,
     paddingVertical: 10,

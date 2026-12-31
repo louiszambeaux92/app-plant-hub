@@ -15,10 +15,11 @@ import { PlantCard } from '@/features/plants/PlantCard';
 import { RoomFilterBar } from '@/features/plants/RoomFilterBar';
 import { resumeLabel, useSeriesInProgress } from '@/features/series/use-series-in-progress';
 import { Button } from '@/ui/Button';
-import { Screen } from '@/ui/Screen';
+import { HeaderLayout } from '@/ui/HeaderLayout';
+import { Monty } from '@/ui/Monty';
 import { SearchField } from '@/ui/SearchField';
 import { useTabBarSpace } from '@/ui/TabBar';
-import { colors } from '@/ui/theme';
+import { colors, fonts, spacing } from '@/ui/theme';
 import { useToday } from '@/ui/use-today';
 
 export default function PlantsScreen() {
@@ -53,47 +54,65 @@ export default function PlantsScreen() {
   // Une case vide complète la dernière ligne, pour garder des cartes de même largeur.
   const cells = visible.length % 2 === 1 ? [...visible, null] : visible;
 
+  const addButton = (
+    <Link href="/plants/new" asChild>
+      <Button label="Ajouter" icon="plus" size="small" variant="onHeader" />
+    </Link>
+  );
+
   if (allPlants.length === 0) {
     return (
-      <Screen title="Mes plantes">
+      <HeaderLayout title="Mes plantes">
         <View style={[styles.empty, { paddingBottom: tabBarSpace }]}>
+          <Monty size={132} />
           <Text style={styles.emptyText}>Aucune plante pour l’instant.</Text>
           <Link href="/plants/new" asChild>
-            <Button label="Ajouter une plante" />
+            <Button label="Ajouter une plante" icon="plus" />
           </Link>
           {resume}
         </View>
-      </Screen>
+      </HeaderLayout>
     );
   }
 
   return (
-    <Screen
+    <HeaderLayout
       title={selecting ? formatPlantCount(selectedIds.length) : 'Mes plantes'}
-      action={
-        !selecting && (
-          <Link href="/plants/new" asChild>
-            <Button label="Ajouter" icon="plus" size="small" />
-          </Link>
-        )
-      }
+      // Pendant une sélection, le titre compte les plantes choisies.
+      subtitle={selecting ? undefined : formatPlantCount(allPlants.length)}
+      action={!selecting && addButton}
     >
-      {!selecting && resume}
-      <SearchField value={search} onChangeText={setSearch} placeholder="Rechercher une plante" />
-      {allRooms.length > 0 && (
-        <RoomFilterBar
-          rooms={allRooms}
-          showWithoutRoom={allPlants.some((plant) => plant.roomId === null)}
-          value={room}
-          onChange={setSelectedRoom}
-        />
-      )}
       <FlatList
+        testID="plant-list"
         data={cells}
+        // Activé par défaut sur Android : des cartes détachées puis rattachées ratent des appuis.
+        removeClippedSubviews={false}
+        // Ils défilent avec la liste, pour lui laisser la place pendant une sélection.
+        ListHeaderComponent={
+          <View style={styles.tools}>
+            {!selecting && resume}
+            <SearchField
+              value={search}
+              onChangeText={setSearch}
+              placeholder="Rechercher une plante"
+            />
+            {allRooms.length > 0 && (
+              <RoomFilterBar
+                rooms={allRooms}
+                showWithoutRoom={allPlants.some((plant) => plant.roomId === null)}
+                value={room}
+                onChange={setSelectedRoom}
+              />
+            )}
+          </View>
+        }
         keyExtractor={(plant) => plant?.id ?? 'filler'}
         numColumns={2}
         columnWrapperStyle={styles.row}
-        contentContainerStyle={[styles.list, { paddingBottom: selecting ? 24 : tabBarSpace + 24 }]}
+        contentContainerStyle={[
+          styles.list,
+          { paddingBottom: selecting ? spacing.xl : tabBarSpace + spacing.xl },
+        ]}
         keyboardShouldPersistTaps="handled"
         extraData={selection.ids}
         renderItem={({ item }) =>
@@ -119,14 +138,21 @@ export default function PlantsScreen() {
           />
         </View>
       )}
-    </Screen>
+    </HeaderLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { gap: 20 },
-  row: { gap: 16 },
-  filler: { flex: 1 },
-  empty: { flex: 1, justifyContent: 'center', gap: 20 },
-  emptyText: { fontSize: 16, color: colors.muted, textAlign: 'center' },
+  tools: { gap: spacing.m, paddingTop: spacing.l },
+  list: { gap: spacing.m },
+  row: { gap: spacing.m },
+  // La même bordure qu'une carte : sans elle, la dernière carte seule serait plus large.
+  filler: { flex: 1, borderWidth: 3, borderColor: 'transparent' },
+  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.l },
+  emptyText: {
+    fontFamily: fonts.regular,
+    fontSize: 16,
+    color: colors.muted,
+    textAlign: 'center',
+  },
 });
