@@ -22,7 +22,7 @@ jest.mock('expo-sqlite', () => ({
 }));
 let mockId = '';
 jest.mock('expo-router', () => ({
-  router: { canGoBack: () => false, back: jest.fn(), replace: jest.fn() },
+  router: { canGoBack: () => false, back: jest.fn(), replace: jest.fn(), navigate: jest.fn() },
   useLocalSearchParams: () => ({ id: mockId }),
   Link: ({ children }: { children: unknown }) => children,
   useFocusEffect: (effect: () => void | (() => void)) =>
