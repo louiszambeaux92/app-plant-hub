@@ -7,8 +7,8 @@ import { listRooms } from '@/db/room-repository';
 import { toDay } from '@/domain/dates';
 import { saveWithPhoto, unchangedPhoto } from '@/features/photos/photo-choice';
 import { Button } from '@/ui/Button';
-import { Screen } from '@/ui/Screen';
-import { colors } from '@/ui/theme';
+import { HeaderLayout } from '@/ui/HeaderLayout';
+import { colors, fonts, spacing } from '@/ui/theme';
 
 import { SeriesCapture, type CapturedPlant } from './SeriesCapture';
 import { SeriesExits } from './SeriesExits';
@@ -112,7 +112,7 @@ export function SeriesScreen({ onClose }: { onClose: () => void }) {
           : 'Plusieurs plantes';
 
   return (
-    <Screen title={title} back={{ label: 'Mes plantes', onPress: onClose }}>
+    <HeaderLayout title={title} back={{ label: 'Mes plantes', onPress: onClose }}>
       {error && (
         <Text accessibilityRole="alert" style={styles.error}>
           {error}
@@ -152,12 +152,17 @@ export function SeriesScreen({ onClose }: { onClose: () => void }) {
           onStop={() => finish(state.series, 'stop')}
         />
       )}
-    </Screen>
+    </HeaderLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  block: { gap: 16 },
-  text: { fontSize: 18, color: colors.text },
-  error: { fontSize: 15, color: colors.error },
+  block: { gap: spacing.l, paddingTop: spacing.l },
+  text: { fontFamily: fonts.regular, fontSize: 16, color: colors.text },
+  error: {
+    paddingTop: spacing.m,
+    fontFamily: fonts.semibold,
+    fontSize: 14,
+    color: colors.error,
+  },
 });

@@ -23,7 +23,7 @@ export interface NewPlant {
   lastWateredDaysAgo: number | null;
   /** Chemin relatif de la photo ; absent ou null : pas de photo. */
   photoPath?: string | null;
-  /** Espèce choisie dans les suggestions. */
+  /** Espèce choisie. */
   speciesId?: string | null;
   /** Suivi de l'engrais demandé à l'ajout ; absent : pas de suivi. */
   fertilizer?: FertilizerSettings;

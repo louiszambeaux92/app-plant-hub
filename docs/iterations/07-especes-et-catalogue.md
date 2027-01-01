@@ -15,15 +15,15 @@ Savoir de quelle espèce est chaque plante : la voir, la choisir, la corriger, r
 
 ## Périmètre
 
-| #   | Fonction                       | Détail                                                                                                                                                              |
-| --- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Champ « Espèce » (US1)         | Dans le formulaire d'ajout et de modification, à côté du nom libre (« Kiki », « Monstera du salon »). Facultatif. Un appui ouvre le choix d'espèce                  |
-| 2   | Choix d'une espèce             | Écran avec recherche : noms usuels, noms latins et alias, accents et majuscules ignorés. Résultats du catalogue et de mes espèces. « Aucune espèce » pour l'effacer |
-| 3   | Espèce personnelle             | Quand la recherche ne trouve rien : « Ajouter « Hoya linearis » à mes espèces ». Le nom suffit. Elle est ensuite proposée comme les autres                          |
-| 4   | Affichage                      | Fiche de la plante : espèce sous le nom (nom latin en italique s'il existe). Cartes inchangées                                                                      |
-| 5   | Recherche dans « Mes plantes » | Elle trouve aussi par espèce : « monstera » retrouve « Kiki » si c'est un Monstera                                                                                  |
-| 6   | Catalogue étoffé               | Plusieurs centaines d'espèces d'intérieur courantes, avec alias et famille. Voir plus bas                                                                           |
-| 7   | Suggestions à l'ajout          | Inchangées : choisir une suggestion de nom remplit le nom et l'espèce. L'ajout de plusieurs plantes garde ce seul geste, l'espèce se précise plus tard sur la fiche |
+| #   | Fonction                       | Détail                                                                                                                                                                                             |
+| --- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Champ « Espèce » (US1)         | Dans le formulaire d'ajout et de modification, à côté du nom libre (« Kiki », « Monstera du salon »). Facultatif. Un appui ouvre le choix d'espèce                                                 |
+| 2   | Choix d'une espèce             | Écran avec recherche : noms usuels, noms latins et alias, accents et majuscules ignorés. Résultats du catalogue et de mes espèces. « Aucune espèce » pour l'effacer                                |
+| 3   | Espèce personnelle             | Quand la recherche ne trouve rien : « Ajouter « Hoya linearis » à mes espèces ». Le nom suffit. Elle est ensuite proposée comme les autres                                                         |
+| 4   | Affichage                      | Fiche de la plante : espèce sous le nom (nom latin en italique s'il existe). Cartes inchangées                                                                                                     |
+| 5   | Recherche dans « Mes plantes » | Elle trouve aussi par espèce : « monstera » retrouve « Kiki » si c'est un Monstera                                                                                                                 |
+| 6   | Catalogue étoffé               | Plusieurs centaines d'espèces d'intérieur courantes, avec alias et famille. Voir plus bas                                                                                                          |
+| 7   | Suggestions à l'ajout          | Inchangées : choisir une suggestion de nom remplit le nom et l'espèce. L'ajout de plusieurs plantes garde ce seul geste, l'espèce se précise plus tard sur la fiche _(Remplacé à l’itération 10.)_ |
 
 **Reporté :** données de soin du catalogue (rythme conseillé, lumière, arrosage), photo d'espèce, écran pour gérer ou supprimer mes espèces personnelles (backlog), noms dans d'autres langues. L'identification par photo reste hors périmètre.
 

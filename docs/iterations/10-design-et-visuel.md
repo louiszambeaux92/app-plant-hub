@@ -69,7 +69,7 @@ Le détail des sujets (dont l’icône de notification, 96 x 96, blanc sur trans
 
 ## Décidé pendant l’étape 4
 
-**Formulaire d’une plante : l’espèce d’abord.** Le champ « Espèce » précède le nom, qui se pré-remplit avec le nom de l’espèce tant qu’on n’en a pas saisi un autre. Retirer l’espèce garde le nom. Il n’y a plus de suggestions sous le nom dans ce formulaire ; l’ajout en série les garde jusqu’à la reprise de ses écrans. Cela remplace les règles 7 (suggestions à l’ajout) et « l’espèce ne modifie jamais le nom » de l’itération 7.
+**Formulaire d’une plante : l’espèce d’abord.** Le champ « Espèce » précède le nom, qui se pré-remplit avec le nom de l’espèce tant qu’on n’en a pas saisi un autre. Retirer l’espèce garde le nom. Il n’y a plus de suggestions sous le nom, ni dans ce formulaire ni dans l’ajout en série. Cela remplace les règles 7 (suggestions à l’ajout) et « l’espèce ne modifie jamais le nom » de l’itération 7.
 
 ## Hors périmètre
 
