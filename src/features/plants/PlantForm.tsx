@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { db } from '@/db/client';
 import type { NewPlant } from '@/db/plant-repository';
@@ -9,16 +10,16 @@ import { useDatabaseQuery } from '@/db/use-database-query';
 import { emptyFertilizerForm } from '@/features/fertilizer/fertilizer-form';
 import { FertilizerFields } from '@/features/fertilizer/FertilizerFields';
 import { Button } from '@/ui/Button';
+import { Card } from '@/ui/Card';
 import { Chip } from '@/ui/Chip';
 import { Field } from '@/ui/Field';
 import { TextField } from '@/ui/TextField';
-import { colors } from '@/ui/theme';
+import { colors, fonts, spacing } from '@/ui/theme';
 
 import { unchangedPhoto, type PhotoChoice } from '@/features/photos/photo-choice';
 import { PhotoField } from '@/features/photos/PhotoField';
 import { IntervalPicker } from './IntervalPicker';
 import { LastWateredPicker } from './LastWateredPicker';
-import { NameField } from './NameField';
 import {
   firstReminderHint,
   hasTypedText,
@@ -29,10 +30,13 @@ import {
 } from './plant-form';
 import { RoomPicker } from './RoomPicker';
 import { SpeciesField } from '@/features/species/SpeciesField';
+import { useSpecies } from '@/features/species/use-species';
 
 interface Props {
   initialValues: PlantFormValues;
   submitLabel: string;
+  /** Avant le premier champ, et défilant avec le formulaire. */
+  header?: ReactNode;
   /** Le dernier arrosage ne se demande qu'à l'ajout ; ensuite, il vient de l'historique. */
   askLastWatered: boolean;
   /** Photo déjà enregistrée de la plante modifiée. */
@@ -45,6 +49,7 @@ interface Props {
 export function PlantForm({
   initialValues,
   submitLabel,
+  header,
   askLastWatered,
   currentPhotoPath = null,
   onSubmit,
@@ -55,7 +60,17 @@ export function PlantForm({
   const [saveError, setSaveError] = useState<string>();
   // Un second appui pendant l'animation de fermeture enregistrerait la plante deux fois.
   const submitted = useRef(false);
+  const insets = useSafeAreaInsets();
   const update = (changes: Partial<PlantFormValues>) => setValues({ ...values, ...changes });
+
+  const { speciesOf } = useSpecies();
+  // Le nom suit l'espèce tant qu'on n'en a pas saisi un autre.
+  const chooseSpecies = (speciesId: string | null, speciesName: string) => {
+    const previous = speciesOf(values.speciesId)?.name;
+    const followsSpecies = values.name.trim() === '' || values.name === previous;
+    // « Aucune espèce » ne donne pas de nom : celui qui est saisi reste.
+    update(followsSpecies && speciesName ? { speciesId, name: speciesName } : { speciesId });
+  };
 
   const intervalDays = intervalDaysOf(values.interval);
   const hint = firstReminderHint(intervalDays, lastWateredDaysAgoOf(values.lastWatered));
@@ -84,54 +99,52 @@ export function PlantForm({
 
   return (
     <ScrollView
-      contentContainerStyle={styles.form}
+      // La marge du bas est dans le contenu : sans elle, une bande blanche coupait le formulaire.
+      contentContainerStyle={[styles.form, { paddingBottom: insets.bottom + spacing.xl }]}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
-      <Field label="Photo">
-        <PhotoField currentPath={currentPhotoPath} value={photo} onChange={setPhoto} />
-      </Field>
-      {askLastWatered ? (
-        <NameField
-          name={values.name}
-          speciesId={values.speciesId}
-          speciesHasOwnField
-          onChange={(name, speciesId) => update({ name, speciesId })}
-        />
-      ) : (
+      {header}
+      <Card title="Plante" spaced>
+        <Field label="Photo">
+          <PhotoField currentPath={currentPhotoPath} value={photo} onChange={setPhoto} />
+        </Field>
+        <SpeciesField value={values.speciesId} onChange={chooseSpecies} />
         <Field label="Nom (obligatoire)">
           <TextField
             value={values.name}
             onChangeText={(name) => update({ name })}
+            placeholder="Monstera du salon"
             accessibilityLabel="Nom"
             autoCapitalize="sentences"
             returnKeyType="done"
           />
         </Field>
-      )}
-      <SpeciesField value={values.speciesId} onChange={(speciesId) => update({ speciesId })} />
-      <Field label="Pièce">
-        <RoomPicker rooms={allRooms} value={roomId} onChange={(id) => update({ roomId: id })} />
-      </Field>
-      <Field label="Vérifier tous les" error={errors.interval}>
-        <IntervalPicker
-          value={values.interval}
-          onChange={(interval) => update({ interval })}
-          invalid={Boolean(errors.interval)}
-        />
-      </Field>
-      {askLastWatered && (
-        <Field label="Dernier arrosage" error={errors.lastWatered}>
-          <LastWateredPicker
-            value={values.lastWatered}
-            onChange={(lastWatered) => update({ lastWatered })}
-            invalid={Boolean(errors.lastWatered)}
-          />
-          {hint && <Text style={styles.hint}>{hint}</Text>}
+        <Field label="Pièce">
+          <RoomPicker rooms={allRooms} value={roomId} onChange={(id) => update({ roomId: id })} />
         </Field>
-      )}
+      </Card>
+      <Card title="Arrosage" kind="water" spaced>
+        <Field label="Vérifier tous les" error={errors.interval}>
+          <IntervalPicker
+            value={values.interval}
+            onChange={(interval) => update({ interval })}
+            invalid={Boolean(errors.interval)}
+          />
+        </Field>
+        {askLastWatered && (
+          <Field label="Dernier arrosage" error={errors.lastWatered}>
+            <LastWateredPicker
+              value={values.lastWatered}
+              onChange={(lastWatered) => update({ lastWatered })}
+              invalid={Boolean(errors.lastWatered)}
+            />
+            {hint && <Text style={styles.hint}>{hint}</Text>}
+          </Field>
+        )}
+      </Card>
       {askLastWatered && (
-        <Field label="Engrais (facultatif)">
+        <Card title="Engrais" kind="feed" spaced>
           <View style={styles.chips}>
             <Chip
               label="Suivre l’engrais"
@@ -139,14 +152,14 @@ export function PlantForm({
               onPress={() => update({ fertilizer: values.fertilizer ? null : emptyFertilizerForm })}
             />
           </View>
-        </Field>
-      )}
-      {askLastWatered && values.fertilizer && (
-        <FertilizerFields
-          value={values.fertilizer}
-          onChange={(fertilizer) => update({ fertilizer })}
-          askLastFed
-        />
+          {values.fertilizer && (
+            <FertilizerFields
+              value={values.fertilizer}
+              onChange={(fertilizer) => update({ fertilizer })}
+              askLastFed
+            />
+          )}
+        </Card>
       )}
       {saveError && (
         <Text accessibilityRole="alert" style={styles.error}>
@@ -159,8 +172,8 @@ export function PlantForm({
 }
 
 const styles = StyleSheet.create({
-  form: { gap: 24, paddingBottom: 32 },
+  form: { gap: spacing.m, paddingTop: spacing.l },
   chips: { flexDirection: 'row' },
-  hint: { fontSize: 15, color: colors.muted },
-  error: { fontSize: 14, fontWeight: '700', color: colors.error },
+  hint: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted },
+  error: { fontFamily: fonts.semibold, fontSize: 14, color: colors.error },
 });

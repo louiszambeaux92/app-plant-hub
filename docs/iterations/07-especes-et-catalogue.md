@@ -29,7 +29,7 @@ Savoir de quelle espèce est chaque plante : la voir, la choisir, la corriger, r
 
 ## Règles
 
-1. **Le nom reste obligatoire et libre.** L'espèce est facultative et ne modifie jamais le nom, ni dans un sens ni dans l'autre. Seule exception : choisir une suggestion de nom à l'ajout remplit les deux.
+1. **Le nom reste obligatoire et libre.** L'espèce est facultative et ne modifie jamais le nom, ni dans un sens ni dans l'autre. Seule exception : choisir une suggestion de nom à l'ajout remplit les deux. _(Remplacé à l’itération 10, voir `10-design-et-visuel.md`.)_
 2. **Résolution :** un `speciesId` se lit d'abord dans le catalogue, puis dans mes espèces. Un identifiant qui ne se résout plus n'affiche rien, mais reste enregistré.
 3. **Un identifiant du catalogue ne disparaît jamais et ne change jamais.** Une espèce renommée ou fusionnée garde son identifiant, ou pointe vers son remplaçante (`replacedBy`).
 4. **Recherche d'espèce :** noms usuels d'abord, puis alias, puis noms latins. Au plus 20 résultats, deux lettres au moins.

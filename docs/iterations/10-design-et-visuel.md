@@ -67,6 +67,10 @@ Les maquettes portent sur « Aujourd'hui » et la fiche : le premier est le plus
 
 Le détail des sujets (dont l’icône de notification, 96 x 96, blanc sur transparent) est dans `docs/backlog.md` ; le premier lexique est dans `docs/iterations/05-ajout-en-serie.md`. L’icône et l’écran de démarrage ne se voient pas dans Expo Go : l’étape 6 se valide avec un build EAS.
 
+## Décidé pendant l’étape 4
+
+**Formulaire d’une plante : l’espèce d’abord.** Le champ « Espèce » précède le nom, qui se pré-remplit avec le nom de l’espèce tant qu’on n’en a pas saisi un autre. Retirer l’espèce garde le nom. Il n’y a plus de suggestions sous le nom dans ce formulaire ; l’ajout en série les garde jusqu’à la reprise de ses écrans. Cela remplace les règles 7 (suggestions à l’ajout) et « l’espèce ne modifie jamais le nom » de l’itération 7.
+
 ## Hors périmètre
 
 Nouvelles fonctions, animations élaborées, thème sombre (au backlog, les jetons de couleur sont nommés par rôle pour le préparer), internationalisation.

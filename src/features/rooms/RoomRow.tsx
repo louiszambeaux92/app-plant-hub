@@ -112,7 +112,7 @@ function RenameMode(props: {
           setName(text);
           setError(undefined);
         }}
-        autoFocus
+        focusOnShow
         accessibilityLabel="Nom de la pièce"
         returnKeyType="done"
         onSubmitEditing={save}
