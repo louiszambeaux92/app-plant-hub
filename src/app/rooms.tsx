@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { context, db } from '@/db/client';
 import {
@@ -18,9 +19,9 @@ import { isRoomNameTaken, move, remainingSuggestions } from '@/features/rooms/ro
 import { Button } from '@/ui/Button';
 import { Chip } from '@/ui/Chip';
 import { Field } from '@/ui/Field';
-import { Screen } from '@/ui/Screen';
+import { HeaderLayout } from '@/ui/HeaderLayout';
 import { TextField } from '@/ui/TextField';
-import { colors } from '@/ui/theme';
+import { colors, fonts, spacing } from '@/ui/theme';
 
 export default function RoomsScreen() {
   const allRooms = useDatabaseQuery(() => listRooms(db), [rooms]);
@@ -32,6 +33,7 @@ export default function RoomsScreen() {
   const [editing, setEditing] = useState<{ id: string; mode: 'rename' | 'delete' } | null>(null);
   const [newName, setNewName] = useState('');
   const [addError, setAddError] = useState<string>();
+  const insets = useSafeAreaInsets();
   const close = () => (router.canGoBack() ? router.back() : router.replace('/settings'));
 
   // Relu dans la base, pas dans allRooms : deux appuis rapides précèdent le rafraîchissement.
@@ -60,9 +62,9 @@ export default function RoomsScreen() {
   const suggestions = remainingSuggestions(allRooms.map((room) => room.name));
 
   return (
-    <Screen title="Pièces" back={{ label: 'Réglages', onPress: close }}>
+    <HeaderLayout title="Pièces" back={{ label: 'Réglages', onPress: close }}>
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -117,6 +119,7 @@ export default function RoomsScreen() {
             </View>
             <Button
               label="Ajouter"
+              icon="plus"
               size="small"
               disabled={newName.trim() === ''}
               onPress={() => add(newName)}
@@ -131,14 +134,14 @@ export default function RoomsScreen() {
           )}
         </Field>
       </ScrollView>
-    </Screen>
+    </HeaderLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 12, paddingBottom: 32 },
-  hint: { fontSize: 16, color: colors.muted },
-  addRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  content: { gap: spacing.m, paddingTop: spacing.l },
+  hint: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted },
+  addRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.s },
   addField: { flex: 1 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s },
 });

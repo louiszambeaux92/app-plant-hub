@@ -30,11 +30,11 @@ it('n’importe qu’après la confirmation', async () => {
   jest.mocked(pickArchive).mockResolvedValue(archive);
   answer('Annuler');
   await render(<BackupSection />);
-  await fireEvent.press(screen.getByText('Importer'));
+  await fireEvent.press(screen.getByText('Importer des plantes'));
   expect(importArchive).not.toHaveBeenCalled();
 
   answer('Remplacer');
-  await fireEvent.press(screen.getByText('Importer'));
+  await fireEvent.press(screen.getByText('Importer des plantes'));
   expect(await screen.findByText('Import terminé.')).toBeTruthy();
   expect(importArchive).toHaveBeenCalledTimes(1);
 });
@@ -42,7 +42,7 @@ it('n’importe qu’après la confirmation', async () => {
 it('affiche pourquoi un fichier est refusé', async () => {
   jest.mocked(pickArchive).mockRejectedValue(new BackupError('Fichier refusé.'));
   await render(<BackupSection />);
-  await fireEvent.press(screen.getByText('Importer'));
+  await fireEvent.press(screen.getByText('Importer des plantes'));
   expect(await screen.findByText('Fichier refusé.')).toBeTruthy();
 });
 
@@ -50,7 +50,7 @@ it('montre le détail technique d’une erreur imprévue', async () => {
   jest.spyOn(console, 'warn').mockImplementation(() => undefined);
   jest.mocked(pickArchive).mockRejectedValue(new Error('Missing READ permission'));
   await render(<BackupSection />);
-  await fireEvent.press(screen.getByText('Importer'));
+  await fireEvent.press(screen.getByText('Importer des plantes'));
   expect(await screen.findByText(/Détail technique : Missing READ permission/)).toBeTruthy();
 });
 

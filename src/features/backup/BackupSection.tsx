@@ -6,7 +6,7 @@ import { customSpecies, plants, rooms } from '@/db/schema';
 import { BackupError } from '@/domain/backup';
 import { toDay } from '@/domain/dates';
 import { ListItem } from '@/ui/ListItem';
-import { colors } from '@/ui/theme';
+import { colors, fonts, spacing } from '@/ui/theme';
 import { useToday } from '@/ui/use-today';
 
 import { exportCollection } from './export-collection';
@@ -112,13 +112,20 @@ export function BackupSection() {
     <View style={styles.section}>
       <ListItem
         title="Exporter mes plantes"
+        icon="upload"
         subtitle={formatLastExport(lastExport, today)}
         onPress={onExport}
       />
-      <ListItem title="Importer" subtitle="Remplace la collection actuelle" onPress={onImport} />
+      <ListItem
+        title="Importer des plantes"
+        subtitle="Remplace la collection actuelle"
+        icon="download"
+        onPress={onImport}
+      />
       <ListItem
         title="Réinitialiser la collection"
         subtitle="Supprime toutes les plantes, pièces et photos"
+        icon="trash"
         tone="danger"
         onPress={onReset}
       />
@@ -135,7 +142,7 @@ export function BackupSection() {
 }
 
 const styles = StyleSheet.create({
-  section: { gap: 12 },
-  status: { fontSize: 15, color: colors.muted },
+  section: { gap: spacing.m },
+  status: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted },
   error: { color: colors.error },
 });

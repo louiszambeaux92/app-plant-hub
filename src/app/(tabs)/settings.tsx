@@ -8,8 +8,9 @@ import { useDatabaseQuery } from '@/db/use-database-query';
 import { BackupSection } from '@/features/backup/BackupSection';
 import { RemindersSection } from '@/features/reminders/RemindersSection';
 import { ListItem } from '@/ui/ListItem';
-import { Screen } from '@/ui/Screen';
+import { HeaderLayout } from '@/ui/HeaderLayout';
 import { useTabBarSpace } from '@/ui/TabBar';
+import { spacing } from '@/ui/theme';
 
 export default function SettingsScreen() {
   const allRooms = useDatabaseQuery(() => listRooms(db), [rooms]);
@@ -18,16 +19,18 @@ export default function SettingsScreen() {
     allRooms.length === 0 ? 'Aucune pièce' : allRooms.map((room) => room.name).join(', ');
 
   return (
-    <Screen title="Réglages">
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: tabBarSpace + 16 }]}>
+    <HeaderLayout title="Réglages">
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingBottom: tabBarSpace + spacing.l }]}
+      >
         <Link href="/rooms" asChild>
-          <ListItem title="Pièces" subtitle={summary} />
+          <ListItem title="Pièces" subtitle={summary} icon="door" opensScreen />
         </Link>
         <RemindersSection />
         <BackupSection />
       </ScrollView>
-    </Screen>
+    </HeaderLayout>
   );
 }
 
-const styles = StyleSheet.create({ content: { gap: 12 } });
+const styles = StyleSheet.create({ content: { gap: spacing.m, paddingTop: spacing.l } });

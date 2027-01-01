@@ -4,8 +4,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Room } from '@/db/room-repository';
 import { Button } from '@/ui/Button';
 import { Chip } from '@/ui/Chip';
+import { Icon, type IconName } from '@/ui/Icon';
 import { TextField } from '@/ui/TextField';
-import { colors } from '@/ui/theme';
+import { colors, fonts, radius, spacing } from '@/ui/theme';
 
 export type RoomRowMode = 'view' | 'rename' | 'delete';
 
@@ -51,21 +52,24 @@ function ViewMode({ room, isFirst, isLast, onMove, onModeChange }: Props) {
         accessibilityLabel={`Renommer ${room.name}`}
       >
         <Text style={styles.nameText}>{room.name}</Text>
+        {/* Montre qu'un appui sur le nom le modifie. */}
+        <Icon name="pencil" size={16} color={colors.muted} />
       </Pressable>
       <IconButton
-        label="↑"
+        icon="up"
         hint={`Monter ${room.name}`}
         disabled={isFirst}
         onPress={() => onMove(-1)}
       />
       <IconButton
-        label="↓"
+        icon="down"
         hint={`Descendre ${room.name}`}
         disabled={isLast}
         onPress={() => onMove(1)}
       />
       <IconButton
-        label="✕"
+        icon="trash"
+        danger
         hint={`Supprimer ${room.name}`}
         onPress={() => onModeChange('delete')}
       />
@@ -74,9 +78,11 @@ function ViewMode({ room, isFirst, isLast, onMove, onModeChange }: Props) {
 }
 
 function IconButton(props: {
-  label: string;
+  icon: IconName;
   hint: string;
   disabled?: boolean;
+  /** En rouge, pour la suppression. */
+  danger?: boolean;
   onPress: () => void;
 }) {
   return (
@@ -86,9 +92,9 @@ function IconButton(props: {
       disabled={props.disabled}
       onPress={props.onPress}
       hitSlop={6}
-      style={[styles.icon, props.disabled && styles.disabled]}
+      style={[styles.icon, props.danger && styles.dangerIcon, props.disabled && styles.disabled]}
     >
-      <Text style={styles.iconText}>{props.label}</Text>
+      <Icon name={props.icon} size={18} color={props.danger ? colors.error : colors.primary} />
     </Pressable>
   );
 }
@@ -124,7 +130,7 @@ function RenameMode(props: {
         </Text>
       )}
       <View style={styles.actions}>
-        <Button label="Annuler" size="small" variant="secondary" onPress={props.onCancel} />
+        <Button label="Annuler" size="small" variant="soft" onPress={props.onCancel} />
         <Button label="Enregistrer" size="small" disabled={empty} onPress={save} />
       </View>
     </View>
@@ -161,7 +167,7 @@ function DeleteMode({
         </>
       )}
       <View style={styles.actions}>
-        <Button label="Annuler" size="small" variant="secondary" onPress={onCancel} />
+        <Button label="Annuler" size="small" variant="soft" onPress={onCancel} />
         <Button label="Supprimer" size="small" variant="danger" onPress={() => onDelete(moveTo)} />
       </View>
     </View>
@@ -169,23 +175,30 @@ function DeleteMode({
 }
 
 const styles = StyleSheet.create({
-  row: { padding: 12, borderWidth: 2, borderColor: colors.soft, borderRadius: 24 },
-  view: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  name: { flex: 1, paddingVertical: 6, paddingLeft: 4 },
-  nameText: { fontSize: 18, fontWeight: '800', color: colors.text },
+  row: { padding: spacing.m, borderRadius: radius.m, backgroundColor: colors.surface },
+  view: { flexDirection: 'row', alignItems: 'center', gap: spacing.s },
+  name: {
+    flex: 1,
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.s,
+    paddingLeft: spacing.xs,
+  },
+  nameText: { flexShrink: 1, fontFamily: fonts.bold, fontSize: 16, color: colors.text },
   icon: {
     width: 40,
     height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 999,
+    borderRadius: radius.pill,
     backgroundColor: colors.soft,
   },
-  iconText: { fontSize: 18, fontWeight: '800', color: colors.primary },
+  dangerIcon: { backgroundColor: colors.pestSoft },
   disabled: { opacity: 0.3 },
-  panel: { gap: 12 },
-  hint: { fontSize: 15, color: colors.muted },
-  error: { fontSize: 14, fontWeight: '700', color: colors.error },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
+  panel: { gap: spacing.m },
+  hint: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted },
+  error: { fontFamily: fonts.semibold, fontSize: 14, color: colors.error },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s },
+  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.s },
 });

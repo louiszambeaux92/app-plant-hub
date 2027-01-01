@@ -10,7 +10,13 @@ jest.mock('@/db/client', () => jest.requireActual('@/db/test-database').createTe
 jest.mock('expo-sqlite', () => ({
   addDatabaseChangeListener: () => ({ remove: () => undefined }),
 }));
+jest.mock(
+  'react-native-safe-area-context',
+  () => jest.requireActual('react-native-safe-area-context/jest/mock').default,
+);
 jest.mock('expo-router', () => ({
+  useFocusEffect: (effect: () => void | (() => void)) =>
+    jest.requireActual('react').useEffect(effect, [effect]),
   router: { canGoBack: () => true, back: jest.fn(), replace: jest.fn() },
 }));
 
