@@ -11,7 +11,7 @@ import {
 } from '@/domain/reminders';
 import { Button } from '@/ui/Button';
 import { Chip } from '@/ui/Chip';
-import { colors } from '@/ui/theme';
+import { colors, fonts, radius, spacing } from '@/ui/theme';
 
 import { notificationsAllowed, requestNotificationsPermission } from './notifications';
 import {
@@ -140,7 +140,7 @@ export function RemindersSection() {
           </Text>
           <Button
             label="Ouvrir les réglages"
-            variant="secondary"
+            variant="soft"
             onPress={() => Linking.openSettings()}
           />
         </>
@@ -195,36 +195,34 @@ export function RemindersSection() {
 
 const styles = StyleSheet.create({
   section: {
-    gap: 12,
-    padding: 16,
-    borderWidth: 2,
-    borderColor: colors.soft,
-    borderRadius: 24,
+    gap: spacing.m,
+    padding: spacing.l,
+    borderRadius: radius.m,
+    backgroundColor: colors.surface,
   },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.m },
   rowText: { flex: 1, gap: 2 },
-  title: { fontSize: 18, fontWeight: '800', color: colors.text },
-  subtitle: { fontSize: 15, color: colors.muted },
-  question: { fontSize: 16, fontWeight: '800', color: colors.text },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  custom: { flexDirection: 'row', flexWrap: 'wrap', gap: 24 },
-  stepper: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  title: { fontFamily: fonts.bold, fontSize: 16, color: colors.text },
+  subtitle: { fontFamily: fonts.regular, fontSize: 13, color: colors.muted },
+  question: { fontFamily: fonts.semibold, fontSize: 14, color: colors.text },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s },
+  custom: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xl },
+  stepper: { flexDirection: 'row', alignItems: 'center', gap: spacing.m },
   stepButton: {
     width: 44,
     height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: colors.border,
-    borderRadius: 22,
+    borderRadius: radius.pill,
+    backgroundColor: colors.soft,
   },
-  stepSign: { fontSize: 22, fontWeight: '800', color: colors.primary },
+  stepSign: { fontFamily: fonts.bold, fontSize: 20, color: colors.primary },
   stepValue: {
     minWidth: 48,
-    fontSize: 18,
-    fontWeight: '800',
+    fontFamily: fonts.bold,
+    fontSize: 16,
     color: colors.text,
     textAlign: 'center',
   },
-  blocked: { fontSize: 15, color: colors.error },
+  blocked: { fontFamily: fonts.regular, fontSize: 14, color: colors.error },
 });
