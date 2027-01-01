@@ -10,6 +10,14 @@ import { SeriesScreen } from './SeriesScreen';
 import type { Series } from './series-store';
 
 jest.mock('@/db/client', () => jest.requireActual('@/db/test-database').createTestDatabase());
+jest.mock(
+  'react-native-safe-area-context',
+  () => jest.requireActual('react-native-safe-area-context/jest/mock').default,
+);
+jest.mock('expo-router', () => ({
+  useFocusEffect: (effect: () => void | (() => void)) =>
+    jest.requireActual('react').useEffect(effect, [effect]),
+}));
 jest.mock('expo-sqlite', () => ({
   addDatabaseChangeListener: () => ({ remove: () => undefined }),
 }));
@@ -36,6 +44,13 @@ beforeEach(() => {
   db.delete(rooms).run();
 });
 
+/** Le nom latin désigne une seule espèce du catalogue. */
+async function pickSpecies(latin: string) {
+  await fireEvent.press(screen.getByLabelText(/^Espèce/));
+  await fireEvent.changeText(screen.getByLabelText('Rechercher une espèce'), latin);
+  await fireEvent.press(screen.getAllByText(latin)[0]);
+}
+
 async function addWithoutPhoto(name: string) {
   await fireEvent.press(screen.getByText('Sans photo'));
   await fireEvent.changeText(screen.getByLabelText('Nom'), name);
@@ -48,10 +63,9 @@ it('ajoute des plantes dans une pièce, fait le bilan puis permet de quitter', a
   await fireEvent.press(screen.getByText('+ Salon'));
   await fireEvent.press(screen.getByText('Commencer'));
   await addWithoutPhoto('Kiki');
-  // Une suggestion remplit le nom.
+  // L'espèce pré-remplit le nom.
   await fireEvent.press(screen.getByText('Sans photo'));
-  await fireEvent.changeText(screen.getByLabelText('Nom'), 'poth');
-  await fireEvent.press(screen.getByText('Pothos'));
+  await pickSpecies('Epipremnum aureum');
   await fireEvent.press(screen.getByText('Ajouter la plante'));
   await fireEvent.press(screen.getByText('Pièce suivante'));
 
@@ -130,8 +144,7 @@ it('garde l’espèce choisie quand on complète le nom', async () => {
   await render(<SeriesScreen onClose={jest.fn()} />);
   await fireEvent.press(screen.getByText('Commencer'));
   await fireEvent.press(screen.getByText('Sans photo'));
-  await fireEvent.changeText(screen.getByLabelText('Nom'), 'monst');
-  await fireEvent.press(screen.getByText('Monstera'));
+  await pickSpecies('Monstera deliciosa');
   await fireEvent.changeText(screen.getByLabelText('Nom'), 'Monstera du salon');
   await fireEvent.press(screen.getByText('Ajouter la plante'));
   expect(create.mock.calls.at(-1)?.[2]).toMatchObject({ speciesId: 'monstera-deliciosa' });
@@ -218,4 +231,17 @@ it('n’ajoute pas la plante en double si l’état de l’ajout ne s’écrit p
   expect(screen.queryByText('L’enregistrement a échoué. Réessayez.')).toBeNull();
   expect(all()).toHaveLength(1);
   mockSaveFails = false;
+});
+
+it('fait suivre le nom à l’espèce, sans écraser un nom saisi', async () => {
+  await render(<SeriesScreen onClose={jest.fn()} />);
+  await fireEvent.press(screen.getByText('Commencer'));
+  await fireEvent.press(screen.getByText('Sans photo'));
+  await pickSpecies('Epipremnum aureum');
+  await pickSpecies('Monstera deliciosa');
+  expect(screen.getByLabelText('Nom').props.value).toBe('Monstera');
+
+  await fireEvent.changeText(screen.getByLabelText('Nom'), 'Kiki');
+  await pickSpecies('Epipremnum aureum');
+  expect(screen.getByLabelText('Nom').props.value).toBe('Kiki');
 });

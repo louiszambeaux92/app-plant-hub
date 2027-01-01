@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { context, db } from '@/db/client';
 import { createRoom, listRooms } from '@/db/room-repository';
@@ -9,7 +10,7 @@ import { isRoomNameTaken, remainingSuggestions } from '@/features/rooms/rooms';
 import { Button } from '@/ui/Button';
 import { Chip } from '@/ui/Chip';
 import { TextField } from '@/ui/TextField';
-import { colors } from '@/ui/theme';
+import { colors, fonts, radius, spacing } from '@/ui/theme';
 
 import { SeriesExits } from './SeriesExits';
 
@@ -29,6 +30,7 @@ export function SeriesSetup({ onStart, summary, onStop }: Props) {
   const [creating, setCreating] = useState(() => listRooms(db).length === 0);
   const [newName, setNewName] = useState('');
   const [roomError, setRoomError] = useState<string>();
+  const insets = useSafeAreaInsets();
 
   const addRoom = (name: string) => {
     if (name.trim() === '') return;
@@ -52,7 +54,7 @@ export function SeriesSetup({ onStart, summary, onStop }: Props) {
 
   return (
     <ScrollView
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
@@ -97,7 +99,7 @@ export function SeriesSetup({ onStart, summary, onStop }: Props) {
             </View>
             <Button
               label="Créer"
-              variant="secondary"
+              variant="soft"
               size="small"
               disabled={newName.trim() === ''}
               onPress={() => addRoom(newName)}
@@ -117,13 +119,18 @@ export function SeriesSetup({ onStart, summary, onStop }: Props) {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 16, paddingBottom: 32 },
-  summary: { fontSize: 18, fontWeight: '800', color: colors.primary },
-  hint: { fontSize: 16, color: colors.muted },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  content: { gap: spacing.l, paddingTop: spacing.l },
+  summary: { fontFamily: fonts.bold, fontSize: 16, color: colors.primary },
+  hint: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s },
   // Discret : créer une pièce n'est pas l'objet de l'écran.
-  create: { gap: 12, padding: 12, borderRadius: 20, backgroundColor: colors.soft },
-  addRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  create: {
+    gap: spacing.m,
+    padding: spacing.m,
+    borderRadius: radius.m,
+    backgroundColor: colors.surface,
+  },
+  addRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.s },
   addField: { flex: 1 },
-  error: { fontSize: 14, fontWeight: '700', color: colors.error },
+  error: { fontFamily: fonts.semibold, fontSize: 14, color: colors.error },
 });

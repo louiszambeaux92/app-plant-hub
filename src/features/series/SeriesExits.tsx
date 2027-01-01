@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/ui/Button';
-import { colors } from '@/ui/theme';
+import { colors, fonts, spacing } from '@/ui/theme';
 
 interface Props {
   /** Absent : seule la sortie de la série est proposée (avant toute pièce). */
@@ -27,11 +27,11 @@ export function SeriesExits({ onNextRoom, onStop }: Props) {
 
 const styles = StyleSheet.create({
   group: {
-    gap: 12,
-    marginTop: 8,
-    paddingTop: 16,
+    gap: spacing.m,
+    marginTop: spacing.s,
+    paddingTop: spacing.l,
     borderTopWidth: 2,
     borderTopColor: colors.soft,
   },
-  title: { fontSize: 15, fontWeight: '800', color: colors.muted },
+  title: { fontFamily: fonts.semibold, fontSize: 14, color: colors.muted },
 });

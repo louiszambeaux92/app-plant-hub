@@ -29,6 +29,7 @@ import {
   type PlantFormValues,
 } from './plant-form';
 import { RoomPicker } from './RoomPicker';
+import { nameAfterSpecies } from '@/domain/species-name';
 import { SpeciesField } from '@/features/species/SpeciesField';
 import { useSpecies } from '@/features/species/use-species';
 
@@ -64,12 +65,9 @@ export function PlantForm({
   const update = (changes: Partial<PlantFormValues>) => setValues({ ...values, ...changes });
 
   const { speciesOf } = useSpecies();
-  // Le nom suit l'espèce tant qu'on n'en a pas saisi un autre.
   const chooseSpecies = (speciesId: string | null, speciesName: string) => {
     const previous = speciesOf(values.speciesId)?.name;
-    const followsSpecies = values.name.trim() === '' || values.name === previous;
-    // « Aucune espèce » ne donne pas de nom : celui qui est saisi reste.
-    update(followsSpecies && speciesName ? { speciesId, name: speciesName } : { speciesId });
+    update({ speciesId, name: nameAfterSpecies(values.name, previous, speciesName) });
   };
 
   const intervalDays = intervalDaysOf(values.interval);

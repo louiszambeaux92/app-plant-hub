@@ -18,8 +18,6 @@ export interface Species {
 }
 
 export const maxSuggestions = 5;
-/** Nombre de suggestions après « Voir plus ». */
-export const moreSuggestions = 30;
 
 /**
  * Espèces dont le nom contient la saisie, accents et majuscules ignorés : les noms usuels, puis les

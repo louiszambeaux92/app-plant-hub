@@ -1,19 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { BackHandler, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { pickPhoto, type PhotoSource } from '@/features/photos/pick-photo';
 import { PlantPhoto } from '@/features/photos/PlantPhoto';
 import { IntervalPicker } from '@/features/plants/IntervalPicker';
-import { NameField } from '@/features/plants/NameField';
 import {
   hasTypedText,
   intervalChoiceOf,
   intervalDaysOf,
   maxIntervalDays,
 } from '@/features/plants/plant-form';
+import { nameAfterSpecies } from '@/domain/species-name';
+import { SpeciesField } from '@/features/species/SpeciesField';
+import { useSpecies } from '@/features/species/use-species';
 import { Button } from '@/ui/Button';
+import { Card } from '@/ui/Card';
 import { Field } from '@/ui/Field';
-import { colors } from '@/ui/theme';
+import { TextField } from '@/ui/TextField';
+import { colors, fonts, radius, spacing } from '@/ui/theme';
 
 import { SeriesExits } from './SeriesExits';
 
@@ -44,6 +49,12 @@ export function SeriesCapture({ initialInterval, onAdd, onNextRoom, onStop }: Pr
   const [speciesId, setSpeciesId] = useState<string | null>(null);
   const [interval, setInterval] = useState(() => intervalChoiceOf(initialInterval));
   const [message, setMessage] = useState<string>();
+  const { speciesOf } = useSpecies();
+  const insets = useSafeAreaInsets();
+  const chooseSpecies = (id: string | null, speciesName: string) => {
+    setName(nameAfterSpecies(name, speciesOf(speciesId)?.name, speciesName));
+    setSpeciesId(id);
+  };
   // Des refs : un second appui peut arriver avant le rendu.
   const picking = useRef(false);
   const saving = useRef(false);
@@ -111,7 +122,7 @@ export function SeriesCapture({ initialInterval, onAdd, onNextRoom, onStop }: Pr
 
   return (
     <ScrollView
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
@@ -121,9 +132,11 @@ export function SeriesCapture({ initialInterval, onAdd, onNextRoom, onStop }: Pr
           <View style={styles.pair}>
             <View style={styles.half}>
               <Button
-                label="Galerie"
+                label="Ouvrir la galerie"
                 icon="image"
-                variant="secondary"
+                variant="soft"
+                size="small"
+                paired
                 onPress={() => choose('library')}
               />
             </View>
@@ -131,7 +144,9 @@ export function SeriesCapture({ initialInterval, onAdd, onNextRoom, onStop }: Pr
               <Button
                 label="Sans photo"
                 icon="ban"
-                variant="secondary"
+                variant="soft"
+                size="small"
+                paired
                 onPress={() => {
                   setMessage(undefined);
                   setUri(undefined);
@@ -144,7 +159,7 @@ export function SeriesCapture({ initialInterval, onAdd, onNextRoom, onStop }: Pr
             <Button
               label="Revenir au nom"
               icon="undo"
-              variant="secondary"
+              variant="soft"
               onPress={() => setStep('name')}
             />
           )}
@@ -154,10 +169,10 @@ export function SeriesCapture({ initialInterval, onAdd, onNextRoom, onStop }: Pr
           <PlantPhoto uri={uri} style={styles.preview}>
             <View style={styles.photoButton}>
               <Button
-                label={uri ? 'Changer' : 'Photo'}
+                label={uri ? 'Changer' : 'Ajouter'}
                 icon="camera"
                 accessibilityLabel={uri ? 'Changer la photo' : 'Ajouter une photo'}
-                variant="secondary"
+                variant="soft"
                 size="small"
                 onPress={() => {
                   setChanging(true);
@@ -166,21 +181,28 @@ export function SeriesCapture({ initialInterval, onAdd, onNextRoom, onStop }: Pr
               />
             </View>
           </PlantPhoto>
-          <NameField
-            name={name}
-            speciesId={speciesId}
-            onChange={(text, species) => {
-              setName(text);
-              setSpeciesId(species);
-            }}
-          />
-          <Field label="Vérifier tous les" error={intervalError}>
-            <IntervalPicker
-              value={interval}
-              onChange={setInterval}
-              invalid={Boolean(intervalError)}
-            />
-          </Field>
+          <Card title="Plante" spaced>
+            <SpeciesField value={speciesId} onChange={chooseSpecies} />
+            <Field label="Nom (obligatoire)">
+              <TextField
+                value={name}
+                onChangeText={setName}
+                placeholder="Monstera du salon"
+                accessibilityLabel="Nom"
+                autoCapitalize="sentences"
+                returnKeyType="done"
+              />
+            </Field>
+          </Card>
+          <Card title="Arrosage" kind="water" spaced>
+            <Field label="Vérifier tous les" error={intervalError}>
+              <IntervalPicker
+                value={interval}
+                onChange={setInterval}
+                invalid={Boolean(intervalError)}
+              />
+            </Field>
+          </Card>
           <Button label="Ajouter la plante" icon="sprout" disabled={!canAdd} onPress={add} />
         </>
       )}
@@ -195,17 +217,17 @@ export function SeriesCapture({ initialInterval, onAdd, onNextRoom, onStop }: Pr
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 16, paddingBottom: 32 },
-  pair: { flexDirection: 'row', gap: 12 },
+  content: { gap: spacing.m, paddingTop: spacing.l },
+  pair: { flexDirection: 'row', gap: spacing.s },
   half: { flex: 1 },
-  preview: { height: 180, borderRadius: 28 },
+  preview: { height: 180, borderRadius: radius.m },
   // Posé sur la photo : un fond plein, pour rester lisible quelle que soit l'image.
   photoButton: {
     position: 'absolute',
-    right: 12,
-    bottom: 12,
-    borderRadius: 999,
+    right: spacing.m,
+    bottom: spacing.m,
+    borderRadius: radius.pill,
     backgroundColor: colors.background,
   },
-  message: { fontSize: 15, color: colors.error },
+  message: { fontFamily: fonts.regular, fontSize: 14, color: colors.error },
 });
