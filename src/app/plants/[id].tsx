@@ -1,7 +1,6 @@
-import { Link, router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import {
   listGesture,
@@ -28,18 +27,16 @@ import {
 import { FertilizerSection } from '@/features/fertilizer/FertilizerSection';
 import { PestSection } from '@/features/pests/PestSection';
 import { deletePhotoFile } from '@/features/photos/photo-storage';
-import { PlantPhoto } from '@/features/photos/PlantPhoto';
 import { HistoryList } from '@/features/plants/HistoryList';
+import { PlantPage, pageText } from '@/features/plants/PlantPage';
 import { useSpecies } from '@/features/species/use-species';
 import { actionMessage, fertilizedMessage } from '@/features/today/messages';
 import { useAnnounceUndo } from '@/features/undo/UndoProvider';
 import { ReportPestSheet } from '@/features/pests/ReportPestSheet';
 import { Button } from '@/ui/Button';
 import { Card, cardText } from '@/ui/Card';
-import { Icon } from '@/ui/Icon';
-import { LightStatusBar } from '@/ui/LightStatusBar';
 import { Screen } from '@/ui/Screen';
-import { colors, fonts, radius, spacing } from '@/ui/theme';
+import { colors, fonts, spacing } from '@/ui/theme';
 import { useToday } from '@/ui/use-today';
 
 export default function PlantScreen() {
@@ -57,7 +54,6 @@ export default function PlantScreen() {
   const cases = useDatabaseQuery(() => listInfestations(db, id), [infestations], [id]);
   const { speciesOf } = useSpecies();
   const today = useToday();
-  const insets = useSafeAreaInsets();
   // Signalement d'un nuisible, en plein écran.
   const [reporting, setReporting] = useState(false);
   const announce = useAnnounceUndo();
@@ -148,148 +144,85 @@ export default function PlantScreen() {
   const pests = <PestSection key={`pest-${plant.id}`} plant={plant} today={today} />;
   const fedToday = wateredToday && plant.lastFertilizedOn === today;
 
+  const edit = () => router.navigate({ pathname: '/plants/[id]/edit', params: { id: plant.id } });
+
   return (
-    <View style={styles.container}>
-      <LightStatusBar />
-      <View style={[styles.statusBar, { height: insets.top }]} />
-      <ScrollView
-        contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xl }}
-        showsVerticalScrollIndicator={false}
-      >
-        <View>
-          <PlantPhoto
-            path={plant.photoPath}
-            style={plant.photoPath ? styles.photo : styles.noPhoto}
-          />
-          <View style={styles.overPhoto}>
-            <Pressable
-              accessibilityRole="link"
-              accessibilityLabel={back.label}
-              onPress={back.onPress}
-              style={styles.round}
-            >
-              <Icon name="back" size={22} color={colors.header} />
-            </Pressable>
-            <Link href={{ pathname: '/plants/[id]/edit', params: { id: plant.id } }} asChild>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Modifier"
-                style={styles.round}
-              >
-                <Icon name="pencil" size={22} color={colors.header} />
-              </Pressable>
-            </Link>
-          </View>
-        </View>
-        <View style={styles.sheet}>
-          <View>
-            <Text accessibilityRole="header" style={styles.name}>
-              {plant.name}
-            </Text>
+    <>
+      <PlantPage
+        name={plant.name}
+        photoPath={plant.photoPath}
+        back={back}
+        onEdit={edit}
+        details={
+          <>
             {species && (
               <Text style={styles.species}>
                 {species.name}
                 {species.latin !== '' && <Text style={styles.latin}> · {species.latin}</Text>}
               </Text>
             )}
-            <Text style={styles.room}>{roomName}</Text>
+            <Text style={pageText.detail}>{roomName}</Text>
+          </>
+        }
+      >
+        {/* Des verbes : ces boutons notent ce qu'on fait, ils ne décrivent pas la plante. */}
+        <Button
+          label={wateredToday ? '✓ Arrosage noté aujourd’hui' : 'Noter un arrosage'}
+          icon="drop"
+          variant="water"
+          disabled={wateredToday}
+          prominent
+          onPress={water}
+        />
+        <View style={styles.pair}>
+          <View style={styles.half}>
+            <Button
+              label={fedToday ? '✓ Engrais noté aujourd’hui' : 'Noter avec engrais'}
+              accessibilityLabel={fedToday ? undefined : 'Noter un arrosage avec engrais'}
+              icon="flask"
+              variant="feed"
+              size="small"
+              paired
+              disabled={fedToday}
+              onPress={fertilize}
+            />
           </View>
-          {/* Des verbes : ces boutons notent ce qu'on fait, ils ne décrivent pas la plante. */}
-          <Button
-            label={wateredToday ? '✓ Arrosage noté aujourd’hui' : 'Noter un arrosage'}
-            icon="drop"
-            variant="water"
-            disabled={wateredToday}
-            prominent
-            onPress={water}
-          />
-          <View style={styles.pair}>
+          {reportable && (
             <View style={styles.half}>
               <Button
-                label={fedToday ? '✓ Engrais noté aujourd’hui' : 'Noter avec engrais'}
-                accessibilityLabel={fedToday ? undefined : 'Noter un arrosage avec engrais'}
-                icon="flask"
-                variant="feed"
+                label="Signaler un nuisible"
+                icon="bug"
+                variant="pest"
                 size="small"
                 paired
-                disabled={fedToday}
-                onPress={fertilize}
+                onPress={() => setReporting(true)}
               />
             </View>
-            {reportable && (
-              <View style={styles.half}>
-                <Button
-                  label="Signaler un nuisible"
-                  icon="bug"
-                  variant="pest"
-                  size="small"
-                  paired
-                  onPress={() => setReporting(true)}
-                />
-              </View>
-            )}
-          </View>
-          {/* Une infestation ouverte passe en tête : c'est là qu'on voit le signalement. */}
-          {plant.pest !== null && pests}
-          <Card title="Arrosage" kind="water">
-            <Text style={cardText.detail}>{formatInterval(plant.intervalDays)}</Text>
-            <Text style={cardText.detail}>{formatNextDue(plant.nextDue, today)}</Text>
-            <Text style={cardText.detail}>{formatLast('checked', plant.lastCheckedOn, today)}</Text>
-            <Text style={cardText.detail}>{formatLast('watered', plant.lastWateredOn, today)}</Text>
-          </Card>
-          <FertilizerSection key={plant.id} plant={plant} today={today} />
-          {plant.pest === null && pests}
-          <Card title="Historique">
-            <HistoryList
-              entries={history}
-              infestations={cases}
-              today={today}
-              onUndo={confirmUndo}
-            />
-          </Card>
-          <Button label="Supprimer la plante" variant="danger" onPress={confirmDelete} />
+          )}
         </View>
-      </ScrollView>
+        {/* Une infestation ouverte passe en tête : c'est là qu'on voit le signalement. */}
+        {plant.pest !== null && pests}
+        <Card title="Arrosage" kind="water">
+          <Text style={cardText.detail}>{formatInterval(plant.intervalDays)}</Text>
+          <Text style={cardText.detail}>{formatNextDue(plant.nextDue, today)}</Text>
+          <Text style={cardText.detail}>{formatLast('checked', plant.lastCheckedOn, today)}</Text>
+          <Text style={cardText.detail}>{formatLast('watered', plant.lastWateredOn, today)}</Text>
+        </Card>
+        <FertilizerSection key={plant.id} plant={plant} today={today} />
+        {plant.pest === null && pests}
+        <Card title="Historique">
+          <HistoryList entries={history} infestations={cases} today={today} onUndo={confirmUndo} />
+        </Card>
+        <Button label="Supprimer la plante" variant="danger" onPress={confirmDelete} />
+      </PlantPage>
       {reporting && <ReportPestSheet plant={plant} onClose={() => setReporting(false)} />}
-    </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  statusBar: { backgroundColor: colors.header },
-  // Format vertical d'un téléphone : une photo horizontale est recadrée.
-  photo: { aspectRatio: 3 / 4 },
-  // Sans photo, le motif n'a pas besoin de toute cette hauteur.
-  noPhoto: { aspectRatio: 4 / 3 },
-  overPhoto: {
-    position: 'absolute',
-    top: spacing.m,
-    left: spacing.l,
-    right: spacing.l,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  round: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.s,
-    backgroundColor: colors.background,
-  },
-  sheet: {
-    marginTop: -spacing.xl,
-    padding: spacing.l,
-    gap: spacing.m,
-    backgroundColor: colors.background,
-    borderTopLeftRadius: radius.l,
-    borderTopRightRadius: radius.l,
-  },
-  name: { fontFamily: fonts.bold, fontSize: 24, color: colors.text },
   species: { fontFamily: fonts.semibold, fontSize: 14, color: colors.text },
   latin: { fontFamily: fonts.regular, fontStyle: 'italic', color: colors.muted },
-  room: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted },
   pair: { flexDirection: 'row', gap: spacing.s },
   half: { flex: 1 },
   detail: { fontFamily: fonts.regular, fontSize: 15, color: colors.muted },

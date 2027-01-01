@@ -12,13 +12,15 @@ import { useDatabaseQuery } from '@/db/use-database-query';
 import type { Action } from '@/domain/care';
 import { toDay } from '@/domain/dates';
 import { ReportPestSheet } from '@/features/pests/ReportPestSheet';
+import { formatInterval, formatLast } from '@/features/plants/format';
+import { PlantPage, pageText } from '@/features/plants/PlantPage';
 import { careDelayDays } from '@/domain/pests';
 import { isDue } from '@/domain/today';
 import { CheckPanel } from '@/features/today/CheckPanel';
 import { actionMessage, careLaterMessage, fertilizedMessage } from '@/features/today/messages';
 import { useAnnounceUndo } from '@/features/undo/UndoProvider';
 import { Screen } from '@/ui/Screen';
-import { colors } from '@/ui/theme';
+import { colors, fonts } from '@/ui/theme';
 import { useToday } from '@/ui/use-today';
 
 export default function CheckScreen() {
@@ -105,24 +107,38 @@ export default function CheckScreen() {
   };
 
   return (
-    <Screen title={plant.name} back={back}>
-      <CheckPanel
-        plant={plant}
-        roomName={roomName}
-        today={today}
-        careDue={careDue}
-        onCare={onCare}
-        wateringNoted={noted.watering}
-        onAction={onAction}
-        onFertilize={onFertilize}
-        onReportPest={() => setReporting(true)}
-        onEdit={() => router.push({ pathname: '/plants/[id]/edit', params: { id: plant.id } })}
-      />
+    <>
+      <PlantPage
+        name={plant.name}
+        photoPath={plant.photoPath}
+        back={back}
+        compact
+        onEdit={() => router.navigate({ pathname: '/plants/[id]/edit', params: { id: plant.id } })}
+        details={
+          <>
+            <Text style={pageText.detail}>
+              {roomName} · {formatInterval(plant.intervalDays).toLowerCase()}
+            </Text>
+            <Text style={pageText.detail}>{formatLast('watered', plant.lastWateredOn, today)}</Text>
+          </>
+        }
+      >
+        <CheckPanel
+          plant={plant}
+          today={today}
+          careDue={careDue}
+          onCare={onCare}
+          wateringNoted={noted.watering}
+          onAction={onAction}
+          onFertilize={onFertilize}
+          onReportPest={() => setReporting(true)}
+        />
+      </PlantPage>
       {reporting && <ReportPestSheet plant={plant} onClose={() => setReporting(false)} />}
-    </Screen>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  detail: { fontSize: 15, color: colors.muted },
+  detail: { fontFamily: fonts.regular, fontSize: 15, color: colors.muted },
 });

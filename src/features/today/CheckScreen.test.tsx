@@ -25,7 +25,9 @@ jest.mock('expo-sqlite', () => ({
 }));
 let mockId = '';
 jest.mock('expo-router', () => ({
-  router: { canGoBack: () => true, back: jest.fn(), replace: jest.fn(), push: jest.fn() },
+  router: { canGoBack: () => true, back: jest.fn(), replace: jest.fn(), navigate: jest.fn() },
+  useFocusEffect: (effect: () => void | (() => void)) =>
+    jest.requireActual('react').useEffect(effect, [effect]),
   useLocalSearchParams: () => ({ id: mockId }),
 }));
 
@@ -118,8 +120,8 @@ it('affiche « Plante introuvable » pour un identifiant inconnu', async () => {
 
 it('ouvre la modification de la plante', async () => {
   await renderScreen();
-  await fireEvent.press(screen.getByText('Modifier'));
-  expect(router.push).toHaveBeenCalledWith({
+  await fireEvent.press(screen.getByLabelText('Modifier'));
+  expect(router.navigate).toHaveBeenCalledWith({
     pathname: '/plants/[id]/edit',
     params: { id: mockId },
   });
@@ -168,8 +170,15 @@ it('signale un nuisible sans quitter l’écran, et propose alors le soin', asyn
 it('note l’arrosage avec engrais quand il est prévu', async () => {
   setFertilizer(db, context, mockId, { intervalDays: 30, lastFedDaysAgo: null }, today);
   await renderScreen();
-  await fireEvent.press(screen.getByText('Noter avec engrais'));
+  await fireEvent.press(screen.getByLabelText('Noter un arrosage avec engrais'));
   expect(getPlant(db, mockId)).toMatchObject({ lastWateredOn: today, lastFertilizedOn: today });
   expect(screen.getByText('Monstera arrosée avec engrais')).toBeTruthy();
   expect(router.back).toHaveBeenCalledTimes(1);
+});
+
+it('revient à « Aujourd’hui » sans rien noter', async () => {
+  await renderScreen();
+  await fireEvent.press(screen.getByLabelText('Aujourd’hui'));
+  expect(router.back).toHaveBeenCalledTimes(1);
+  expect(listHistory(db, mockId)).toHaveLength(0);
 });
