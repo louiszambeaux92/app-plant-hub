@@ -6,6 +6,11 @@ import { createRoom, deleteRoom } from '@/db/room-repository';
 import { emptyPlantForm } from './plant-form';
 import { PlantForm } from './PlantForm';
 
+// Les marges de l'écran viennent d'ordinaire d'Expo Router.
+jest.mock(
+  'react-native-safe-area-context',
+  () => jest.requireActual('react-native-safe-area-context/jest/mock').default,
+);
 // Base en mémoire à la place de celle du téléphone.
 jest.mock('@/db/client', () => jest.requireActual('@/db/test-database').createTestDatabase());
 
@@ -179,4 +184,36 @@ it('efface l’espèce avec « Aucune espèce »', async () => {
     expect.objectContaining({ speciesId: null }),
     expect.anything(),
   );
+});
+
+/** Le nom latin désigne une seule espèce du catalogue. */
+const pickSpecies = async (latin: string) => {
+  await fireEvent.press(screen.getByLabelText(/^Espèce/));
+  await fireEvent.changeText(screen.getByLabelText('Rechercher une espèce'), latin);
+  await fireEvent.press(screen.getAllByText(latin)[0]);
+};
+
+it('pré-remplit le nom avec l’espèce, sans écraser un nom saisi', async () => {
+  await renderForm();
+  const nameField = () => screen.getByLabelText('Nom');
+
+  await pickSpecies('Monstera deliciosa');
+  const first = nameField().props.value;
+  expect(first).toBe('Monstera');
+
+  // Le nom suit encore l'espèce.
+  await pickSpecies('Monstera acuminata');
+  expect(nameField().props.value).toBe('Monstera acuminata');
+
+  await fireEvent.changeText(nameField(), 'Kiki');
+  await pickSpecies('Monstera deliciosa');
+  expect(nameField().props.value).toBe('Kiki');
+});
+
+it('garde le nom quand on retire l’espèce', async () => {
+  await renderForm();
+  await pickSpecies('Monstera deliciosa');
+  await fireEvent.press(screen.getByLabelText(/^Espèce/));
+  await fireEvent.press(screen.getByText('Aucune espèce'));
+  expect(screen.getByLabelText('Nom').props.value).toBe('Monstera');
 });

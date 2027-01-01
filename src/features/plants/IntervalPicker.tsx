@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Chip } from '@/ui/Chip';
 import { TextField } from '@/ui/TextField';
-import { colors } from '@/ui/theme';
+import { colors, fonts } from '@/ui/theme';
 
 import { presetIntervals, type IntervalChoice } from './plant-form';
 
@@ -60,7 +60,8 @@ export function IntervalPicker({
               onChangeText={(text) => onChange({ kind: 'custom', text })}
               keyboardType="number-pad"
               maxLength={3}
-              autoFocus
+              // Seulement après l'avoir choisi : pas à l'ouverture d'un formulaire déjà rempli.
+              focusOnShow={value.text === ''}
               accessibilityLabel={customLabel}
               invalid={invalid}
             />
@@ -77,5 +78,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   custom: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   days: { width: 80 },
-  text: { fontSize: 17, color: colors.text },
+  text: { fontFamily: fonts.regular, fontSize: 15, color: colors.text },
 });

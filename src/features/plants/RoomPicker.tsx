@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import type { Room } from '@/db/room-repository';
 import { Chip } from '@/ui/Chip';
-import { colors } from '@/ui/theme';
+import { colors, fonts } from '@/ui/theme';
 
 interface Props {
   rooms: Room[];
@@ -32,5 +32,5 @@ export function RoomPicker({ rooms, value, onChange }: Props) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  hint: { fontSize: 15, color: colors.muted },
+  hint: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted },
 });

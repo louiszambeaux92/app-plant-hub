@@ -8,20 +8,23 @@ import { emptyPlantForm } from '@/features/plants/plant-form';
 import { PlantForm } from '@/features/plants/PlantForm';
 import { resumeLabel, useSeriesInProgress } from '@/features/series/use-series-in-progress';
 import { Button } from '@/ui/Button';
-import { Screen } from '@/ui/Screen';
+import { HeaderLayout } from '@/ui/HeaderLayout';
 
 export default function NewPlantScreen() {
   const inProgress = useSeriesInProgress();
   const close = () => (router.canGoBack() ? router.back() : router.replace('/plants'));
 
   return (
-    <Screen title="Ajouter une plante" back={{ label: 'Mes plantes', onPress: close }}>
-      <Button
-        label={inProgress ? resumeLabel(inProgress) : 'Plusieurs plantes d’un coup'}
-        variant="secondary"
-        onPress={() => router.replace('/plants/series')}
-      />
+    <HeaderLayout title="Ajouter une plante" back={{ label: 'Mes plantes', onPress: close }}>
       <PlantForm
+        header={
+          <Button
+            label={inProgress ? resumeLabel(inProgress) : 'Ajouter plusieurs plantes d’un coup'}
+            icon={inProgress ? 'play' : 'plus'}
+            variant="soft"
+            onPress={() => router.replace('/plants/series')}
+          />
+        }
         initialValues={emptyPlantForm}
         submitLabel="Ajouter"
         askLastWatered
@@ -32,6 +35,6 @@ export default function NewPlantScreen() {
           close();
         }}
       />
-    </Screen>
+    </HeaderLayout>
   );
 }

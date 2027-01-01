@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/ui/Button';
-import { colors } from '@/ui/theme';
+import { colors, fonts, radius } from '@/ui/theme';
 
 import type { PhotoChoice } from './photo-choice';
 import { pickPhoto, type PhotoSource } from './pick-photo';
@@ -52,14 +52,16 @@ export function PhotoField({ currentPath, value, onChange }: Props) {
       <View style={styles.actions}>
         <Button
           label={hasPhoto ? 'Reprendre' : 'Prendre une photo'}
-          variant="secondary"
+          icon="camera"
+          variant="soft"
           size="small"
           disabled={busy}
           onPress={() => choose('camera')}
         />
         <Button
-          label="Galerie"
-          variant="secondary"
+          label="Ouvrir la galerie"
+          icon="image"
+          variant="soft"
           size="small"
           disabled={busy}
           onPress={() => choose('library')}
@@ -87,7 +89,7 @@ export function PhotoField({ currentPath, value, onChange }: Props) {
 
 const styles = StyleSheet.create({
   field: { gap: 12 },
-  preview: { height: 180, borderRadius: 28 },
+  preview: { height: 180, borderRadius: radius.m },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  message: { fontSize: 15, color: colors.error },
+  message: { fontFamily: fonts.regular, fontSize: 14, color: colors.error },
 });

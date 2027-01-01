@@ -1,3 +1,4 @@
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -15,7 +16,7 @@ interface Props {
   visible: boolean;
   custom: readonly CustomSpecies[];
   /** Espèce choisie, ou null pour « Aucune espèce ». */
-  onPick: (speciesId: string | null) => void;
+  onPick: (speciesId: string | null, name: string) => void;
   onClose: () => void;
 }
 
@@ -26,9 +27,9 @@ export function SpeciesPicker({ visible, custom, onPick, onClose }: Props) {
   const typed = query.trim();
   const canAdd = normalize(query).length >= 2 && results.length === 0;
 
-  const pick = (speciesId: string | null) => {
+  const pick = (speciesId: string | null, name = '') => {
     setQuery('');
-    onPick(speciesId);
+    onPick(speciesId, name);
   };
   const close = () => {
     setQuery('');
@@ -37,6 +38,8 @@ export function SpeciesPicker({ visible, custom, onPick, onClose }: Props) {
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={close}>
+      {/* Fond blanc : sans cela, les icônes claires de l'écran en dessous restent. */}
+      <StatusBar style="dark" />
       <Screen title="Espèce" back={{ label: 'Annuler', onPress: close }}>
         <SearchField value={query} onChangeText={setQuery} placeholder="Rechercher une espèce" />
         <FlatList
@@ -50,7 +53,11 @@ export function SpeciesPicker({ visible, custom, onPick, onClose }: Props) {
             </Pressable>
           }
           renderItem={({ item }) => (
-            <Pressable accessibilityRole="button" onPress={() => pick(item.id)} style={styles.item}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => pick(item.id, item.name)}
+              style={styles.item}
+            >
               <Text style={styles.name}>{item.name}</Text>
               {item.latin !== '' && <Text style={styles.latin}>{item.latin}</Text>}
               {item.custom && <Text style={styles.own}>Mon espèce</Text>}
@@ -64,7 +71,7 @@ export function SpeciesPicker({ visible, custom, onPick, onClose }: Props) {
               {canAdd && (
                 <Pressable
                   accessibilityRole="button"
-                  onPress={() => pick(createCustomSpecies(db, context, catalog, typed))}
+                  onPress={() => pick(createCustomSpecies(db, context, catalog, typed), typed)}
                   style={styles.item}
                 >
                   <Text style={styles.add}>Ajouter « {typed} » à mes espèces</Text>

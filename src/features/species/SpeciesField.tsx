@@ -2,14 +2,15 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { Field } from '@/ui/Field';
-import { colors } from '@/ui/theme';
+import { colors, fonts, radius } from '@/ui/theme';
 
 import { SpeciesPicker } from './SpeciesPicker';
 import { useSpecies } from './use-species';
 
 interface Props {
   value: string | null;
-  onChange: (speciesId: string | null) => void;
+  /** `name` : le nom de l’espèce choisie, vide avec « Aucune espèce ». */
+  onChange: (speciesId: string | null, name: string) => void;
 }
 
 /** Champ « Espèce » d'un formulaire : un appui ouvre le choix. Facultatif. */
@@ -34,8 +35,8 @@ export function SpeciesField({ value, onChange }: Props) {
       <SpeciesPicker
         visible={open}
         custom={custom}
-        onPick={(id) => {
-          onChange(id);
+        onPick={(id, name) => {
+          onChange(id, name);
           setOpen(false);
         }}
         onClose={() => setOpen(false)}
@@ -50,11 +51,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderWidth: 2,
+    borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 16,
+    borderRadius: radius.m,
+    backgroundColor: colors.background,
   },
-  value: { fontSize: 16, color: colors.text },
-  empty: { fontSize: 16, color: colors.muted },
-  latin: { fontSize: 13, fontStyle: 'italic', color: colors.muted },
+  value: { fontFamily: fonts.regular, fontSize: 16, color: colors.text },
+  empty: { fontFamily: fonts.regular, fontSize: 16, color: colors.muted },
+  latin: { fontFamily: fonts.regular, fontSize: 13, fontStyle: 'italic', color: colors.muted },
 });

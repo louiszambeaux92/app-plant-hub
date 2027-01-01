@@ -1,13 +1,16 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon } from './Icon';
 import { LightStatusBar } from './LightStatusBar';
 import { Monty } from './Monty';
 import { colors, fonts, radius, spacing } from './theme';
 
 interface Props {
   title: string;
+  /** Lien de retour au-dessus du titre, pour les écrans hors des onglets. */
+  back?: { label: string; onPress: () => void };
   subtitle?: string;
   /** « Pièce 1 sur 2 » : le lecteur d'écran peut y sauter. */
   subtitleIsHeading?: boolean;
@@ -20,14 +23,20 @@ interface Props {
   children: ReactNode;
 }
 
-/** Écran d'onglet : en-tête vert fixe, et une feuille blanche arrondie pour le contenu. */
+/** En-tête vert fixe, et une feuille blanche arrondie pour le contenu. */
 export function HeaderLayout(props: Props) {
-  const { title, subtitle, subtitleIsHeading, action, mainAction, perched, children } = props;
+  const { title, back, subtitle, subtitleIsHeading, action, mainAction, perched, children } = props;
   const insets = useSafeAreaInsets();
   return (
     <View style={styles.container}>
       <LightStatusBar />
       <View style={[styles.header, { paddingTop: insets.top + spacing.l }]}>
+        {back && (
+          <Pressable accessibilityRole="link" onPress={back.onPress} style={styles.back}>
+            <Icon name="back" size={20} color={colors.onPrimary} />
+            <Text style={styles.backLabel}>{back.label}</Text>
+          </Pressable>
+        )}
         <View style={styles.titleRow}>
           <Text accessibilityRole="header" style={styles.title}>
             {title}
@@ -61,6 +70,15 @@ export function HeaderLayout(props: Props) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.header },
   header: { paddingHorizontal: spacing.l, paddingBottom: spacing.l, gap: spacing.xs },
+  back: {
+    // Pas toute la largeur : un appui à côté fermerait l'écran et perdrait la saisie.
+    alignSelf: 'flex-start',
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  backLabel: { fontFamily: fonts.semibold, fontSize: 14, color: colors.onPrimary },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',

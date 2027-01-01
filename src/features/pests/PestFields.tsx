@@ -38,7 +38,7 @@ export function PestFields({ value, onChange }: Props) {
             value={value.custom}
             onChangeText={(custom) => onChange({ ...value, custom })}
             maxLength={40}
-            autoFocus
+            focusOnShow
             accessibilityLabel="Nom du nuisible"
           />
         )}

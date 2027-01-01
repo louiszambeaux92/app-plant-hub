@@ -8,6 +8,7 @@ import { toDay } from '@/domain/dates';
 import { saveWithPhoto } from '@/features/photos/photo-choice';
 import { emptyPlantForm, intervalChoiceOf } from '@/features/plants/plant-form';
 import { PlantForm } from '@/features/plants/PlantForm';
+import { HeaderLayout } from '@/ui/HeaderLayout';
 import { Screen } from '@/ui/Screen';
 
 export default function EditPlantScreen() {
@@ -26,7 +27,7 @@ export default function EditPlantScreen() {
   }
 
   return (
-    <Screen title="Modifier la plante" back={back}>
+    <HeaderLayout title="Modifier la plante" back={back}>
       <PlantForm
         initialValues={{
           ...emptyPlantForm,
@@ -45,6 +46,6 @@ export default function EditPlantScreen() {
           close();
         }}
       />
-    </Screen>
+    </HeaderLayout>
   );
 }
