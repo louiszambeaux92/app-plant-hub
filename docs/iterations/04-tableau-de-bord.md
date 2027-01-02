@@ -36,7 +36,7 @@ Ouvrir l'application, voir les plantes à aller voir, et noter en un geste ce qu
    - Pas de question sur la vérification : un arrosage vaut une vérification.
 7. **Tournée (révisée à l'itération 8, à la demande de Louis) :** elle se fait pièce par pièce.
    - Le bouton « Commencer mes vérifications » (ou un appui long sur une carte, ou la notification du jour) ouvre la première pièce à voir, dans l'ordre des réglages. Seule cette pièce s'affiche, avec « Pièce 1 sur 3 » et « 2 sur 5 notées ».
-   - Chaque plante a deux boutons : « Arrosée » et « Pas besoin ». Rien n'est noté par défaut, et la photo ne note rien. « Arrosée » enregistre un arrosage ; « Pas besoin » une vérification, à revoir dans 3 jours (autre délai : écran de vérification). Appuyer sur le bouton déjà choisi annule ; appuyer sur l'autre remplace.
+   - Chaque plante a deux boutons : « Arroser » (« Arrosée » une fois touché) et « Pas besoin ». Rien n'est noté par défaut, et la photo ne note rien. « Arrosée » enregistre un arrosage ; « Pas besoin » une vérification, à revoir dans 3 jours (autre délai : écran de vérification). Appuyer sur le bouton déjà choisi annule ; appuyer sur l'autre remplace.
    - « Pièce suivante » (« Terminer » sur la dernière pièce) ne se valide que quand chaque plante de la pièce a une action. Il n'y a plus de « Toutes arrosées » ni de plantes « pas vues » à reporter.
    - « Quitter » ferme la tournée (le bouton retour d'Android aussi) : les plantes notées le restent, les autres restent à voir.
    - « Terminer » affiche un bilan (« 5 arrosées, 2 vérifiées ») et « Retour à Aujourd'hui ».

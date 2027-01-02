@@ -51,7 +51,7 @@ Suivre l'engrais (US7) comme un « arrosage avec engrais », suivre les infestat
 ### Vérification, tournée et notification
 
 18. **Tournée,** toujours pièce par pièce :
-    - arrosage : « Arrosée » ou « Pas besoin », plus « Avec engrais » quand l'engrais est prévu ; un seul des trois par plante ;
+    - arrosage : « Arrosée » ou « Pas besoin », plus « Avec engrais », proposé même quand l'engrais n'est pas prévu (itération 10) ; un seul des trois par plante ;
     - soin, à part : « Traitement fait » ou « Plus tard » ;
     - « Pièce suivante » se valide quand tout ce qui est prévu dans la pièce est noté.
 19. **Notification :** une plante compte une fois. Textes inchangés.

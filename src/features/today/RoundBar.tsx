@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/ui/Button';
-import { colors } from '@/ui/theme';
+import { colors, fonts, spacing } from '@/ui/theme';
 
 interface Props {
   /** Dernière pièce de la tournée : le bouton dit « Terminer » au lieu de « Pièce suivante ». */
@@ -23,9 +23,10 @@ export function RoundBar({ isLast, canContinue, onNext, onQuit }: Props) {
         </Text>
       )}
       <View style={styles.actions}>
-        <Button label="Quitter" size="small" variant="secondary" onPress={onQuit} />
+        <Button label="Quitter" size="small" variant="soft" onPress={onQuit} />
         <Button
           label={isLast ? 'Terminer' : 'Pièce suivante'}
+          icon={isLast ? 'flag' : 'arrowRight'}
           disabled={!canContinue}
           onPress={onNext}
         />
@@ -36,12 +37,17 @@ export function RoundBar({ isLast, canContinue, onNext, onQuit }: Props) {
 
 const styles = StyleSheet.create({
   bar: {
-    gap: 10,
-    padding: 12,
+    gap: spacing.s,
+    padding: spacing.m,
     borderTopWidth: 2,
     borderTopColor: colors.soft,
     backgroundColor: colors.background,
   },
-  hint: { fontSize: 15, color: colors.muted },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 8 },
+  hint: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted },
+  actions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    gap: spacing.s,
+  },
 });

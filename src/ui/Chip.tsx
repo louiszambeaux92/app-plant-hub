@@ -7,6 +7,7 @@ import { colors, fonts, radius, spacing } from './theme';
 const tones = {
   // Vert doux : visible sur le blanc comme sur le fond gris des cartes.
   default: { strong: colors.primary, soft: colors.soft },
+  water: { strong: colors.water, soft: colors.waterSoft },
   due: { strong: colors.due, soft: colors.dueSoft },
   feed: { strong: colors.feed, soft: colors.feedSoft },
   pest: { strong: colors.pest, soft: colors.pestSoft },
@@ -74,7 +75,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.m,
     paddingVertical: 6,
   },
-  label: { fontFamily: fonts.semibold, fontSize: 13 },
+  // Passe à la ligne plutôt que de déborder, avec une grande police.
+  label: { flexShrink: 1, fontFamily: fonts.semibold, fontSize: 13, textAlign: 'center' },
   count: {
     minWidth: 22,
     // Hauteur minimale : le chiffre grandit avec la taille de texte du téléphone.
