@@ -140,7 +140,8 @@ describe('tournée', () => {
   const due = (name: string) => getPlant(db, ids[name])?.nextDue;
   const history = (name: string) => listHistory(db, ids[name]).map((event) => event.type);
   const card = (name: string) => screen.getByLabelText(new RegExp(`^${name}, `));
-  const water = (name: string) => fireEvent.press(screen.getByLabelText(`${name} : arrosée`));
+  const water = (name: string) =>
+    fireEvent.press(screen.getByLabelText(new RegExp(`^${name} : arros(er|ée)$`)));
   const skip = (name: string) =>
     fireEvent.press(screen.getByLabelText(`${name} : pas besoin d’arroser`));
   const startRound = () => fireEvent.press(screen.getByText('Commencer mes vérifications'));
@@ -159,7 +160,7 @@ describe('tournée', () => {
     expect(history('monstera')).toEqual([]);
   });
 
-  it('note l’arrosage d’un appui sur « Arrosée » et l’annule d’un second', async () => {
+  it('note l’arrosage d’un appui sur « Arroser » et l’annule d’un second', async () => {
     await renderScreen();
     await startRound();
     await water('Monstera');
@@ -173,12 +174,21 @@ describe('tournée', () => {
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
+  it('dit ce qu’il faut faire, puis ce qui a été fait', async () => {
+    await renderScreen();
+    await startRound();
+    expect(screen.queryByText('Arrosée')).toBeNull();
+    await water('Monstera');
+    expect(screen.getByText('Arrosée')).toBeTruthy();
+    expect(screen.getByLabelText('Monstera : arrosée')).toBeSelected();
+  });
+
   it('ne rend pas la photo pressable : seuls les deux boutons notent la plante', async () => {
     await renderScreen();
     await startRound();
     // Hors tournée, la carte est un bouton qui ouvre la vérification ; ici elle ne l'est plus.
     expect(card('Monstera').props.accessibilityRole).toBeUndefined();
-    expect(screen.getByLabelText('Monstera : arrosée')).toBeTruthy();
+    expect(screen.getByLabelText('Monstera : arroser')).toBeTruthy();
     expect(screen.getByLabelText('Monstera : pas besoin d’arroser')).toBeTruthy();
   });
 
@@ -374,13 +384,13 @@ describe('soin', () => {
     await fireEvent.press(screen.getByText('Commencer mes vérifications'));
     const finish = () => screen.getByRole('button', { name: 'Terminer' });
 
-    await fireEvent.press(screen.getByLabelText('Monstera : arrosée'));
+    await fireEvent.press(screen.getByLabelText(/^Monstera : arros(er|ée)$/));
     expect(finish()).toBeDisabled();
-    await fireEvent.press(screen.getByLabelText('Monstera : traitement fait'));
+    await fireEvent.press(screen.getByLabelText(/^Monstera : trait(er|ée)$/));
     expect(finish()).toBeEnabled();
     expect(getPlant(db, id)).toMatchObject({ lastTreatedOn: today });
 
-    await fireEvent.press(screen.getByLabelText('Monstera : traitement fait'));
+    await fireEvent.press(screen.getByLabelText(/^Monstera : trait(er|ée)$/));
     expect(getPlant(db, id)).toMatchObject({ lastTreatedOn: null, treatmentNextDue: today });
   });
 
@@ -388,7 +398,7 @@ describe('soin', () => {
     const id = infest('Monstera', { lastWateredDaysAgo: 0 });
     await renderScreen();
     await fireEvent.press(screen.getByText('Commencer mes vérifications'));
-    expect(screen.queryByLabelText('Monstera : arrosée')).toBeNull();
+    expect(screen.queryByLabelText('Monstera : arroser')).toBeNull();
     await fireEvent.press(screen.getByLabelText('Monstera : soin plus tard'));
     expect(getPlant(db, id)?.treatmentNextDue).toBe(addDays(today, 1));
     await fireEvent.press(screen.getByText('Terminer'));
@@ -399,10 +409,10 @@ describe('soin', () => {
     const id = infest('Monstera');
     await renderScreen();
     await fireEvent.press(screen.getByText('Commencer mes vérifications'));
-    await fireEvent.press(screen.getByLabelText('Monstera : traitement fait'));
+    await fireEvent.press(screen.getByLabelText(/^Monstera : trait(er|ée)$/));
     undoLastAction(db, context, getPlant(db, id)?.treatmentTaskId ?? '');
 
-    await fireEvent.press(screen.getByLabelText('Monstera : traitement fait'));
+    await fireEvent.press(screen.getByLabelText(/^Monstera : trait(er|ée)$/));
     expect(getPlant(db, id)?.lastTreatedOn).toBe(today);
   });
 
@@ -410,7 +420,7 @@ describe('soin', () => {
     const id = add({ name: 'Monstera' });
     await renderScreen();
     await fireEvent.press(screen.getByText('Commencer mes vérifications'));
-    await fireEvent.press(screen.getByLabelText('Monstera : arrosée'));
+    await fireEvent.press(screen.getByLabelText(/^Monstera : arros(er|ée)$/));
     await fireEvent.press(screen.getByLabelText('Monstera : signaler un nuisible'));
     await fireEvent.press(screen.getByText('Thrips'));
     await fireEvent.press(screen.getByRole('button', { name: 'Signaler' }));
@@ -421,7 +431,7 @@ describe('soin', () => {
 
     expect(getPlant(db, id)).toMatchObject({ pest: 'thrips' });
     expect(screen.getByRole('button', { name: 'Terminer' })).toBeDisabled();
-    await fireEvent.press(screen.getByLabelText('Monstera : traitement fait'));
+    await fireEvent.press(screen.getByLabelText(/^Monstera : trait(er|ée)$/));
     expect(screen.getByRole('button', { name: 'Terminer' })).toBeEnabled();
   });
 
@@ -459,15 +469,25 @@ describe('engrais', () => {
     await renderScreen();
     await fireEvent.press(screen.getByText('Commencer mes vérifications'));
 
-    await fireEvent.press(screen.getByLabelText('Monstera : arrosée avec engrais'));
+    await fireEvent.press(screen.getByLabelText('Monstera : arroser avec engrais'));
     expect(listHistory(db, id)).toHaveLength(2);
     expect(getPlant(db, id)).toMatchObject({ lastWateredOn: today, lastFertilizedOn: today });
 
     // Remplacer par « Arrosée » efface l'engrais.
-    await fireEvent.press(screen.getByLabelText('Monstera : arrosée'));
+    await fireEvent.press(screen.getByLabelText(/^Monstera : arros(er|ée)$/));
     expect(listHistory(db, id).map((entry) => entry.type)).toEqual(['watered']);
 
-    await fireEvent.press(screen.getByLabelText('Monstera : arrosée'));
+    await fireEvent.press(screen.getByLabelText(/^Monstera : arros(er|ée)$/));
     expect(listHistory(db, id)).toEqual([]);
   });
+});
+
+it('note un apport pendant la tournée, même sans suivi de l’engrais', async () => {
+  const id = add({ name: 'Monstera' });
+  await renderScreen();
+  await fireEvent.press(screen.getByText('Commencer mes vérifications'));
+  await fireEvent.press(screen.getByLabelText('Monstera : arroser avec engrais'));
+  expect(listHistory(db, id).map((entry) => entry.type)).toContain('fertilized');
+  await fireEvent.press(screen.getByLabelText('Monstera : arrosée avec engrais'));
+  expect(listHistory(db, id)).toEqual([]);
 });

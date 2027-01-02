@@ -9,7 +9,7 @@ import { formatNextDue } from '@/features/plants/format';
 import { SelectedMark } from '@/features/selection/SelectedMark';
 import { CareBadge } from '@/ui/CareBadge';
 import { Chip } from '@/ui/Chip';
-import { colors, fonts, radius } from '@/ui/theme';
+import { colors, fonts, radius, spacing } from '@/ui/theme';
 
 import { ROUND_CHECK_DELAY, type CareMark, type Mark } from './round';
 
@@ -27,13 +27,13 @@ interface Props {
   selected?: boolean;
   onPress: () => void;
   onLongPress: () => void;
-  /** « Arrosée », pendant la tournée. */
+  /** « Arroser », pendant la tournée. */
   onWater: () => void;
   /** « Avec engrais », pendant la tournée. */
   onFertilize: () => void;
   /** « Pas besoin », pendant la tournée. */
   onSkip: () => void;
-  /** « Traitement fait » et « Plus tard », pendant la tournée. */
+  /** « Traiter » et « Plus tard », pendant la tournée. */
   onTreat: () => void;
   onCareLater: () => void;
   /** Pendant la tournée, pour une plante sans infestation en cours. */
@@ -114,9 +114,8 @@ export function DueCard({
   const inRound = mark !== undefined;
   // L'engrais accompagne l'arrosage : pas d'arrosage prévu, pas d'engrais proposé.
   const due = water && isFertilizerDue(fertilizerStateOf(plant), today);
-  // Après « Avec engrais », l'engrais n'est plus prévu : le bouton reste, pour pouvoir annuler.
-  const offerFertilizer = due || mark?.kind === 'fertilized';
-  const feeding = offerFertilizer && mark?.kind !== 'checked';
+  // Après « Avec engrais », l'engrais n'est plus prévu : la pastille de la carte reste.
+  const feeding = (due || mark?.kind === 'fertilized') && mark?.kind !== 'checked';
   const spoken = due && !mark ? ', engrais prévu' : '';
   const waterLine =
     mark?.kind === 'fertilized'
@@ -176,27 +175,52 @@ export function DueCard({
           />
         </Pressable>
       )}
+      {/* Des verbes tant que rien n'est noté ; coché, le libellé dit ce qui a été fait. */}
       {inRound && water && (
         <View style={styles.actions}>
           <Chip
-            label="Arrosée"
-            accessibilityLabel={`${plant.name} : arrosée`}
+            label={mark?.kind === 'watered' ? 'Arrosée' : 'Arroser'}
+            accessibilityLabel={`${plant.name} : ${mark?.kind === 'watered' ? 'arrosée' : 'arroser'}`}
+            icon={mark?.kind === 'watered' ? 'check' : 'drop'}
+            tone="water"
             selected={mark?.kind === 'watered'}
             onPress={onWater}
           />
-          {offerFertilizer && (
-            <Chip
-              label="Avec engrais"
-              accessibilityLabel={`${plant.name} : arrosée avec engrais`}
-              selected={mark?.kind === 'fertilized'}
-              onPress={onFertilize}
-            />
-          )}
+          {/* Proposé même quand l’engrais n’est pas prévu : on a pu en mettre quand même. */}
+          <Chip
+            label="Avec engrais"
+            accessibilityLabel={`${plant.name} : ${mark?.kind === 'fertilized' ? 'arrosée' : 'arroser'} avec engrais`}
+            icon={mark?.kind === 'fertilized' ? 'check' : 'flask'}
+            tone="feed"
+            selected={mark?.kind === 'fertilized'}
+            onPress={onFertilize}
+          />
           <Chip
             label="Pas besoin"
             accessibilityLabel={`${plant.name} : pas besoin d’arroser`}
+            icon={mark?.kind === 'checked' ? 'check' : 'ban'}
             selected={mark?.kind === 'checked'}
             onPress={onSkip}
+          />
+        </View>
+      )}
+      {inRound && care && (
+        <View style={styles.actions}>
+          <Text style={styles.careTitle}>Soin</Text>
+          <Chip
+            label={careMark?.kind === 'treated' ? 'Traitée' : 'Traiter'}
+            accessibilityLabel={`${plant.name} : ${careMark?.kind === 'treated' ? 'traitée' : 'traiter'}`}
+            icon={careMark?.kind === 'treated' ? 'check' : 'bug'}
+            tone="pest"
+            selected={careMark?.kind === 'treated'}
+            onPress={onTreat}
+          />
+          <Chip
+            label="Plus tard"
+            icon={careMark?.kind === 'postponed' ? 'check' : undefined}
+            accessibilityLabel={`${plant.name} : soin plus tard`}
+            selected={careMark?.kind === 'postponed'}
+            onPress={onCareLater}
           />
         </View>
       )}
@@ -205,25 +229,10 @@ export function DueCard({
           <Chip
             label="Nuisible ?"
             accessibilityLabel={`${plant.name} : signaler un nuisible`}
+            icon="bug"
+            tone="pest"
             selected={false}
             onPress={onReportPest}
-          />
-        </View>
-      )}
-      {inRound && care && (
-        <View style={styles.actions}>
-          <Text style={styles.careTitle}>Soin</Text>
-          <Chip
-            label="Traitement fait"
-            accessibilityLabel={`${plant.name} : traitement fait`}
-            selected={careMark?.kind === 'treated'}
-            onPress={onTreat}
-          />
-          <Chip
-            label="Plus tard"
-            accessibilityLabel={`${plant.name} : soin plus tard`}
-            selected={careMark?.kind === 'postponed'}
-            onPress={onCareLater}
           />
         </View>
       )}
@@ -244,10 +253,16 @@ const styles = StyleSheet.create({
   marked: { borderColor: colors.primary },
   photo: { aspectRatio: 1.2 },
   badges: { position: 'absolute', top: 8, right: 8, gap: 8 },
-  careTitle: { fontFamily: fonts.bold, fontSize: 13, color: colors.text },
+  careTitle: {
+    paddingHorizontal: spacing.xs,
+    fontFamily: fonts.bold,
+    fontSize: 13,
+    color: colors.text,
+  },
   text: { gap: 2, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 10 },
   name: { fontFamily: fonts.bold, fontSize: 14, color: colors.text },
   detail: { fontFamily: fonts.regular, fontSize: 12, color: colors.muted },
   detailMarked: { fontFamily: fonts.semibold, color: colors.primary },
-  actions: { gap: 8, paddingHorizontal: 14, paddingBottom: 12, alignItems: 'flex-start' },
+  // Toute la largeur de la carte : des cibles plus faciles à toucher, une par ligne.
+  actions: { gap: spacing.s, paddingHorizontal: spacing.s, paddingBottom: spacing.s },
 });

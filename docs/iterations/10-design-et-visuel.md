@@ -71,6 +71,8 @@ Le détail des sujets (dont l’icône de notification, 96 x 96, blanc sur trans
 
 **Formulaire d’une plante : l’espèce d’abord.** Le champ « Espèce » précède le nom, qui se pré-remplit avec le nom de l’espèce tant qu’on n’en a pas saisi un autre. Retirer l’espèce garde le nom. Il n’y a plus de suggestions sous le nom, ni dans ce formulaire ni dans l’ajout en série. Cela remplace les règles 7 (suggestions à l’ajout) et « l’espèce ne modifie jamais le nom » de l’itération 7.
 
+**Pastilles de la tournée : un verbe, puis un participe.** « Arroser » et « Traiter » disent ce que fait le bouton ; une fois touché, il est coché et affiche « Arrosée » ou « Traitée » (« Traitement fait » disparaît). Les pastilles prennent la largeur de la carte, une par ligne.
+
 ## Hors périmètre
 
 Nouvelles fonctions, animations élaborées, thème sombre (au backlog, les jetons de couleur sont nommés par rôle pour le préparer), internationalisation.
